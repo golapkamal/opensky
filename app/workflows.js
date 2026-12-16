@@ -232,4 +232,68 @@ async function workflow(text, options) {
   return replay(bind(compile(workflows[name]), argument, single), options);
 }
 
-module.exports = { isWorkflow, managesWorkflows, workflow };
+function loadAll(directory) {
+  const file = path.join(directory, "workflows.json");
+  if (!fs.existsSync(file)) return {};
+  const workflows = json(fs.readFileSync(file, "utf8"));
+  if (!workflows || typeof workflows !== "object" || Array.isArray(workflows))
+    throw Error("Check the saved workflows.");
+  return workflows;
+}
+
+function cleanWorkflowName(name) {
+  const clean = String(name || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-");
+  if (!/^[a-z][a-z0-9-]{0,47}$/.test(clean))
+    throw Error("Use a short workflow name with letters, numbers or hyphens.");
+  return clean;
+}
+
+function listWorkflows(directory) {
+  const workflows = loadAll(directory);
+  return Object.keys(workflows)
+    .sort()
+    .map((name) => {
+      const lines = workflows[name];
+      let fields = [];
+      try {
+        fields = compile(lines).fields;
+      } catch {
+        // A manually edited malformed workflow stays visible so it can be fixed.
+      }
+      return { name, lines, fields };
+    });
+}
+
+// Used by Studio. Existing text commands keep their non-overwrite behavior.
+function saveWorkflow(directory, name, lines, overwrite = false) {
+  const workflows = loadAll(directory);
+  const key = cleanWorkflowName(name);
+  if (Object.hasOwn(workflows, key) && !overwrite)
+    throw Error("This workflow already exists.");
+  compile(lines);
+  workflows[key] = lines;
+  save(path.join(directory, "workflows.json"), workflows);
+  return { name: key, lines, fields: compile(lines).fields };
+}
+
+function removeWorkflow(directory, name) {
+  const workflows = loadAll(directory);
+  const key = cleanWorkflowName(name);
+  if (!Object.hasOwn(workflows, key)) throw Error("Workflow not found.");
+  delete workflows[key];
+  save(path.join(directory, "workflows.json"), workflows);
+  return true;
+}
+
+module.exports = {
+  isWorkflow,
+  managesWorkflows,
+  workflow,
+  compile,
+  listWorkflows,
+  saveWorkflow,
+  removeWorkflow,
+};

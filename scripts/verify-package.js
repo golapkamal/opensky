@@ -41,6 +41,18 @@ module.exports = async ({
     throw Error("Unexpected build dependency in app: " + buildTool);
   for (const file of [
     "/app/bar-bounds.js",
+    "/app/credential-store.js",
+    "/app/file-scope.js",
+    "/app/memory-store.js",
+    "/app/nvidia.js",
+    "/app/provider-registry.js",
+    "/app/shortcut.js",
+    "/app/task-engine.js",
+    "/app/workflow-history.js",
+    "/app/studio.html",
+    "/app/studio.css",
+    "/app/studio.js",
+    "/app/studio-preload.js",
     "/app/gateway-url.js",
     "/app/chat-stream.js",
     "/app/controls/worker.js",

@@ -88,7 +88,9 @@ function platformAccess() {
     case "darwin":
       return new Access(macAdapter());
     case "win32":
-      return new Access(require("./windows"), 2000);
+      // The adapter enforces its own 1.85s warm / 8s cold-start limits; this
+      // outer fallback only catches a helper that stops responding entirely.
+      return new Access(require("./windows"), 9000);
     case "linux":
       return new Access(require("./linux"), 900);
     default:
