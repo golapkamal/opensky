@@ -101,27 +101,49 @@ def is_plasma():
     return "KDE" in os.environ.get("XDG_CURRENT_DESKTOP", "").split(":")
 
 
-def plasma_variant(layout, index):
-    """Read an optional XKB variant for layout at index from KDE's kxkbrc."""
-    config = configparser.ConfigParser(interpolation=None, strict=False)
+def plasma_variant(layouts, index):
+    """Read and reconcile the XKB variant for layouts[index] from KDE's kxkbrc."""
+    layout = layouts[index]
+    duplicate = layouts.count(layout) > 1
     xdg = os.environ.get("XDG_CONFIG_HOME", "")
     home = xdg if os.path.isabs(xdg) else os.path.expanduser("~/.config")
-    try:
-        config.read(os.path.join(home, "kxkbrc"), encoding="utf-8")
-    except (configparser.Error, OSError, UnicodeDecodeError):
+    path = os.path.join(home, "kxkbrc")
+    if not os.path.exists(path):
+        if duplicate:
+            raise RuntimeError(LAYOUT_ERROR)
         return ""
+    config = configparser.ConfigParser(interpolation=None, strict=False)
+    try:
+        with open(path, encoding="utf-8") as handle:
+            config.read_file(handle)
+    except (configparser.Error, OSError, UnicodeDecodeError):
+        raise RuntimeError(LAYOUT_ERROR)
     section = None
     for name in ("Layout", "Layout[$i]"):
         if config.has_section(name):
             section = config[name]
             break
     if section is None or section.get("Use", "").strip().lower() == "false":
+        if duplicate:
+            raise RuntimeError(LAYOUT_ERROR)
         return ""
-    names = [item.strip() for item in section.get("LayoutList", "").split(",")]
-    variants = [item.strip() for item in section.get("VariantList", "").split(",")]
-    if index < len(names) and names[index] == layout and index < len(variants):
-        return variants[index]
-    return ""
+    raw_names = section.get("LayoutList", "").strip()
+    raw_variants = section.get("VariantList", "")
+    if not raw_names:
+        if raw_variants.strip() or duplicate:
+            raise RuntimeError(LAYOUT_ERROR)
+        return ""
+    names = [item.strip() for item in raw_names.split(",")]
+    if names != layouts:
+        raise RuntimeError(LAYOUT_ERROR)
+    if not raw_variants.strip():
+        if duplicate:
+            raise RuntimeError(LAYOUT_ERROR)
+        return ""
+    variants = [item.strip() for item in raw_variants.split(",")]
+    if len(variants) != len(names):
+        raise RuntimeError(LAYOUT_ERROR)
+    return variants[index]
 
 
 class Keyboard:
@@ -168,15 +190,16 @@ class Keyboard:
             or index >= len(layouts)
         ):
             return None
-        entry = layouts[index]
-        layout = (
+        dbus_names = [
             entry[0].strip()
             if isinstance(entry, (list, tuple)) and entry and isinstance(entry[0], str)
             else ""
-        )
+            for entry in layouts
+        ]
+        layout = dbus_names[index]
         if not layout:
             return None
-        variant = plasma_variant(layout, index)
+        variant = plasma_variant(dbus_names, index)
         return layout + ("+" + variant if variant else "")
 
     def layout(self, name):
@@ -204,7 +227,9 @@ class Keyboard:
         sources = self.settings.get_value("mru-sources").unpack()
         available = self.settings.get_value("sources").unpack()
         sources = [s for s in sources if s in available] or available
-        kind, name = sources[0] if sources else ("xkb", "us")
+        if not sources:
+            raise RuntimeError(LAYOUT_ERROR)
+        kind, name = sources[0]
         # An input method such as Pinyin turns letters into something else.
         return self.layout(name) if kind == "xkb" else {}
 
