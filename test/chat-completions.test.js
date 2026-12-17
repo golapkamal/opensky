@@ -97,6 +97,51 @@ test("a truncated JSON tool reply cannot dispatch actions or capture a follow-up
   assert.deepEqual(errors, ["The model sent an invalid response."]);
 });
 
+function dispatchThenAnswer(args, errors, actions) {
+  let calls = 0;
+  const client = makeClient(
+    async () =>
+      calls++ === 0
+        ? toolResponse(args, "tool_calls")
+        : Response.json({
+            choices: [{ finish_reason: "stop", message: { content: "Done" } }],
+          }),
+    errors,
+  );
+  client.act = async (steps) => actions.push(steps);
+  client.done = () => {};
+  return client;
+}
+
+test("tool-call steps written as an array still dispatch unchanged", async () => {
+  const errors = [],
+    actions = [];
+  const args = JSON.stringify({ steps: [{ action: "scroll", dy: 90 }] });
+  await dispatchThenAnswer(args, errors, actions).ask("Scroll down");
+  assert.deepEqual(actions, [[{ action: "scroll", dy: 90 }]]);
+  assert.deepEqual(errors, []);
+});
+
+test("tool-call steps written as a JSON string are parsed before validation", async () => {
+  const errors = [],
+    actions = [];
+  const args = JSON.stringify({
+    steps: JSON.stringify([{ action: "scroll", dy: 90 }]),
+  });
+  await dispatchThenAnswer(args, errors, actions).ask("Scroll down");
+  assert.deepEqual(actions, [[{ action: "scroll", dy: 90 }]]);
+  assert.deepEqual(errors, []);
+});
+
+test("tool-call steps written as an invalid JSON string report a clean error", async () => {
+  const errors = [],
+    actions = [];
+  const args = JSON.stringify({ steps: "[{truncated" });
+  await dispatchThenAnswer(args, errors, actions).ask("Scroll down");
+  assert.deepEqual(actions, []);
+  assert.deepEqual(errors, ["Invalid tool arguments from Custom gateway."]);
+});
+
 test("closed ChatCompletions client ignores late ask() and duplicate fail()", async () => {
   let requests = 0;
   const errors = [];

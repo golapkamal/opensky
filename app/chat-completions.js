@@ -222,6 +222,13 @@ class ChatCompletions {
         } catch {
           throw Error("Invalid tool arguments from " + label + ".");
         }
+        if (typeof parsed?.steps === "string") {
+          try {
+            parsed.steps = JSON.parse(parsed.steps);
+          } catch {
+            throw Error("Invalid tool arguments from " + label + ".");
+          }
+        }
         const result = await this.act(validate(parsed?.steps));
         if (turn.signal.aborted) return;
         messages.at(-1).content.splice(1);
