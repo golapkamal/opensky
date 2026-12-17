@@ -1,5 +1,6 @@
 const { setTimeout: wait } = require("node:timers/promises");
 const { controlMap, hints, hit, pointTarget, findLabel } = require("./map");
+const { UNCERTAIN_PRESS } = require("./pause-warning");
 
 const uncertain =
   "No visible change. Inspect the next image. Do not repeat this input or assume it worked.";
@@ -219,10 +220,7 @@ class Guard {
       if (paused) throw paused;
       signal.throwIfAborted();
       // A timed-out activation may have succeeded. Never send a second click.
-      if (!ok)
-        throw Error(
-          "Paused · Couldn’t confirm this button. No second click was sent.",
-        );
+      if (!ok) throw Error(UNCERTAIN_PRESS);
       return { pressed: true };
     }
     return { frame, target: item.target };

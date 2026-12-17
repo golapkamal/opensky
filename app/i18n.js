@@ -28,6 +28,8 @@ const korean = {
     "scroll, screenshot, open 또는 label을 사용하세요.",
   "Paused · The target changed. Ask again.":
     "일시 중지 · 대상이 변경되었습니다. 다시 요청하세요.",
+  "Paused · Couldn’t confirm the button press. It may already have worked. Check the result before trying again. No second press was sent.":
+    "일시 정지됨 · 버튼 누름을 확인하지 못했습니다. 이미 실행되었을 수 있으니 다시 시도하기 전에 결과를 확인하세요. 버튼을 다시 누르지 않았습니다.",
   "Wayland · Local commands only": "Wayland · 로컬 명령만 사용",
   "Focus a window before opening Opensky.":
     "Opensky를 열기 전에 대상 창을 선택하세요.",
@@ -441,6 +443,8 @@ const simplifiedChinese = {
     "请使用 scroll、screenshot、open 或 label。",
   "Paused · The target changed. Ask again.":
     "已暂停 · 目标已改变，请重新发出指令。",
+  "Paused · Couldn’t confirm the button press. It may already have worked. Check the result before trying again. No second press was sent.":
+    "已暂停 · 无法确认这次按钮按下。它可能已经生效。请先查看结果，再决定是否重试。未再次按下按钮。",
   "Wayland · Local commands only": "Wayland · 仅限本地指令",
   "Focus a window before opening Opensky.":
     "打开 Opensky 前，请先选中目标窗口。",
@@ -935,6 +939,8 @@ const traditionalChinese = {
     "請使用 scroll、screenshot、open 或 label。",
   "Paused · The target changed. Ask again.":
     "已暫停 · 目標已變更，請重新發出指令。",
+  "Paused · Couldn’t confirm the button press. It may already have worked. Check the result before trying again. No second press was sent.":
+    "已暫停 · 無法確認這次按鈕按下。它可能已經生效。請先查看結果，再決定是否重試。未再次按下按鈕。",
   "Wayland · Local commands only": "Wayland · 僅限本機指令",
   "Focus a window before opening Opensky.":
     "開啟 Opensky 前，請先選取目標視窗。",

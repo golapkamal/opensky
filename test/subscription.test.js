@@ -91,6 +91,74 @@ test("one ephemeral ChatGPT thread handles screen, tools, feedback and audio", a
   assert.equal(msgs.at(-1).p.input[1].type, "audio");
   assert.equal(msgs.filter((m) => m.method === "thread/start").length, 1);
 });
+
+test("microphone stays gated through the active turn and reopens for the next utterance", async () => {
+  const { bot } = client();
+  let pushed = 0;
+  const push = bot.speech.push.bind(bot.speech);
+  bot.speech.push = (bytes) => {
+    pushed++;
+    push(bytes);
+  };
+  const loud = Buffer.alloc(bot.rate / 25);
+  for (let i = 0; i < loud.length; i += 2) loud.writeInt16LE(2400, i);
+  await bot.ask("hello");
+  assert.equal(bot.current.id, "turn");
+  assert.equal(
+    bot.hold,
+    true,
+    "turn/start returned but the turn is still active",
+  );
+  for (let i = 0; i < 4; i++) bot.audio(loud);
+  assert.equal(pushed, 0);
+  assert(!bot.server.messages.some((m) => m.method === "turn/interrupt"));
+  await bot.receive({
+    method: "turn/completed",
+    params: { threadId: "test", turn: { id: "turn", status: "completed" } },
+  });
+  assert.equal(bot.hold, false);
+  assert.equal(bot.current, null);
+  bot.audio(loud);
+  assert.equal(pushed, 1, "the next utterance is accepted after completion");
+  await bot.ask("again");
+  assert.equal(bot.hold, true);
+  bot.audio(loud);
+  assert.equal(pushed, 1, "a new turn gates the microphone again");
+});
+
+test("a delayed model reply after user takeover cannot execute input", async () => {
+  const { bot, events } = client();
+  await bot.ask("click after the reply");
+  const sent = bot.server.messages.length;
+  // The physical-input monitor stays active during voice turns and calls
+  // interrupt() as soon as the person moves the pointer or types.
+  bot.interrupt();
+  assert.equal(bot.current, null);
+  assert.equal(bot.hold, false);
+  await bot.receive(tool);
+  assert.deepEqual(events, ["frame"], "no desktop action ran after takeover");
+  const reply = bot.server.messages.at(-1);
+  assert.equal(reply.id, tool.id);
+  assert.equal(reply.result.success, false);
+  assert(bot.server.messages.length > sent);
+});
+
+test("quiet recovery is limited to an active desktop voice session", async () => {
+  const reason = "Paused · The target changed. Ask again.";
+  const typed = client();
+  typed.bot.activeVoice = () => false;
+  typed.bot.recover(reason);
+  assert.deepEqual(typed.events, [reason]);
+  assert.equal(typed.bot.closed, true);
+
+  const voice = client();
+  voice.bot.activeVoice = () => true;
+  voice.bot.hold = true;
+  voice.bot.recover(reason);
+  assert.deepEqual(voice.events, [""]);
+  assert(!voice.bot.closed);
+  assert.equal(voice.bot.hold, false);
+});
 test("ChatGPT pairs each hint with its own image and preserves the tool result", async () => {
   const frames = ["before", "after"];
   const { bot } = client(Mock, {

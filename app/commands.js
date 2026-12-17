@@ -50,7 +50,7 @@ function appName(text) {
 }
 // Every desktop driver accepts these chords.
 const chordPattern =
-  "(?:(?:primary|ctrl|alt|shift|meta)\\s*\\+\\s*){0,4}(?:[a-z0-9,./=[\\]-]|space|enter|tab|escape|backspace|delete|home|end|left|right|up|down|pageup|pagedown)";
+  "(?:(?:primary|ctrl|alt|shift|meta)\\s*\\+\\s*){0,4}(?:[a-z0-9,./=[\\]-]|space|enter|tab|escape|backspace|delete|insert|home|end|left|right|up|down|pageup|pagedown|printscreen|f(?:1[0-2]|[1-9])|primary|ctrl|alt|shift|meta)";
 const chordOnly = new RegExp("^" + chordPattern + "$", "i");
 // Models and people spell the same keys many ways. Map every alias onto a
 // canonical chord the drivers and chordPattern already accept.
@@ -61,6 +61,14 @@ const aliasKeys = {
   command: "primary",
   win: "meta",
   windows: "meta",
+  "win key": "meta",
+  "windows key": "meta",
+  win_key: "meta",
+  windows_key: "meta",
+  "meta key": "meta",
+  meta_key: "meta",
+  "super key": "meta",
+  super_key: "meta",
   super: "meta",
   os: "meta",
   gui: "meta",
@@ -70,6 +78,7 @@ const aliasKeys = {
   cr: "enter",
   esc: "escape",
   del: "delete",
+  ins: "insert",
   bs: "backspace",
   spacebar: "space",
   "space bar": "space",
@@ -93,6 +102,10 @@ const aliasKeys = {
   page_down: "pagedown",
   "page down": "pagedown",
   next: "pagedown",
+  prtsc: "printscreen",
+  prtscn: "printscreen",
+  print: "printscreen",
+  print_screen: "printscreen",
   equal: "=",
   equals: "=",
   minus: "-",

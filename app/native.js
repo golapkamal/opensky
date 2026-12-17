@@ -22,6 +22,20 @@ const keys = {
   end: [119, 35],
   pageup: [116, 33],
   pagedown: [121, 34],
+  insert: [114, 45],
+  printscreen: [105, 44],
+  f1: [122, 112],
+  f2: [120, 113],
+  f3: [99, 114],
+  f4: [118, 115],
+  f5: [96, 116],
+  f6: [97, 117],
+  f7: [98, 118],
+  f8: [100, 119],
+  f9: [101, 120],
+  f10: [109, 121],
+  f11: [103, 122],
+  f12: [111, 123],
   primary: [55, 17],
   ctrl: [59, 17],
   shift: [56, 16],
@@ -116,9 +130,10 @@ function windows() {
   const active = lib.func("void *GetForegroundWindow()");
   const focus = lib.func("int SetForegroundWindow(void *)");
   const held = lib.func("int16_t GetAsyncKeyState(int)");
-  // Page Up through the arrows and Delete share scan codes with the keypad.
-  // Without the extended flag, Num Lock makes Windows release Shift around them.
-  const extended = new Set([33, 34, 35, 36, 37, 38, 39, 40, 46]);
+  // Page Up through the arrows, Insert, Print Screen and Delete share scan
+  // codes with the keypad. Without the extended flag, Num Lock makes Windows
+  // release Shift around them.
+  const extended = new Set([33, 34, 35, 36, 37, 38, 39, 40, 44, 45, 46]);
   function key(code, down, unicode = false) {
     const b = Buffer.alloc(40);
     b.writeUInt32LE(1);

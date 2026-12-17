@@ -30,6 +30,8 @@ class Speech {
   constructor(start, submit, prepare, rate = 24000) {
     this.rate = rate;
     this.pauseBlocks = 18;
+    // The quiet block at which local Whisper may start an early transcript.
+    this.earlyQuiet = this.pauseBlocks - 7;
     this.prepare = prepare;
     this.start = start;
     this.submit = submit;
@@ -37,6 +39,7 @@ class Speech {
   }
   useLocalTranscription(recognize, onPartial) {
     this.pauseBlocks = 13;
+    this.earlyQuiet = this.pauseBlocks - 7;
     this.recognize = recognize;
     this.onPartial = onPartial;
   }
@@ -114,8 +117,7 @@ class Speech {
       this.quiet = loud ? 0 : this.quiet + 1;
       // Hide the bar while waiting for the end of speech. The screenshot itself
       // is still acquired at submission so a resumed sentence gets a fresh view.
-      if (this.quiet === this.pauseBlocks - 7) {
-        this.prepare?.();
+      if (this.quiet === this.earlyQuiet) {
         // Only Whisper can start early. Keep every action, screenshot and
         // remote request behind the normal end-of-speech boundary.
         // Limit repeat work on the local server during longer dictation.

@@ -77,6 +77,7 @@ const { permissions, requestMicrophone } = require("./permissions");
 const { compact, BarBounds } = require("./bar-bounds");
 const { Visibility, watchActiveWindow } = require("./visibility");
 const { Guard, needsReview } = require("./controls/guard");
+const { restoreWindowsFocus } = require("./controls/windows-focus");
 const { Numbers, numberCommand } = require("./controls/numbers");
 const { platformAccess } = require("./controls/platform");
 const { pointTarget } = require("./controls/map");
@@ -228,21 +229,36 @@ const guard = new Guard({
       : screen.dipToScreenRect(null, display.bounds);
   },
   showLabel: mark,
-  read: () => media("frame"),
+  // Guard verification also reads the screen. During voice the bar is shown
+  // between captures, so hide it only around this foreground read as well.
+  read: () => captureWithoutOwnBar(),
   approve: async (proposal) => {
     let keyboard = false;
-    const allowed = await approve(proposal, tr, {
-      locale,
-      display: shared(),
-      globalKeys: !driver.gnome,
-      onVisible: (visible) => {
-        ui("review", visible);
-        visibility.review(visible);
-      },
-      onShortcut: () => {
-        keyboard = true;
-      },
-    });
+    // Voice can cancel an explicit prompt only while an active local
+    // recognizer owns the microphone. It never approves on the user's behalf.
+    const gate =
+      voice && typeof live?.beginReview === "function"
+        ? live.beginReview()
+        : null;
+    let allowed = false;
+    try {
+      allowed = await approve(proposal, tr, {
+        locale,
+        display: shared(),
+        globalKeys: !driver.gnome,
+        voice: !!gate,
+        cancelled: () => gate?.cancelled() === true,
+        onVisible: (visible) => {
+          ui("review", visible);
+          visibility.review(visible);
+        },
+        onShortcut: () => {
+          keyboard = true;
+        },
+      });
+    } finally {
+      gate?.end();
+    }
     if (allowed && keyboard && driver.waitForApprovalRelease) {
       const origin = screen.getCursorScreenPoint();
       const window = driver.active();
@@ -599,6 +615,8 @@ function disarm() {
 }
 function arm() {
   disarm();
+  // Keep physical takeover protection active independently of microphone
+  // filtering. Ambient audio is gated at the speech boundary, not here.
   const moved = watchMovement(config.pointerMode);
   let reading = false;
   const id = (monitor = setInterval(
@@ -627,6 +645,18 @@ function arm() {
 let requestId = 0;
 const requests = new Map();
 ipcMain.on("result", (_, id, value, error) => requests.get(id)?.(value, error));
+// Raw guard reads bypass the provider frame path. During voice, hide only the
+// bar we parked for this read and make it available again immediately after.
+async function captureWithoutOwnBar() {
+  if (voice !== true || !visibility || !visibility.park())
+    return media("frame");
+  try {
+    await delay(55);
+    return await media("frame");
+  } finally {
+    visibility.restore();
+  }
+}
 async function capture() {
   const output = await driver.monitor();
   const shot = await driver.screenshot(output.name);
@@ -709,18 +739,18 @@ async function openProgram(name) {
   else await shell.openExternal(target);
 }
 let executing;
-async function act(steps, localOnly = false) {
+async function act(steps, localOnly = false, onFeedback) {
   validate(steps);
-  return runBatch(steps, localOnly);
+  return runBatch(steps, localOnly, undefined, onFeedback);
 }
 // A workflow resolves names as the desktop changes. Keep ownership of the
 // desktop and the expected pointer for the entire sequence, including waits.
-async function runBatch(steps, localOnly, resolveStep) {
+async function runBatch(steps, localOnly, resolveStep, onFeedback) {
   if (executing === epoch || reviewing())
     throw Error("Paused · Another action is pending.");
   const token = (executing = epoch);
   try {
-    return await execute(steps, localOnly, resolveStep);
+    return await execute(steps, localOnly, resolveStep, onFeedback);
   } finally {
     if (executing === token) executing = undefined;
   }
@@ -735,7 +765,7 @@ async function keyboardTarget(signal) {
   if (!target) throw Error(tr("Paused · The target changed. Ask again."));
   return target;
 }
-async function execute(steps, localOnly, resolveStep) {
+async function execute(steps, localOnly, resolveStep, onFeedback) {
   disarm();
   if (!localOnly) shortcuts.reset();
   const token = epoch;
@@ -807,7 +837,11 @@ async function execute(steps, localOnly, resolveStep) {
       if (localOnly) return;
       if (token !== epoch) throw Error("Cancelled");
       const feedback = await guard.after(s, index < steps.length - 1);
-      if (feedback) result = [result, feedback].filter(Boolean).join(" ");
+      if (feedback) {
+        result = [result, feedback].filter(Boolean).join(" ");
+        // Report only a step that actually ran and produced this feedback.
+        onFeedback?.(s, feedback);
+      }
     };
     if (before.pressed) {
       await delay(55);
@@ -1011,8 +1045,10 @@ function connect() {
     custom: CustomGateway,
   }[mode];
   let settled;
-  function prepare() {
-    if (!reviewing() && visibility.park()) {
+  function prepare(forCapture = false) {
+    // A provider may call prepare when a turn starts. During voice only an
+    // explicit capture preparation may hide the bar; it is restored after read.
+    if ((!voice || forCapture) && !reviewing() && visibility.park()) {
       tray.setToolTip(voice ? listeningTip() : tr("Opensky · Working"));
       settled = delay(55);
     }
@@ -1021,6 +1057,7 @@ function connect() {
     prepare,
     tr,
     provider: mode,
+    activeVoice: () => voice === true,
     model: modelSettings(config, providerEnv)[mode],
     ...(mode === "custom" ? { baseUrl: config.customBaseUrl } : {}),
     speed: config.speed,
@@ -1044,8 +1081,8 @@ function connect() {
       if (command !== undefined) return navigate(command);
       numbers.clear();
     },
-    act: (steps, localOnly) =>
-      act(steps, !!localOnly && !steps.some((s) => needsReview(s))),
+    act: (steps, localOnly, onFeedback) =>
+      act(steps, !!localOnly && !steps.some((s) => needsReview(s)), onFeedback),
     done: finish,
     preview: () => visibility?.restore(),
     error: (message) => {
@@ -1066,16 +1103,23 @@ function connect() {
     },
     frame: async (background = false) => {
       const token = epoch;
+      // During voice the bar stays available between captures, including Stop.
+      // Hide it for every capture, then restore it after the frame is read.
+      const hideForCapture = background !== true || voice === true;
       // Keep the sharing indicator and Stop button visible between commands.
-      if (background !== true) prepare();
-      await settled;
-      if (token !== epoch || reviewing()) return "";
-      const count = reviewCount();
-      const frame =
-        (background !== true && guard.takeFrame()) || (await media("frame"));
-      return token === epoch && count === reviewCount() && !reviewing()
-        ? frame
-        : "";
+      if (hideForCapture) prepare(true);
+      try {
+        await settled;
+        if (token !== epoch || reviewing()) return "";
+        const count = reviewCount();
+        const frame =
+          (background !== true && guard.takeFrame()) || (await media("frame"));
+        return token === epoch && count === reviewCount() && !reviewing()
+          ? frame
+          : "";
+      } finally {
+        if (hideForCapture && voice) visibility?.restore();
+      }
     },
     arm,
   }));
@@ -1153,7 +1197,7 @@ ipcMain.on("hide", () => {
   if (!bar.isDestroyed()) bar.hide();
 });
 ipcMain.on("audio", (_, bytes) => {
-  if (voice && !reviewing()) live?.audio(bytes);
+  if (voice && (!reviewing() || live?.reviewing === true)) live?.audio(bytes);
 });
 ipcMain.handle("voice", async (_, automatic = false) => {
   if (waylandOnly) throw Error(tr(localOnlyMessage));
@@ -1228,19 +1272,19 @@ ipcMain.handle("voice", async (_, automatic = false) => {
   // Windows can leave the bar focused after blur and SetForegroundWindow.
   // Yield once before listening; a later refocus must still interrupt the turn.
   if (
-    process.platform === "win32" &&
-    !bar.isDestroyed() &&
-    bar.isVisible() &&
-    bar.isFocused()
-  ) {
-    bar.hide();
-    if (requested !== epoch || bar.isDestroyed()) return;
-    bar.showInactive();
-    if (!target || bar.isFocused() || driver.active() !== target) {
-      stop(tr("Paused · Focus the intended window and try voice again."));
-      return;
-    }
-  }
+    !(await restoreWindowsFocus({
+      bar,
+      target,
+      driver,
+      cancelled: () => requested !== epoch,
+      stop,
+      tr,
+      automatic: automatic === true,
+    }))
+  )
+    return;
+  // The async focus check may have yielded to Stop or another takeover.
+  if (requested !== epoch) return;
   voice = true;
   ui("busy", false);
   tray.setToolTip(listeningTip());

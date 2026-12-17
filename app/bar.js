@@ -107,6 +107,25 @@ function status(text, whisperHelp = false) {
   $("whisperGuide").hidden = !!prefs?.packagedVoice;
   $("whisperCheck").disabled = false;
   const answer = $("answer");
+  // Progress updates must not replace an answer while a voice session stays
+  // open. Final replies arrive through done() as plain text; providers that
+  // stream partial answers can still replace the text until it is settled.
+  if (
+    voice &&
+    /^(?:Listening…|Transcribing locally…|Looking…|Thinking…|Checking…|Connecting to .+…|Preparing .+…)$/.test(
+      text,
+    )
+  ) {
+    // A pointer-progress placeholder belongs to the approval window. Once a
+    // real answer is showing, keep it; after a dismissed approval clear the
+    // placeholder instead of leaving a stale “click…” notice behind.
+    if (/^(?:click|type|scroll|check|open).*…$/i.test(answer.textContent)) {
+      listeningMessage = text.startsWith("Listening");
+      answer.textContent = listeningMessage ? text : "";
+      syncResponse();
+    }
+    return;
+  }
   const { scrollTop, scrollHeight, clientHeight, textContent } = answer;
   const atBottom = scrollHeight - clientHeight - scrollTop <= 1;
   listeningMessage = text === "Listening…" || text === tr("Listening…");

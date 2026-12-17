@@ -63,7 +63,15 @@ const shortcut = "CommandOrControl+Shift+Enter";
 function approve(
   { step, item, frame, signal },
   tr,
-  { locale = "en", display, globalKeys = true, onShortcut, onVisible } = {},
+  {
+    locale = "en",
+    display,
+    globalKeys = true,
+    voice = false,
+    cancelled,
+    onShortcut,
+    onVisible,
+  } = {},
 ) {
   if (signal.aborted || pending) return Promise.resolve(false);
   const click = step.action.includes("click");
@@ -154,13 +162,26 @@ function approve(
           "binding",
           process.platform === "darwin" ? "⌘ ⇧ ↵" : "Ctrl + Shift + Enter",
         );
+      // Voice is a cancellation channel only. No timer in this module may
+      // approve; allowing requires a trusted click or keyboard shortcut.
+      if (voice && cancelled)
+        voiceTimer = setInterval(() => {
+          if (pending !== panel || signal.aborted) return;
+          if (cancelled()) finish(false);
+        }, 60);
     };
     let registered = false,
-      ready = false;
+      ready = false,
+      voiceTimer;
     const finish = (answer = false) => {
       if (pending !== panel) return;
+      // Recognized cancellation is final for this prompt. Both Allow paths
+      // (button and keyboard shortcut) reach this shared decision point, so a
+      // click cannot win a race against a cancellation awaiting the next tick.
+      if (answer === true && voice && cancelled?.()) answer = false;
       pending = null;
       clearTimeout(timer);
+      clearInterval(voiceTimer);
       signal.removeEventListener("abort", cancel);
       ipcMain.off("opensky:review", respond);
       ipcMain.off("opensky:painted", painted);

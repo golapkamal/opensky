@@ -183,7 +183,7 @@ svg {
     animation: show-icon 120ms ease-out;
   }
   .waves i {
-    animation: pulse 0.65s infinite alternate;
+    animation: none;
   }
   .waves i:nth-child(even) {
     animation-delay: -0.38s;

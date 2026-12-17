@@ -83,6 +83,291 @@ test("malformed tool call arguments report clean errors instead of raw TypeError
   assert.match(errors[1], /Expected 1–8 actions/);
 });
 
+test("model waits discard ordinary microphone blocks and review keeps listening", async () => {
+  const client = makeClient(async () => Response.json({}), []);
+  let pushed = 0;
+  const push = client.speech.push.bind(client.speech);
+  client.speech.push = (bytes) => {
+    pushed++;
+    push(bytes);
+  };
+  const clip = Buffer.alloc(client.rate / 50);
+  client.hold = true;
+  client.audio(clip);
+  assert.equal(pushed, 0);
+  client.hold = false;
+  client.audio(clip);
+  assert.equal(pushed, 1);
+  const gate = client.beginReview();
+  client.audio(clip);
+  assert.equal(pushed, 2);
+  client.watchReviewPending(client.review, { result: Promise.resolve("取消") });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(gate.cancelled(), true);
+  gate.end();
+  assert.equal(client.reviewing, false);
+});
+
+test("clients without a local recognizer do not offer voice cancellation", () => {
+  const ChatCompletions = require("../app/chat-completions");
+  const base = new ChatCompletions("sample", { preferences: "" }, async () =>
+    Response.json({}),
+  );
+  assert.equal(base.beginReview(), null);
+  assert.notEqual(base.reviewing, true);
+});
+
+test("a late finishing superseded request cannot reopen another request's microphone gate", async () => {
+  const errors = [],
+    answers = [],
+    pending = [];
+  let pushed = 0;
+  const client = makeClient(
+    () =>
+      new Promise((resolve) => {
+        pending.push(resolve);
+      }),
+    errors,
+  );
+  client.done = (text) => answers.push(text);
+  const push = client.speech.push.bind(client.speech);
+  client.speech.push = (bytes) => {
+    pushed++;
+    push(bytes);
+  };
+  const loud = Buffer.alloc(client.rate / 25);
+  for (let i = 0; i < loud.length; i += 2) loud.writeInt16LE(2400, i);
+  const a = client.ask("request A");
+  while (!pending[0]) await new Promise(setImmediate);
+  const b = client.ask("request B");
+  while (!pending[1]) await new Promise(setImmediate);
+  for (let i = 0; i < 4; i++) client.audio(loud);
+  assert.equal(pushed, 0);
+  // A ignores its abort and only settles while B still owns the gate.
+  pending[0](Response.json({ choices: [{ message: { content: "late A" } }] }));
+  await a;
+  assert.equal(client.hold, true);
+  for (let i = 0; i < 4; i++) client.audio(loud);
+  assert.equal(pushed, 0, "A must not release B's hold");
+  pending[1](Response.json({ choices: [{ message: { content: "B done" } }] }));
+  await b;
+  assert.deepEqual(answers, ["B done"]);
+  assert.equal(client.hold, false);
+  client.audio(loud);
+  assert.equal(pushed, 1);
+});
+
+test("a clicked control with no visible change is not clicked repeatedly", async () => {
+  const errors = [],
+    actions = [],
+    answers = [];
+  let request = 0;
+  const client = makeClient(async () => {
+    request++;
+    if (request === 3)
+      return Response.json({ choices: [{ message: { content: "Stopped." } }] });
+    return Response.json({
+      choices: [
+        {
+          finish_reason: "tool_calls",
+          message: {
+            role: "assistant",
+            tool_calls: [
+              {
+                id: "call-" + request,
+                type: "function",
+                function: {
+                  name: "desktop",
+                  arguments: JSON.stringify({
+                    steps: [
+                      {
+                        action: "click",
+                        x: request === 1 ? 500 : 506,
+                        y: request === 1 ? 500 : 503,
+                      },
+                    ],
+                  }),
+                },
+              },
+            ],
+          },
+        },
+      ],
+    });
+  }, errors);
+  client.done = (text) => answers.push(text);
+  client.act = async (steps, localOnly, onFeedback) => {
+    actions.push(steps);
+    const feedback =
+      "No visible change near the click. Remaining actions were skipped.";
+    onFeedback?.(steps[0], feedback);
+    return feedback;
+  };
+  await client.ask("Click that button.");
+  assert.equal(request, 3);
+  assert.equal(actions.length, 1);
+  assert.deepEqual(answers, ["Stopped."]);
+  assert.deepEqual(errors, []);
+});
+
+test("a fresh plan may click the same position again after intermediate steps", async () => {
+  const errors = [],
+    actions = [],
+    answers = [];
+  let request = 0;
+  const client = makeClient(async () => {
+    request++;
+    if (request === 2)
+      return Response.json({
+        choices: [{ message: { content: "Finished." } }],
+      });
+    return Response.json({
+      choices: [
+        {
+          finish_reason: "tool_calls",
+          message: {
+            role: "assistant",
+            tool_calls: [
+              {
+                id: "fresh-plan",
+                type: "function",
+                function: {
+                  name: "desktop",
+                  arguments: JSON.stringify({
+                    steps: [
+                      { action: "click", x: 500, y: 500 },
+                      { action: "press", text: "tab" },
+                      { action: "click", x: 500, y: 500 },
+                    ],
+                  }),
+                },
+              },
+            ],
+          },
+        },
+      ],
+    });
+  }, errors);
+  client.act = async (steps) => {
+    actions.push(steps);
+    return "Executed";
+  };
+  client.done = (text) => answers.push(text);
+  await client.ask("Click, move to the next field, then click the same place.");
+  assert.equal(request, 2);
+  assert.equal(actions.length, 1);
+  assert.deepEqual(actions[0], [
+    { action: "click", x: 500, y: 500 },
+    { action: "press", text: "tab" },
+    { action: "click", x: 500, y: 500 },
+  ]);
+  assert.deepEqual(answers, ["Finished."]);
+  assert.deepEqual(errors, []);
+});
+
+test("only the click that ran and produced uncertain feedback is recorded", async () => {
+  const errors = [],
+    actions = [],
+    answers = [],
+    requests = [];
+  let request = 0;
+  const batch = (id, steps) =>
+    Response.json({
+      choices: [
+        {
+          finish_reason: "tool_calls",
+          message: {
+            role: "assistant",
+            tool_calls: [
+              {
+                id,
+                type: "function",
+                function: {
+                  name: "desktop",
+                  arguments: JSON.stringify({ steps }),
+                },
+              },
+            ],
+          },
+        },
+      ],
+    });
+  const client = makeClient(async (_url, options) => {
+    requests.push(JSON.parse(options.body));
+    request++;
+    if (request === 1)
+      return batch("interrupted", [
+        { action: "click", x: 500, y: 500 },
+        { action: "click", x: 700, y: 400 },
+      ]);
+    if (request === 2)
+      return batch("second-never-ran", [{ action: "click", x: 700, y: 400 }]);
+    if (request === 3)
+      return batch("first-really-failed", [
+        { action: "click", x: 504, y: 497 },
+      ]);
+    return Response.json({
+      choices: [{ message: { content: "Finished." } }],
+    });
+  }, errors);
+  const feedback =
+    "No visible change near the click. Remaining actions were skipped.";
+  let executed = 0;
+  client.act = async (steps, localOnly, onFeedback) => {
+    actions.push(steps);
+    if (executed++ === 0) {
+      // Only the first click actually ran; the later click was skipped.
+      onFeedback?.(steps[0], feedback);
+      return feedback;
+    }
+    return "The screen changed. Check the result in the new image before continuing.";
+  };
+  client.done = (text) => answers.push(text);
+  await client.ask("Try the batch.");
+  assert.equal(request, 4);
+  assert.equal(
+    actions.length,
+    2,
+    "the unexecuted second click was not blocked",
+  );
+  assert.deepEqual(actions[1], [{ action: "click", x: 700, y: 400 }]);
+  assert.deepEqual(answers, ["Finished."]);
+  assert.deepEqual(errors, []);
+  const toolTexts = requests
+    .flatMap((body) => body.messages)
+    .filter((message) => message.role === "tool")
+    .map((message) => message.content);
+  const skipped = toolTexts.find((text) =>
+    text.startsWith("Skipped repeated click:"),
+  );
+  assert.match(skipped, /earlier executed click/);
+  assert.doesNotMatch(skipped, /double_click/);
+});
+
+test("stale targets end the turn quietly while API failures still report", async () => {
+  for (const activeVoice of [false, true]) {
+    const errors = [],
+      answers = [];
+    const stale = makeClient(
+      async () => toolResponse('{"steps":[{"action":"click","x":10,"y":10}]}'),
+      errors,
+    );
+    stale.activeVoice = () => activeVoice;
+    stale.done = (text) => answers.push(text);
+    stale.act = async () => {
+      throw Error("Paused · The target changed. Ask again.");
+    };
+    await stale.ask("Click it");
+    if (activeVoice) {
+      assert.deepEqual(answers, [""]);
+      assert.deepEqual(errors, []);
+    } else {
+      assert.deepEqual(answers, []);
+      assert.deepEqual(errors, ["Paused · The target changed. Ask again."]);
+    }
+  }
+});
+
 test("a truncated JSON tool reply cannot dispatch actions or capture a follow-up frame", async () => {
   const errors = [],
     actions = [];

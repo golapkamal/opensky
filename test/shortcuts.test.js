@@ -131,7 +131,7 @@ test("Chinese arrow commands send one key only for an exact request", () => {
 });
 
 test("model shortcuts are checked before any step in the batch runs", () => {
-  for (const text of ["f5", "shift", "alt+", "a+b", "ctrl+--help", "__proto__"])
+  for (const text of ["alt+", "a+b", "ctrl+--help", "__proto__", "f13"])
     assert.throws(
       () =>
         validate([
@@ -142,7 +142,16 @@ test("model shortcuts are checked before any step in the batch runs", () => {
       /Unsupported shortcut/,
       text,
     );
-  for (const text of ["primary+[", "Ctrl + Shift + T", "meta+]", "escape"]) {
+  for (const text of [
+    "primary+[",
+    "Ctrl + Shift + T",
+    "meta+]",
+    "escape",
+    "f5",
+    "shift",
+    "meta",
+    "Win+F12",
+  ]) {
     validate([{ action: "press", text }]);
     chord(text);
   }
@@ -192,7 +201,7 @@ test("normalizeShortcut keeps every component, leaving empty ones invalid", () =
     ["a+b", "a+b"],
   ])
     assert.equal(normalizeShortcut(value), normalized, value);
-  for (const text of ["f5", "shift", "ctrl+--help", "__proto__", "plus"])
+  for (const text of ["f13", "ctrl+--help", "__proto__", "plus"])
     assert.throws(
       () => validate([{ action: "press", text }]),
       /Unsupported shortcut/,
@@ -222,8 +231,18 @@ test("press commands accept key aliases and stay strict about non-chords", () =>
     validate([step]);
     chord(step.text);
   }
-  for (const input of ["press enter then click", "press shift", "press f5"])
+  for (const input of ["press enter then click", "press f13", "press a+b"])
     assert.equal(local(input), undefined, input);
+  for (const [input, text] of [
+    ["press shift", "shift"],
+    ["press f5", "f5"],
+    ["press Windows key", "meta"],
+  ]) {
+    const step = local(input);
+    assert.deepEqual(step, { action: "press", text }, input);
+    validate([step]);
+    chord(step.text);
+  }
 });
 test("malformed plus spellings are rejected by local, validate and batches", () => {
   for (const text of ["+delete", "ctrl++a", "ctrl+enter+", "plus", "+"]) {

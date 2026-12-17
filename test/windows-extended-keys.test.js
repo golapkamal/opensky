@@ -53,6 +53,8 @@ test("Windows marks navigation keys as extended so Shift survives Num Lock", () 
     up: 38,
     right: 39,
     down: 40,
+    printscreen: 44,
+    insert: 45,
     delete: 46,
   };
   for (const [name, vk] of Object.entries(navigation)) {
@@ -62,6 +64,15 @@ test("Windows marks navigation keys as extended so Shift survives Num Lock", () 
       { vk, flags: 3 },
     ]);
   }
+  // Insert and Print Screen are extended keys too. Shift must stay down
+  // through Insert's key-up so it is not released with Num Lock held.
+  driver.press("shift+insert");
+  assert.deepEqual(events(), [
+    { vk: 16, flags: 0 },
+    { vk: 45, flags: 1 },
+    { vk: 45, flags: 3 },
+    { vk: 16, flags: 2 },
+  ]);
   // Main keyboard keys and typed text keep their existing flags.
   for (const [name, vk] of [
     ["enter", 13],
