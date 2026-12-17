@@ -564,6 +564,27 @@ app
       times[18].toFixed(1),
       "ms",
     );
+    // Inspect through the real command bar, without replaying the workflow.
+    const demoSteps = ["label Day 1\n2. Museum", "expect **Save?**"];
+    await send("save workflow inspect-demo " + JSON.stringify(demoSteps));
+    await check('said === "Saved inspect-demo"');
+    const savedWorkflows = require("node:path").join(dir, "workflows.json");
+    const originalWorkflowFile = fs.readFileSync(savedWorkflows, "utf8");
+    await send("inspect workflow inspect-demo");
+    const expectedPreview = JSON.stringify([
+      demoSteps[0],
+      demoSteps[1] + " (checked during replay)",
+    ]);
+    await check(
+      '$("sheet").dataset.kind === "reply" && JSON.stringify([...document.querySelectorAll("#sheet .reply ol li")].map((item) => item.textContent)) === ' +
+        JSON.stringify(expectedPreview),
+    );
+    await run("closeSheet()");
+    assert.equal(fs.readFileSync(savedWorkflows, "utf8"), originalWorkflowFile);
+    await send("delete workflow inspect-demo");
+    await check('said === "Deleted inspect-demo"');
+    console.log("Read-only workflow inspection passed in the command bar");
+
     // Save and run through the real command bar before configuring a model.
     await send('save workflow badge ["label Ready"]');
     await check('said === "Saved badge"');

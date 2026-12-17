@@ -92,7 +92,12 @@ const { Numbers, numberCommand } = require("./controls/numbers");
 const { platformAccess } = require("./controls/platform");
 const { pointTarget } = require("./controls/map");
 const { closeLabelWorker } = require("./pointing");
-const { isWorkflow, managesWorkflows, workflow } = require("./workflows");
+const {
+  isWorkflow,
+  isWorkflowInspection,
+  managesWorkflows,
+  workflow,
+} = require("./workflows");
 const {
   approve,
   patchMatches,
@@ -1531,14 +1536,16 @@ function connect() {
       act(steps, !!localOnly && !steps.some((s) => needsReview(s))),
     // After doing something, a few words are enough. An answer stays open.
     done: (message) =>
-      message.startsWith("Paused · ")
-        ? stop(message)
-        : finish(
-            tr(message),
-            acted && message.length <= 48 && !/[\n?]/.test(message)
-              ? "done"
-              : "reply",
-          ),
+      typeof message !== "string"
+        ? finish(message, "reply")
+        : message.startsWith("Paused · ")
+          ? stop(message)
+          : finish(
+              tr(message),
+              acted && message.length <= 48 && !/[\n?]/.test(message)
+                ? "done"
+                : "reply",
+            ),
     missed: () => finish(tr("Didn’t catch that. Try again?"), "missed"),
     preview: () => visibility?.restore(),
     error: stop,
@@ -1855,8 +1862,10 @@ async function run(input) {
       : { action: "numbers", command };
   const target = !step && pointTarget(input, config.language);
   const saved = isWorkflow(input);
-  // File operations stay local on GNOME. Replay still requests sharing.
-  const localWorkflow = driver.gnome && saved && managesWorkflows(input);
+  const inspecting = isWorkflowInspection(input);
+  // Inspection never needs desktop access. Other file operations stay local on GNOME.
+  const localWorkflow =
+    inspecting || (driver.gnome && saved && managesWorkflows(input));
   if (!saved && !step && !configured() && !target) {
     ui("draft", input);
     setup.open("ai");
@@ -1878,7 +1887,7 @@ async function run(input) {
     if (!localWorkflow && (command === undefined || !compositor))
       await release();
     if (token !== epoch) return;
-    if (enterHeld) {
+    if (enterHeld && !inspecting) {
       await waitInputRelease(token);
       if (token !== epoch) return;
     }
@@ -1887,11 +1896,12 @@ async function run(input) {
       await delay(35);
       if (token !== epoch) return;
       const { signal } = guard;
-      let kind = "done";
+      let kind = inspecting ? "reply" : "done";
       const result = await runWorkflow(input, false, () => (kind = "reply"));
       if (token !== epoch || signal.aborted) return;
       // Taking over pauses a workflow like any other request.
-      if (result.startsWith("Paused · ")) stop(result);
+      if (typeof result !== "string") finish(result, "reply");
+      else if (result.startsWith("Paused · ")) stop(result);
       else finish(tr(result), kind);
     } else if (step) {
       if (!["label", "open", "record"].includes(step.action)) await delay(35);

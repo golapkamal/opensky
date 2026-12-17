@@ -381,3 +381,32 @@ test("a second press while voice connects opens no extra microphone", async () =
   await ui("reset");
   assert.equal(stopped, 1);
 });
+
+test("workflow previews keep saved steps literal and intact", async (t) => {
+  const { workflow } = require("../app/workflows");
+  const directory = fs.mkdtempSync(
+    path.join(require("node:os").tmpdir(), "opensky-preview-"),
+  );
+  const file = path.join(directory, "workflows.json");
+  t.after(() => {
+    fs.unlinkSync(file);
+    fs.rmdirSync(directory);
+  });
+  const steps = ["label Day 1\n2. Museum", "expect **Save?**"];
+  const saved = JSON.stringify({ trip: steps });
+  fs.writeFileSync(file, saved);
+  const { get, ui } = loadBar();
+  const text = await workflow("inspect workflow trip", { directory });
+  await ui("end", { kind: "reply", text });
+  const [preview] = get("sheet").children;
+  const [name, list] = preview.children;
+  assert.deepEqual(name.children, ["trip"]);
+  assert.equal(list.localName, "ol");
+  assert.equal(list.children.length, 2);
+  assert.deepEqual(list.children[0].children, [steps[0]]);
+  assert.deepEqual(list.children[1].children, [
+    steps[1],
+    " (checked during replay)",
+  ]);
+  assert.equal(fs.readFileSync(file, "utf8"), saved);
+});

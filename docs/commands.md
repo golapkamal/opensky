@@ -32,10 +32,13 @@ Type each line separately in the bar. The first line saves the definition withou
 save workflow find-text ["find on page","type {{query}}"]
 run workflow find-text with ferry tickets
 list workflows
+inspect workflow find-text
 delete workflow find-text
 ```
 
 With local Whisper transcription you can also say “Hey Opensky, could you run workflow find text with ferry tickets?” or “List workflows”. Use the bar to save and delete workflows. Pick a name of up to 48 letters, numbers or hyphens, starting with a letter. Spaces become hyphens. Delete a workflow before reusing its name.
+
+Type or say `inspect workflow find-text` to see the saved steps in order and the input names they need. Inspection never runs a step or accepts input values. An `expect` step checks the screen only when you replay the workflow.
 
 The definition is a JSON array of up to eight local commands. For typing, use a named input like `type {{query}}`. Values stay literal, even if they sound like commands. Supply one value after `with` or pass a JSON object for multiple inputs.
 
