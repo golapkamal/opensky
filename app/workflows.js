@@ -13,7 +13,10 @@ const { findLabel, hit } = require("./controls/map");
 // Reserve these prefixes even on a typo in the arguments. Never forward a
 // malformed definition or a missing workflow's inputs to the model.
 const request = (text) => withoutCommandPrefix(text.trim());
+const isWorkflowInspection = (text) =>
+  /^inspect\s+workflow\b/i.test(request(text));
 const managesWorkflows = (text) =>
+  isWorkflowInspection(text) ||
   /^(?:(?:save|delete)\s+workflow|list\s+workflows)\b/i.test(request(text));
 const isWorkflow = (text) =>
   managesWorkflows(text) || /^run\s+workflow\b/i.test(request(text));
@@ -202,13 +205,13 @@ async function workflow(text, options) {
   if (/^list\s+workflows(?:,?\s+please)?$/i.test(line))
     return Object.keys(workflows).sort().join(", ") || "No saved workflows";
   const match =
-    /^(save|delete|run)\s+workflow\s+([a-z][a-z0-9 -]*?)(?: (?:with (.+)|([\[{].*)))?$/i.exec(
+    /^(save|delete|run|inspect)\s+workflow\s+([a-z][a-z0-9 -]*?)(?: (?:with (.+)|([\[{].*)))?$/i.exec(
       line,
     );
   if (!match) throw Error("Check the workflow name and arguments.");
   const [, operation, words, single, argument] = match;
   const verb = operation.toLowerCase();
-  if (voice && verb !== "run")
+  if (voice && verb !== "run" && verb !== "inspect")
     throw Error("Type changes to saved workflows in the bar.");
   const name = words.trim().toLowerCase().replace(/\s+/g, "-");
   if (!/^[a-z][a-z0-9-]{0,47}$/.test(name))
@@ -217,12 +220,29 @@ async function workflow(text, options) {
   if (verb === "save") {
     if (exists) throw Error("This workflow already exists.");
     const lines = json(argument);
-    const { fields } = compile(lines);
+    const { fields, steps } = compile(lines);
     workflows[name] = lines;
     save(file, workflows);
     return "Saved " + [name, ...fields].join(" · ");
   }
   if (!exists) throw Error("Workflow not found.");
+  if (verb === "inspect") {
+    if (single || argument) throw Error("Specify only a workflow name.");
+    const lines = workflows[name];
+    const { fields, steps } = compile(lines);
+    return [
+      name,
+      ...lines.map(
+        (line, index) =>
+          index +
+          1 +
+          ". " +
+          line.trim() +
+          (steps[index].action === "expect" ? " (checked during replay)" : ""),
+      ),
+      ...(fields.length ? ["Inputs: " + fields.join(", ")] : []),
+    ].join("\n");
+  }
   if (verb === "delete") {
     if (single || argument) throw Error("Specify only a workflow name.");
     delete workflows[name];
@@ -232,4 +252,9 @@ async function workflow(text, options) {
   return replay(bind(compile(workflows[name]), argument, single), options);
 }
 
-module.exports = { isWorkflow, managesWorkflows, workflow };
+module.exports = {
+  isWorkflow,
+  isWorkflowInspection,
+  managesWorkflows,
+  workflow,
+};

@@ -157,15 +157,17 @@ test("GNOME asks to share for workflow replay only", async (t) => {
   await command({}, 'save workflow demo ["scroll down"]');
   await command({}, "Please list workflows");
   await command({}, "delete workflow");
+  await command({}, "inspect workflow demo");
+  await command({}, "inspect workflow missing with private input");
   assert.equal(requests, 0);
-  assert.equal(getPath.mock.callCount(), 3);
+  assert.equal(getPath.mock.callCount(), 5);
   assert.deepEqual(JSON.parse(fs.readFileSync(file)), {
     demo: ["scroll down"],
   });
 
   await command({}, "Run workflow demo");
   assert.equal(requests, 1);
-  assert.equal(getPath.mock.callCount(), 3);
+  assert.equal(getPath.mock.callCount(), 5);
 
   await command({}, "delete workflow demo");
   assert.equal(requests, 1);

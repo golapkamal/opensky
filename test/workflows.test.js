@@ -68,6 +68,32 @@ test("definitions survive a reload without persisting replay inputs", async (t) 
   await assert.rejects(run("run workflow find-text"), /not found/);
 });
 
+test("workflow inspection is local, read-only and never runs a step", async (t) => {
+  const { run, options, file } = setup(t);
+  await run(
+    'save workflow find-text ["find on page","type {{query}}","expect {{query}}"]',
+  );
+  const before = fs.readFileSync(file, "utf8");
+  options.run = assert.fail;
+  options.guard.read = assert.fail;
+  assert.equal(isWorkflow("inspect workflow missing with private data"), true);
+  const expected =
+    "find-text\n1. find on page\n2. type {{query}}\n3. expect {{query}} (checked during replay)\nInputs: query";
+  assert.equal(await run("inspect workflow find-text"), expected);
+  assert.equal(await run("Inspect workflow find text.", true), expected);
+  await assert.rejects(
+    run("inspect workflow find-text with secret"),
+    /only a workflow name/,
+  );
+  await assert.rejects(run("inspect workflow missing"), /not found/);
+  assert.equal(fs.readFileSync(file, "utf8"), before);
+  fs.writeFileSync(file, JSON.stringify({ "find-text": ["not a local step"] }));
+  await assert.rejects(
+    run("inspect workflow find-text"),
+    /Unknown workflow step/,
+  );
+});
+
 test("bad definitions and missing or extra inputs fail before the first action", async (t) => {
   const { run, actions, file } = setup(t);
   for (const text of [
