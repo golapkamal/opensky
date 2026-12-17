@@ -9,8 +9,9 @@ const {
 } = require("../input-guard");
 const { createOpen } = require("./open");
 
-// Both need Electron (desktop capture and the image clipboard).
-const unsupported = ["copy_region", "record"];
+// The first two need Electron (desktop capture and the image clipboard). The
+// others act on the active window, which here is often the terminal itself.
+const unsupported = ["copy_region", "record", "minimize", "maximize"];
 const marks = ["label", "box", "line"];
 
 function toScreen(bounds, { x, y }) {

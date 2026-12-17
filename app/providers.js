@@ -1,7 +1,9 @@
 const { languageCode } = require("./languages");
 const { localModel, studioId } = require("./local-services");
 const { normalizeBaseUrl } = require("./gateway-url");
-const reviewModes = ["all", "clicks", "never"];
+// "all" is the default and asks for sensitive actions. The name predates
+// "every" and is kept so saved settings and the reset notice still match it.
+const reviewModes = ["all", "every", "clicks", "never"];
 const names = {
   api: "OpenAI",
   vercel: "Vercel AI Gateway",

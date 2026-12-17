@@ -247,7 +247,7 @@ test("an approval applies once to the original target and cannot come from model
     assert(needsReview(step));
   assert(!needsReview({ action: "scroll", dy: 100 }));
 });
-test("action approval level is saved and defaults to every action", () => {
+test("action approval level is saved and defaults to sensitive actions", () => {
   const prefs = { provider: "chatgpt", model: "vision", preferences: "" };
   assert.equal(saveConfig({}, prefs, {}, {}).reviewMode, "all");
   for (const mode of reviewModes)
@@ -318,7 +318,7 @@ test("action approval levels ask for the selected subset of actions", async () =
     { action: "record" },
   ];
   for (const [mode, askClicks, askOthers] of [
-    ["all", true, true],
+    ["every", true, true],
     ["clicks", true, false],
     ["never", false, false],
   ]) {
@@ -339,6 +339,80 @@ test("action approval levels ask for the selected subset of actions", async () =
     await guard.before(click, noop);
     assert(events.includes("ask"));
   }
+});
+test("the default asks for consequential actions and lets ordinary ones run", async () => {
+  const asks = async (step, name, role = "button") => {
+    const { guard, events } = setup({
+      snapshot: () => view(...(name ? [{ ...button, name, role }] : [])),
+      reviewMode: () => "all",
+    });
+    await guard.observe("before");
+    await guard.before(step, noop);
+    return events.includes("ask");
+  };
+  for (const name of [
+    "Send",
+    "Send message",
+    "Post",
+    "Buy now",
+    "Place order",
+    "Pay $20",
+    "Delete",
+    "Remove from library",
+    "Submit",
+    "Allow",
+    "보내기",
+    "삭제",
+    "发送",
+    "刪除",
+    "送信",
+    "Supprimer",
+    "Löschen",
+  ])
+    assert.equal(await asks(click, name), true, name);
+  for (const name of ["Search", "Back", "Minimize", "Posts", "Sender", "Play"])
+    assert.equal(await asks(click, name), false, name);
+  assert.equal(await asks(click), false);
+  // Long link text is content, not a command.
+  assert.equal(
+    await asks(click, "How to delete old photos on a phone", "link"),
+    false,
+  );
+  assert.equal(await asks(click, "Delete", "link"), true);
+  for (const step of [
+    { action: "type", text: "hello" },
+    { action: "press", text: "enter" },
+    { action: "press", text: "primary+c" },
+    { action: "copy_region", x: 0, y: 0, w: 9, h: 9 },
+    { action: "right_click", x: 500, y: 500 },
+  ])
+    assert.equal(await asks(step), false, step.action);
+  for (const step of [
+    { action: "record", seconds: 1 },
+    { action: "press", text: "primary+enter" },
+    { action: "press", text: "shift+delete" },
+  ])
+    assert.equal(await asks(step), true, step.action);
+});
+test("a model can add a prompt with risky but can never remove one", async () => {
+  const ask = async (step, name = "Search") => {
+    const { guard, events } = setup({
+      snapshot: () => view({ ...button, name }),
+      reviewMode: () => "all",
+    });
+    await guard.observe("before");
+    await guard.before(validate([step])[0], noop);
+    return events.includes("ask");
+  };
+  assert.equal(await ask({ ...click, risky: true }), true);
+  assert.equal(
+    await ask({ action: "press", text: "enter", risky: true }),
+    true,
+  );
+  assert.equal(await ask({ ...click, risky: false }, "Send"), true);
+  assert.equal(await ask({ action: "record", seconds: 1, risky: false }), true);
+  for (const risky of ["no", 0, null])
+    assert.throws(() => validate([{ ...click, risky }]), /risky/);
 });
 test("reducing model prompts never waives sensitive workflow approvals", async () => {
   for (const step of [
@@ -535,4 +609,12 @@ test("open aliases resolve to listed programs and still run without review", () 
     const [step] = validate([{ action: "open", text }]);
     assert.equal(needsReview(step), false, text);
   }
+});
+test("the model asks in words only when Opensky has no prompt of its own", () => {
+  const { confirmation, instructions } = require("../app/realtime");
+  for (const mode of ["clicks", "never"])
+    assert.match(confirmation(mode), /wait for explicit confirmation/);
+  for (const mode of ["all", "every", undefined])
+    assert.match(confirmation(mode), /Do not ask/);
+  assert.match(instructions, /Set risky to true/);
 });

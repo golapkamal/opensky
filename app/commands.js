@@ -48,6 +48,11 @@ function appName(text) {
     .replace(/\.app$/, "");
   return Object.hasOwn(aliases, name) ? aliases[name] : name;
 }
+// These take no target, so they can only change the active window. Hyprland
+// tiles its windows and has no equivalent.
+const windowActions = process.env.HYPRLAND_INSTANCE_SIGNATURE
+  ? []
+  : ["minimize", "maximize"];
 // Every desktop driver accepts these chords.
 const chordPattern =
   "(?:(?:primary|ctrl|alt|shift|meta)\\s*\\+\\s*){0,4}(?:[a-z0-9,./=[\\]-]|space|enter|tab|escape|backspace|delete|home|end|left|right|up|down|pageup|pagedown)";
@@ -188,6 +193,11 @@ function local(input, language, platform = process.platform) {
     if (chordOnly.test(press)) return { action: "press", text: press };
   }
   if (text === "click") return { action: "click" };
+  const resize =
+    /^(mini|maxi)mi[sz]e(?: (?:(?:the|this) )?(?:(?:active|current) )?window)?$/.exec(
+      text,
+    );
+  if (resize && windowActions.length) return { action: resize[1] + "mize" };
   const record = /^record (\d+)(?: seconds?)?$/.exec(text);
   if (record) return { action: "record", seconds: +record[1] };
   return quickCommand(input, language);
@@ -233,6 +243,7 @@ const actions = [
   "scroll",
   "press",
   "type",
+  ...windowActions,
   "label",
   "box",
   "line",
@@ -277,6 +288,11 @@ const tool = {
               type: "number",
               description: "Recording length, 1–15 seconds",
             },
+            risky: {
+              type: "boolean",
+              description:
+                "Set true if this click, shortcut or typing sends, posts, submits, buys, pays, deletes, grants access or can't be undone. Opensky then asks the user.",
+            },
           },
         },
       },
@@ -289,6 +305,8 @@ function validate(steps) {
   for (const s of steps) {
     if (!s || !actions.includes(s.action)) throw Error("Unsupported action");
     const { action: a, x, y, w, h } = s;
+    if (s.risky !== undefined && typeof s.risky !== "boolean")
+      throw Error("Invalid risky flag");
     if (
       ["open", "type", "press", "label"].includes(a) &&
       (typeof s.text !== "string" || !s.text || s.text.length > 5000)
@@ -339,5 +357,6 @@ module.exports = {
   folders,
   validate,
   tool,
+  windowActions,
   maxSteps,
 };

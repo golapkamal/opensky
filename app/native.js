@@ -89,6 +89,9 @@ function quartz() {
         }
     },
     scroll: (dy) => emit(wheel(null, 0, 1, "int", -dy)),
+    // The standard Minimize and full screen items in a Mac app's menu.
+    window: (action) =>
+      driver.press(action === "minimize" ? "primary+m" : "ctrl+primary+f"),
     key(code, down, mask) {
       const e = keyboard(null, code, down);
       flags(e, mask);
@@ -116,6 +119,10 @@ function windows() {
   const active = lib.func("void *GetForegroundWindow()");
   const focus = lib.func("int SetForegroundWindow(void *)");
   const held = lib.func("int16_t GetAsyncKeyState(int)");
+  const style = lib.func("int32_t GetWindowLongW(void *, int)");
+  const post = lib.func(
+    "int PostMessageW(void *, uint32_t, uintptr_t, intptr_t)",
+  );
   // Page Up through the arrows and Delete share scan codes with the keypad.
   // Without the extended flag, Num Lock makes Windows release Shift around them.
   const extended = new Set([33, 34, 35, 36, 37, 38, 39, 40, 46]);
@@ -147,6 +154,17 @@ function windows() {
       }
     },
     scroll: (dy) => mouse(2048, 0, 0, -dy >>> 0, 0),
+    window(action) {
+      const target = active();
+      // Require the title bar button, which the desktop, the taskbar and
+      // fixed dialogs do not have. Then send the command it would send.
+      const [button, command] =
+        action === "minimize" ? [0x20000, 0xf020] : [0x10000, 0xf030];
+      if (!target || !(style(target, -16) & button))
+        throw Error("This window can’t be changed. Select another window.");
+      if (!post(target, 0x112, command, 0))
+        throw Error("Windows blocked input to this window.");
+    },
     key: (code, down) => key(code, down),
     type(value) {
       for (let i = 0; i < value.length; i++)

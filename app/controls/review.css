@@ -61,6 +61,11 @@ kbd {
 p {
   margin: 10px 0;
 }
+.spoken {
+  color: #f0f4ff;
+  font-size: 14px;
+  font-weight: 600;
+}
 button {
   padding: 9px 15px;
   border-radius: 9px;

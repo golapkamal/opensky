@@ -5,6 +5,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { EventEmitter } = require("node:events");
 const { createRunner } = require("../app/headless/runner");
+const { windowActions } = require("../app/commands");
 const { createOpen } = require("../app/headless/open");
 const { windowsApps } = require("../app/windows-apps");
 
@@ -64,6 +65,7 @@ test("the whole batch is checked before any input", async () => {
   for (const bad of [
     { action: "copy_region", x: 1, y: 1, w: 10, h: 10 },
     { action: "record", seconds: 3 },
+    ...windowActions.map((action) => ({ action })),
     { action: "press", text: "rm -rf" },
     { action: "explode" },
   ]) {

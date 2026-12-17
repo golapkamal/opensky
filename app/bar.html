@@ -317,12 +317,18 @@
           </div>
           <label class="row" for="reviewMode"
             >Action approval
-            <select id="reviewMode" aria-describedby="reviewHint">
+            <select id="reviewMode" aria-describedby="reviewHint reviewNote">
               <option value="all">Ask for sensitive actions</option>
+              <option value="every">Ask for every action</option>
               <option value="clicks">Ask for clicks only</option>
               <option value="never">Never ask</option>
             </select>
           </label>
+          <p id="reviewNote">
+            “Ask for sensitive actions” lets ordinary clicks and typing run. It
+            asks before recording, and before steps that look like sending,
+            buying or deleting. It can miss some, so watch the screen.
+          </p>
           <p id="reviewHint">
             “Ask for clicks only” and “Never ask” let the model type, use
             keyboard shortcuts, record your screen and replace your clipboard

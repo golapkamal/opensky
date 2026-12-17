@@ -3,6 +3,11 @@ ipcRenderer.once(
   "binding",
   (_, key) => (document.getElementById("shortcut").textContent = key),
 );
+ipcRenderer.on("note", (_, text) => {
+  const note = document.getElementById("note");
+  note.textContent = text;
+  note.className = "spoken";
+});
 ipcRenderer.once("proposal", async (_, data) => {
   document.documentElement.lang = data.locale;
   for (const key of [

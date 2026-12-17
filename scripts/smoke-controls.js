@@ -142,5 +142,49 @@ module.exports = async function checkControls(bar) {
       controller.abort();
     }
   }
+  // A spoken answer closes the real panel, and listening ends with it.
+  for (const allow of [true, false]) {
+    const controller = new AbortController();
+    const started = Promise.withResolvers();
+    let stopped = 0;
+    const approval = approve(
+      { ...request, signal: controller.signal },
+      (text) => text,
+      {
+        listen(respond, say) {
+          started.resolve({ respond, say });
+          return () => stopped++;
+        },
+      },
+    );
+    try {
+      const { respond, say } = await Promise.race([
+        started.promise,
+        wait(10000).then(() => {
+          throw Error("Approval never started listening");
+        }),
+      ]);
+      const panel = BrowserWindow.getAllWindows().find((window) =>
+        window.webContents.getURL().endsWith("/review.html"),
+      );
+      assert(panel.isVisible(), "Never listen before the prompt is visible");
+      say("Say OK");
+      await wait(50);
+      assert.equal(
+        await panel.webContents.executeJavaScript(
+          'document.getElementById("note").textContent',
+        ),
+        "Say OK",
+      );
+      respond(allow);
+      assert.equal(await approval, allow);
+      assert.equal(stopped, 1);
+      respond(true);
+      say("late");
+      assert.equal(reviewing(), false);
+    } finally {
+      controller.abort();
+    }
+  }
   console.log("Action review isolation, approval and cancellation passed");
 };

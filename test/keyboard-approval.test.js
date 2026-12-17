@@ -8,7 +8,8 @@ const { linux } = require("../app/linux");
 
 // Run the real batch dispatcher and Guard on a desktop with two windows.
 // The screen image is identical when only the keyboard focus changes.
-function desktop(platform) {
+// Most cases need a prompt, so they use the mode that reviews every input.
+function desktop(platform, reviewMode = "every") {
   const state = { focus: "editor", frame: 1, keys: [], approvals: [], x: 500 };
   const driver = {
     typing: () => false,
@@ -59,16 +60,21 @@ function desktop(platform) {
     readFileSync(filename, "utf8") +
       `\nbar = { isDestroyed: () => false, isFocused: () => false, webContents: { send() {} } };
       visibility = { park: () => false, restore() {} };
-      guard.read = async () => String(state.frame);
+      config.reviewMode = reviewMode;
+      guard.read = async () => {
+        await state.onRead?.();
+        return String(state.frame);
+      };
       guard.delay = async () => {};
       return { act, cancel, stop: () => ipcMain.emit("stop", { sender: bar.webContents }) };`,
-    ["require", "process", "state"],
+    ["require", "process", "state", "reviewMode"],
     { filename },
   );
   const api = boot(
     (name) => mocks[name] ?? load(name),
     { platform, env: {}, argv: [] },
     state,
+    reviewMode,
   );
   return Object.assign(state, api, { driver });
 }
@@ -104,6 +110,37 @@ for (const platform of ["win32", "linux"]) {
       },
     );
   }
+  // The default mode skips the prompt for these steps, never the window check.
+  for (const step of [type, press])
+    test(
+      platform + " binds " + step.action + " to its window without a prompt",
+      async () => {
+        const desk = desktop(platform, "all");
+        await desk.act([step]);
+        assert.deepEqual(desk.approvals, []);
+        assert(desk.keys.every(([window]) => window === "editor"));
+        assert.equal(desk.keys.map(([, text]) => text).join(""), step.text);
+
+        const moved = desktop(platform, "all");
+        moved.onRead = () => (moved.focus = "chat");
+        await assert.rejects(moved.act([step]), /target changed/);
+        assert.deepEqual(moved.approvals, []);
+        assert.deepEqual(moved.keys, []);
+      },
+    );
+  test(
+    platform + " blocks a risky step if focus moves during approval",
+    async () => {
+      const desk = desktop(platform, "all");
+      desk.onReview = () => (desk.focus = "chat");
+      await assert.rejects(
+        desk.act([{ ...press, risky: true }]),
+        /target changed/,
+      );
+      assert.deepEqual(desk.approvals, ["press"]);
+      assert.deepEqual(desk.keys, []);
+    },
+  );
   test(platform + " rejects missing or lost keyboard focus", async () => {
     for (const before of [true, false]) {
       const desk = desktop(platform);

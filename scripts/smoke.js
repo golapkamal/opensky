@@ -173,10 +173,12 @@ app
     assert(
       await run(`(() => {
         const select = $("reviewMode");
-        const hint = document.getElementById(select.getAttribute("aria-describedby"));
-        return select.offsetWidth > 0 && hint.offsetHeight > 0 &&
+        const hints = select.getAttribute("aria-describedby").split(" ")
+          .map((id) => document.getElementById(id));
+        return select.offsetWidth > 0 && hints.length === 2 &&
+          hints.every((hint) => hint.offsetHeight > 0) &&
           select.closest("label").getBoundingClientRect().right <= innerWidth &&
-          hint.textContent.includes("clipboard");
+          hints.some((hint) => hint.textContent.includes("clipboard"));
       })()`),
     );
     const { screen } = require("electron");

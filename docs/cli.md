@@ -57,7 +57,7 @@ Provider keys stay in the CLI process. They're removed from the environment befo
 
 ## Approve clicks and typing
 
-The app asks before a model-proposed click, typing, or a key that can change something, as described in [How Opensky checks a target](commands.md#how-opensky-checks-a-target). The CLI applies the same rule to each batch before any step runs. Built-in commands such as `scroll down` and marks such as labels don't ask.
+The CLI asks before any model-proposed click, typing, or key that can change something. This is stricter than the app’s default and matches its **Ask for every action** setting. It checks each batch before any step runs. Built-in commands such as `scroll down` and marks such as labels don't ask.
 
 The CLI asks on its controlling terminal, `/dev/tty`, and never reads the answer from stdin. It lists every step in the batch, including any text to type, and shows a four-digit code. Type that code and press Enter to allow the batch. Any other answer cancels it and nothing is sent. A new code each time means keys typed earlier, by you or by the model, can't approve a later batch.
 
@@ -115,7 +115,7 @@ Moving the pointer or typing while the model is working also pauses the request,
 ## What isn’t supported yet
 
 - Voice input.
-- `copy_region` and `record`. A batch that contains them is rejected before any input.
+- `copy_region`, `record`, `minimize` and `maximize`. A batch that contains them is rejected before any input.
 - Workflows and numbered controls. Requests such as `run workflow …`, `show numbers` or `click 2`, including malformed ones, are answered with an error and never sent to the provider.
 - Labels, boxes and lines aren’t drawn. They’re reported as `mark` events instead.
 - Gemini Live, OpenAI Realtime, MonstarX Studio and MiniCPM.

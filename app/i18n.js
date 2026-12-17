@@ -215,6 +215,14 @@ const korean = {
   "Slower mouse movement": "마우스를 천천히 움직이기",
   "Action approval": "작업 승인",
   "Ask for sensitive actions": "민감한 작업 전에 확인",
+  "Ask for every action": "모든 작업 전에 확인",
+  "“Ask for sensitive actions” lets ordinary clicks and typing run. It asks before recording, and before steps that look like sending, buying or deleting. It can miss some, so watch the screen.":
+    "“민감한 작업 전에 확인”을 선택하면 일반적인 클릭과 입력은 바로 실행됩니다. 녹화하기 전, 그리고 보내기, 구매, 삭제로 보이는 단계 전에는 확인을 요청합니다. 놓치는 경우도 있으니 화면을 지켜보세요.",
+  "Say “OK” to allow or “cancel” to stop.":
+    "허용하려면 “네”, 멈추려면 “취소”라고 말하세요.",
+  "Didn’t catch that. Say “OK” or “cancel”.":
+    "잘 듣지 못했습니다. “네” 또는 “취소”라고 말하세요.",
+  "Action cancelled": "작업이 취소되었습니다",
   "Ask for clicks only": "클릭만 확인",
   "Never ask": "묻지 않음",
   "“Ask for clicks only” and “Never ask” let the model type, use keyboard shortcuts, record your screen and replace your clipboard without asking. “Never ask” also allows clicks. Numbered selections always require approval.":
@@ -599,6 +607,13 @@ const simplifiedChinese = {
   "Slower mouse movement": "减慢鼠标移动速度",
   "Action approval": "操作审批",
   "Ask for sensitive actions": "敏感操作前询问",
+  "Ask for every action": "每次操作前询问",
+  "“Ask for sensitive actions” lets ordinary clicks and typing run. It asks before recording, and before steps that look like sending, buying or deleting. It can miss some, so watch the screen.":
+    "“敏感操作前询问”允许直接执行普通的点击和输入。录屏之前，以及看起来像发送、购买或删除的步骤之前会询问你。可能会有遗漏，请留意屏幕。",
+  "Say “OK” to allow or “cancel” to stop.":
+    "说“可以”表示允许，说“取消”表示停止。",
+  "Didn’t catch that. Say “OK” or “cancel”.": "没有听清。请说“可以”或“取消”。",
+  "Action cancelled": "操作已取消",
   "Ask for clicks only": "仅在点击前询问",
   "Never ask": "从不询问",
   "“Ask for clicks only” and “Never ask” let the model type, use keyboard shortcuts, record your screen and replace your clipboard without asking. “Never ask” also allows clicks. Numbered selections always require approval.":
@@ -794,6 +809,8 @@ const simplifiedChinese = {
   "move…": "正在移动指针…",
   "scroll…": "正在滚动…",
   "press…": "正在按键…",
+  "minimize…": "正在最小化…",
+  "maximize…": "正在最大化…",
   "type…": "正在输入…",
   "label…": "正在添加标签…",
   "line…": "正在画线…",
@@ -1079,6 +1096,14 @@ const traditionalChinese = {
   "Slower mouse movement": "降低滑鼠移動速度",
   "Action approval": "操作核准",
   "Ask for sensitive actions": "敏感操作前詢問",
+  "Ask for every action": "每次操作前詢問",
+  "“Ask for sensitive actions” lets ordinary clicks and typing run. It asks before recording, and before steps that look like sending, buying or deleting. It can miss some, so watch the screen.":
+    "「敏感操作前詢問」允許直接執行一般的點擊和輸入。錄影之前，以及看起來像傳送、購買或刪除的步驟之前會詢問你。可能會有遺漏，請留意螢幕。",
+  "Say “OK” to allow or “cancel” to stop.":
+    "說「可以」表示允許，說「取消」表示停止。",
+  "Didn’t catch that. Say “OK” or “cancel”.":
+    "沒有聽清楚。請說「可以」或「取消」。",
+  "Action cancelled": "操作已取消",
   "Ask for clicks only": "僅在點擊前詢問",
   "Never ask": "從不詢問",
   "“Ask for clicks only” and “Never ask” let the model type, use keyboard shortcuts, record your screen and replace your clipboard without asking. “Never ask” also allows clicks. Numbered selections always require approval.":
@@ -1274,6 +1299,8 @@ const traditionalChinese = {
   "move…": "正在移動指標…",
   "scroll…": "正在捲動…",
   "press…": "正在按鍵…",
+  "minimize…": "正在縮到最小…",
+  "maximize…": "正在放到最大…",
   "type…": "正在輸入…",
   "label…": "正在新增標籤…",
   "line…": "正在畫線…",

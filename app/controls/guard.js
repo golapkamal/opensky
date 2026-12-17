@@ -24,11 +24,51 @@ function needsReview(step) {
   // A control's name comes from the active app and cannot establish intent.
   if (step.action.includes("click")) return true;
   if (step.action === "press") return !safeKey.test(step.text);
+  // Minimize and maximize name no target. The driver applies them to the
+  // active window, so they cannot press a button an app calls "Minimize".
   return ["record", "copy_region", "type"].includes(step.action);
+}
+// Names that suggest something a person can't take back. A match only ever adds
+// a prompt. An app can call a harmful button anything, so a name that does not
+// match proves nothing, and the model is also asked to flag these steps.
+const consequential = new RegExp(
+  [
+    "\\b(?:send|post|publish|submit|tweet|buy|pay|purchase|donate|transfer|withdraw)\\b",
+    "\\b(?:(?:place|complete|confirm|cancel) (?:my |your )?order|order now|check ?out|subscribe|unsubscribe)\\b",
+    "\\b(?:delete|remove|erase|discard|wipe|uninstall|install|deactivate|revoke)\\b",
+    "\\b(?:empty (?:trash|bin|recycle bin)|factory reset|confirm|approve|authorize|allow|grant|merge|deploy)\\b",
+    "enviar|publicar|comprar|pagar|eliminar|borrar|excluir|apagar",
+    "envoyer|publier|acheter|payer|supprimer|effacer",
+    "senden|veröffentlichen|kaufen|bezahlen|löschen|entfernen",
+    "\\b(?:invia|pubblica|acquista|paga|elimina)\\b",
+    "送信|投稿|購入|支払|削除|消去|보내기|전송|게시|구매|결제|삭제|제거",
+    "发送|發送|傳送|发布|發布|购买|購買|付款|支付|删除|刪除|移除|提交",
+  ].join("|"),
+  "iu",
+);
+function sensitive(step, item) {
+  if (step.risky === true || step.action === "record") return true;
+  if (step.action === "press") {
+    const keys = step.text.split("+");
+    const key = keys.pop();
+    // These chords commonly send a message or delete permanently.
+    return (
+      (key === "enter" &&
+        keys.some((k) => ["primary", "ctrl", "meta"].includes(k))) ||
+      (["delete", "backspace"].includes(key) && keys.includes("shift"))
+    );
+  }
+  if (!step.action.includes("click") || !item) return false;
+  // Tabs only switch views, and a long link is usually a title.
+  if (item.role === "tab") return false;
+  if (item.role === "link" && item.name.split(" ").length > 3) return false;
+  return consequential.test(item.name);
 }
 const mutates = (s) =>
   s.action.includes("click") ||
-  ["type", "press", "scroll", "open"].includes(s.action);
+  ["type", "press", "scroll", "open", "minimize", "maximize"].includes(
+    s.action,
+  );
 function signature({ action, x, y, dy, text }, item) {
   if (action.includes("click")) {
     if (!item) return { action, x, y };
@@ -59,7 +99,7 @@ class Guard {
     patchMatches,
     showLabel,
     delay = wait,
-    reviewMode = () => "all",
+    reviewMode = () => "every",
   }) {
     Object.assign(this, {
       access,
@@ -80,6 +120,7 @@ class Guard {
     const mode = this.reviewMode();
     if (mode === "never") return false;
     if (mode === "clicks") return step.action.includes("click");
+    if (mode === "all") return sensitive(step, item);
     return true;
   }
   reset(keepAccess = false) {

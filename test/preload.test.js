@@ -84,6 +84,7 @@ function review(decode) {
     {
       ipcRenderer: {
         once: (name, handler) => (handlers[name] = handler),
+        on: (name, handler) => (handlers[name] = handler),
         send: (...args) => sent.push(args),
       },
     },
@@ -99,7 +100,7 @@ function review(decode) {
       details: "<b>sample</b>",
     },
   );
-  return { sent, elements, ready };
+  return { sent, elements, ready, handlers };
 }
 
 test("a broken preview cancels the action without enabling approval", async () => {
@@ -109,6 +110,14 @@ test("a broken preview cancels the action without enabling approval", async () =
   await ready;
   assert.deepEqual(sent, [["opensky:review", false]]);
   assert.equal(elements.allow.onclick, undefined);
+});
+
+test("a voice note is shown as text and sends no answer", async () => {
+  const { sent, elements, ready, handlers } = review(async () => {});
+  await ready;
+  handlers.note({}, "Say <b>OK</b>");
+  assert.equal(elements.note.textContent, "Say <b>OK</b>");
+  assert.deepEqual(sent, [["opensky:painted"]]);
 });
 
 test("approval waits for the preview and ignores synthetic clicks", async () => {

@@ -155,6 +155,8 @@ function navigation(step) {
   return (
     step?.action === "scroll" ||
     step?.action === "open" ||
+    step?.action === "minimize" ||
+    step?.action === "maximize" ||
     (step?.action === "press" &&
       /^(?:primary\+[0-9tfl=-]|ctrl\+(?:shift\+)?tab|pageup|pagedown|left|right|up|down)$/.test(
         step.text,

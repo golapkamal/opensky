@@ -11,7 +11,7 @@ Review the latest diff, including tests, generated files, workflow changes and i
 | If a change touches… | Check before merging |
 | --- | --- |
 | Clicks, typing or replay | Stop during a wait, change focus and replace the target. No later input should reach the desktop. See [input tests](test/input-guard.test.js) and [workflow tests](test/workflows.test.js). |
-| Renderer or approval | Keep sandboxing and context isolation. The command bar cannot approve its own actions, and a broken preview must cancel. See [preload tests](test/preload.test.js) and [Electron smoke checks](scripts/smoke-controls.js). |
+| Renderer or approval | Keep sandboxing and context isolation. The command bar cannot approve its own actions, and a broken preview must cancel. It does capture the microphone, so a spoken yes must come from local Whisper while the prompt is visible, never from a model reply or provider transcript. See [spoken answer tests](test/spoken-answer.test.js), [preload tests](test/preload.test.js) and [Electron smoke checks](scripts/smoke-controls.js). |
 | Providers or capture | Document what leaves the computer and when sharing ends. Check credential isolation, redirects, cancellation and cleanup using synthetic data. See [provider tests](test/provider-environment.test.js) and [gateway tests](test/custom-gateway.test.js). |
 | Dependencies, CI or releases | Explain new code and permissions. Inspect install hooks, scripts and lockfile changes. Preserve [update verification](test/updates.test.js) and [packaged file checks](test/verify-sources.test.js). |
 
@@ -64,9 +64,18 @@ For [numbered navigation](docs/commands.md#choose-a-control-by-number), Opensky 
 
 **Settings → Preferences → Share control names with the model** is off by default. Turning it on adds up to 48 control names, roles and center points to supported model requests. Screen readers may see labels you can’t see in the app, including private text. Filtering can miss sensitive names. Treat the active connection and any upstream model provider as recipients. Changing the connection resets this option. The switch does not control text already visible in screenshots, audio, or previous requests.
 
-By default, Opensky asks for approval when a model proposes a click, text entry, screen recording, copying a screen region or most key combinations. **Allow once** authorizes one input. Cancel if the target, text or effect looks wrong. A trusted-looking label can be deceptive. Explicit built-in commands can run without a prompt. This review can’t guarantee that an app will handle an action safely.
+In **Settings → Preferences → Action approval**, the default is **Ask for sensitive actions**. Ordinary clicks, typing, scrolling, most shortcuts, copying a screen region, and minimizing or maximizing a window run without a prompt. Opensky asks before:
 
-In **Settings → Preferences → Action approval**, keep **Ask for sensitive actions** selected to review these requests. Opening apps, moving the pointer, scrolling and safe navigation keys do not prompt in this mode. **Ask for clicks only** lets the model type, use keyboard shortcuts, record the screen and replace your clipboard without asking. **Never ask** also allows clicks. A misread request or a malicious page could trigger an action you didn’t intend.
+- recording the screen,
+- clicking a control whose name suggests sending, posting, buying, paying, deleting, installing or granting access,
+- shortcuts that often send or permanently delete, such as Command+Enter or Shift+Delete,
+- any click, shortcut or typing that the model marks as risky.
+
+Each check can only add a prompt. A model or a page cannot use them to skip one. **They will miss some actions.** An icon without a name, a misleading label, or Enter in a chat box can send something without a prompt. GNOME on Wayland and Hyprland expose no control names, so only the model's mark applies there. A misread request or hidden instructions on a page could also trigger an ordinary click you didn't intend. Watch the screen. Move the mouse or press Stop to take over.
+
+Choose **Ask for every action** to review every click, text entry, recording, screen copy and most shortcuts. Use it with private accounts or pages you don't trust. **Ask for clicks only** lets the model type, use keyboard shortcuts, record the screen and replace your clipboard without asking. **Never ask** also allows clicks. Explicit built-in commands can run without a prompt in every mode.
+
+**Allow once** authorizes one input. While you are in a voice session and local Whisper is running, you can also answer aloud, for example “OK” or “cancel”. Opensky sends that audio only to Whisper on your computer, never to the connected model. It starts listening once the prompt is visible, needs the whole answer to be a yes, and treats any refusal as a cancel. Anything else keeps the prompt open. Whisper cannot tell who is speaking, so another person or a loud video near the microphone could answer. A review can't guarantee that an app will handle an action safely.
 
 Numbered selections always require approval. Opensky still checks for target changes, user input, repeated actions and cancellation in every mode. Changing providers or the custom API root restores **Ask for sensitive actions**. Model replies and tool results can’t change this setting.
 

@@ -63,7 +63,14 @@ const shortcut = "CommandOrControl+Shift+Enter";
 function approve(
   { step, item, frame, signal },
   tr,
-  { locale = "en", display, globalKeys = true, onShortcut, onVisible } = {},
+  {
+    locale = "en",
+    display,
+    globalKeys = true,
+    onShortcut,
+    onVisible,
+    listen,
+  } = {},
 ) {
   if (signal.aborted || pending) return Promise.resolve(false);
   const click = step.action.includes("click");
@@ -154,13 +161,23 @@ function approve(
           "binding",
           process.platform === "darwin" ? "⌘ ⇧ ↵" : "Ctrl + Shift + Enter",
         );
+      // Start only once the proposal can be seen. An answer before that
+      // could not have been about this action.
+      stopListening = listen?.(
+        (allow) => finish(allow === true),
+        (note) => {
+          if (pending === panel) panel.webContents.send("note", note);
+        },
+      );
     };
     let registered = false,
-      ready = false;
+      ready = false,
+      stopListening;
     const finish = (answer = false) => {
       if (pending !== panel) return;
       pending = null;
       clearTimeout(timer);
+      stopListening?.();
       signal.removeEventListener("abort", cancel);
       ipcMain.off("opensky:review", respond);
       ipcMain.off("opensky:painted", painted);

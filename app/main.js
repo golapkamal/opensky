@@ -44,6 +44,7 @@ const {
 const { LocalCommands, folders, programs, validate } = require("./commands");
 const { windowsApps, openWindowsApp } = require("./windows-apps");
 const Live = require("./realtime");
+const { confirmation } = Live;
 const { Gemini } = require("./gemini");
 const LocalVision = require("./local-vision");
 const MiniCPM = require("./minicpm");
@@ -54,6 +55,7 @@ const {
   discover,
   localSetup,
   endpoint,
+  transcribe,
   WhisperUnavailable,
 } = require("./local-services");
 const { Subscription, Server } = require("./codex");
@@ -76,6 +78,7 @@ const { compact, BarBounds } = require("./bar-bounds");
 const { Visibility, watchActiveWindow } = require("./visibility");
 const { Guard, needsReview } = require("./controls/guard");
 const { Numbers, numberCommand } = require("./controls/numbers");
+const { SpokenAnswer } = require("./controls/spoken-answer");
 const { platformAccess } = require("./controls/platform");
 const { pointTarget } = require("./controls/map");
 const { closeLabelWorker } = require("./pointing");
@@ -223,7 +226,13 @@ const guard = new Guard({
       onShortcut: () => {
         keyboard = true;
       },
+      listen: (respond, say) => listenForAnswer(proposal, respond, say),
     });
+    // Saying no ends this request. Keep listening for the next one.
+    if (!allowed && voice && live?.interrupt && !proposal.signal.aborted) {
+      live.interrupt();
+      finish(tr("Action cancelled"));
+    }
     if (allowed && keyboard && driver.waitForApprovalRelease) {
       const origin = screen.getCursorScreenPoint();
       const window = driver.active();
@@ -249,6 +258,33 @@ const guard = new Guard({
   reviewMode: () => config.reviewMode || "all",
   patchMatches,
 });
+// Microphone blocks go to the open approval prompt instead of the connection,
+// so a spoken answer is never sent to a provider or treated as a new request.
+let answering;
+function listenForAnswer({ item }, respond, say) {
+  if (!voice || !live || !whisperLanguage(config.language)) return;
+  const answer = new SpokenAnswer({
+    rate: live.rate || 24000,
+    names: item?.name,
+    transcribe: (audio, signal) =>
+      transcribe(audio, fetch, signal, config.language, tr),
+    answer: respond,
+    unclear: () => say(tr("Didn’t catch that. Say “OK” or “cancel”.")),
+  });
+  // Offer voice only when Whisper can hear it. The buttons always work.
+  ready("whisper").then(
+    () => {
+      if (answer.closed) return;
+      answering = answer;
+      say(tr("Say “OK” to allow or “cancel” to stop."));
+    },
+    () => {},
+  );
+  return () => {
+    answer.close();
+    if (answering === answer) answering = null;
+  };
+}
 const numbers = new Numbers({
   guard,
   size: () => primary().bounds,
@@ -908,6 +944,7 @@ async function execute(steps, localOnly, resolveStep) {
         if (sendEscape && token === epoch && (busy || voice)) watchEscape();
       }
     }
+    if (a === "minimize" || a === "maximize") await driver.window(a);
     if (a === "type" && driver.gnome && !(await driver.typable(s.text)))
       // Terminals paste from the selection, other apps from the clipboard.
       await paste(s.text, {
@@ -1008,7 +1045,11 @@ function connect() {
     audioEnabled: !!config.routerAudio,
     localVoice: mode === "chatgpt" && !!config.localVoice,
     language: languageCode(config.language),
-    preferences: [languageInstructions(config.language), config.preferences]
+    preferences: [
+      languageInstructions(config.language),
+      confirmation(config.reviewMode),
+      config.preferences,
+    ]
       .filter(Boolean)
       .join("\n"),
     cancel,
@@ -1132,8 +1173,10 @@ ipcMain.on("hide", () => {
   stop();
   if (!bar.isDestroyed()) bar.hide();
 });
-ipcMain.on("audio", (_, bytes) => {
-  if (voice && !reviewing()) live?.audio(bytes);
+ipcMain.on("audio", (event, bytes) => {
+  if (!voice) return;
+  if (!reviewing()) live?.audio(bytes);
+  else if (event.sender === bar?.webContents) answering?.push(bytes);
 });
 ipcMain.handle("voice", async (_, automatic = false) => {
   if (waylandOnly) throw Error(tr(localOnlyMessage));

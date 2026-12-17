@@ -75,6 +75,7 @@ Opensky stores names and step templates as plain text in `workflows.json` in its
 | `按向左键` · `按下向右鍵` | Set **Language** to Automatic or Chinese to send one arrow key. Use 左, 右, 上 or 下 in either script. |
 | `click` · `double click` · `right click` | Click at the current pointer. Place the pointer first, then submit with Enter. |
 | `switch apps` | Send Command+Tab on Mac or Alt+Tab on Windows and Linux. |
+| `minimize` · `maximize this window` | Change the active window. On Mac, `maximize` toggles full screen. GNOME on Wayland uses its default Super+H and Super+Up shortcuts. Not available on Hyprland, niri or Sway. |
 
 ## Work in a browser
 
@@ -146,13 +147,15 @@ With **Language** set to Automatic or Chinese, try **指出静音按钮** for a 
 - **Windows** uses the built-in Windows PowerShell and UI Automation. Restricted systems, elevated windows and slow applications can prevent a match.
 - **Linux** uses AT-SPI on X11 at normal display scaling. It needs system Python 3 with the D-Bus and Xlib modules. On Debian or Ubuntu the packages are `python3-dbus` and `python3-xlib`. Hyprland keeps the existing screenshot and pointer path.
 
-When the model targets the center of a supported button in the active window, Opensky can invoke the button directly. By default it asks for approval first. The pointer stays where you left it. Changing windows or moving a control can cancel the action. This does not let Opensky drive an unrelated app in the background.
+When the model targets the center of a supported button in the active window, Opensky can invoke the button directly. It asks first when the button looks like it sends, buys or deletes something. The pointer stays where you left it. Changing windows or moving a control can cancel the action. This does not let Opensky drive an unrelated app in the background.
 
 ### Reviewing an action
 
 If a review appears, check the proposed input and the active app. **Allow once** applies to that action alone. The keyboard shortcut on the panel works only while it is visible. **Cancel**, **Stop** or waiting for the panel to close cancels the proposed action. On desktops that support global shortcuts, **Esc** cancels too. After an uncertain native button press, Opensky stops to avoid clicking twice.
 
-In **Settings → Preferences → Action approval**, the default is **Ask for sensitive actions**: clicks, typing, recording, copying a screen region and most shortcuts require approval. Opening apps, moving the pointer, scrolling and safe navigation keys do not. With **Ask for clicks only**, the model can type, use shortcuts, record the screen and replace clipboard contents without asking. **Never ask** also lets it click. [Read the risks](../SECURITY.md) before reducing approval.
+**Answer by voice.** In a voice session with [local Whisper](local.md#add-voice-with-whisper) running, the panel tells you when you can say “OK” or “cancel”. Everyday answers such as “yes”, “go ahead” or “allow it” work, and so do “no” and “stop”. Opensky also understands short answers in Chinese, French, German, Italian, Japanese, Korean, Portuguese and Spanish. If it isn't sure, it asks you to repeat and does nothing. After a cancel it keeps listening for your next request.
+
+In **Settings → Preferences → Action approval**, the default is **Ask for sensitive actions**. Ordinary clicks and typing run straight away. Opensky asks before recording, and before steps that look like sending, buying, deleting or granting access. It can miss some. **Ask for every action** reviews every click, text entry, recording, screen copy and most shortcuts. With **Ask for clicks only**, the model can type, use shortcuts, record the screen and replace clipboard contents without asking. **Never ask** also lets it click. [Read the risks](../SECURITY.md#before-you-let-opensky-act).
 
 Numbered selections always require approval. Switching providers or changing the custom API root restores the default. Opensky still checks the target and pauses if you take control or an action has no visible effect.
 
