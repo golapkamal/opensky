@@ -298,3 +298,47 @@ test("two utterances in a row reach the model in the order they were said", asyn
   assert.equal(people[2], "[person] Get me a tangerine.");
   await session.close();
 });
+
+test("Ctrl+C while a stop is pending leaves the session idle", async (t) => {
+  const launcher = fakeLauncher({ polls: 1e9 });
+  const original = launcher.call;
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  let cancelling = false;
+  launcher.call = async (name, ...rest) => {
+    if (name === "cancel_goal") {
+      cancelling = true;
+      await gate;
+    }
+    return original(name, ...rest);
+  };
+  const { session, model, of } = setup({
+    launcher,
+    replies: [
+      reply(call("pick", { object: "apple" })),
+      reply(call("pick", { object: "tangerine" })),
+    ],
+  });
+  t.after(() => session.close());
+  await session.hear("Get me an apple.");
+  await until(() => launcher.goals.size === 1);
+  const heard = session.hear("No, the tangerine.");
+  await until(() => cancelling);
+  const interrupted = session.interrupt();
+  release();
+  await Promise.all([heard, interrupted]);
+  await delay(30);
+  assert.equal(model.seen.length, 1);
+  assert.equal(session.busy, false);
+  assert.equal(launcher.calls.filter((c) => c.name === "move_ee").length, 1);
+  assert.deepEqual(of("start").length, 1);
+  // A new request still works.
+  model.replies.splice(0, Infinity, { content: "Ready." });
+  await session.hear("Are you there?");
+  await session.idle();
+  assert.equal(model.seen.length, 2);
+  assert.match(
+    model.seen[1].map((m) => m.content).join("\n"),
+    /pressed Stop[\s\S]*\[person\] Are you there\?/,
+  );
+});

@@ -149,6 +149,10 @@ function createSession({
   let heard = null;
   let redirected = null;
   let closed = false;
+  let stopping = null;
+  // Bumped by every utterance and Ctrl+C. A continuation that finds it
+  // changed after a wait was superseded and must not wake the model.
+  let epoch = 0;
   const waiters = [];
 
   const runner = createRunner({ launcher, emit, onEnd: ended, poll });
@@ -375,12 +379,20 @@ function createSession({
     },
   };
 
-  async function stop(reason, started) {
+  // One stop at a time. Whoever arrives while it is pending waits for the
+  // same answer; the cancelled motion is reported to the one who started it.
+  function stop(reason, started, report) {
     end();
-    const stopped = await runner.stop();
-    if (stopped)
-      emit({ type: "reflex", reason, ms: since(started), ...stopped });
-    return stopped;
+    if (stopping) return stopping.then(() => null);
+    stopping = runner.stop().then((stopped) => {
+      stopping = null;
+      if (stopped) {
+        emit({ type: "reflex", reason, ms: since(started), ...stopped });
+        report?.(stopped);
+      }
+      return stopped;
+    });
+    return stopping;
   }
 
   return {
@@ -399,14 +411,16 @@ function createSession({
       // while this one still waits for the stop to be answered.
       const message = { role: "user", content: `[person] ${text}` };
       messages.push(message);
-      const stopped = await stop("person spoke", started);
-      if (closed) return;
-      if (stopped)
+      const ticket = ++epoch;
+      await stop("person spoke", started, (stopped) => {
         message.content += `\n[runtime] Your ${stopped.skill} was stopped the moment the person spoke; the arms hold. Cancelled: ${json(stopped)}`;
+      });
+      if (closed || ticket !== epoch) return;
       wake();
     },
     // Ctrl+C: stop everything and wait for the person.
     async interrupt() {
+      epoch++;
       const stopped = await stop("interrupted", now());
       messages.push({
         role: "user",
