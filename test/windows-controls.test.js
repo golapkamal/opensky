@@ -80,6 +80,28 @@ test("Windows returns only visible control metadata and filters sensitive labels
   assert.deepEqual(await result, snapshot);
 });
 
+test("pinned snapshots require the requested handle and owner", async () => {
+  const pinned = { handle: "10", owner: 42 };
+  for (const identity of [
+    {},
+    { hwnd: "11", owner: 42 },
+    { hwnd: "10", owner: 43 },
+    { hwnd: "10", owner: 42 },
+  ]) {
+    const child = bridge();
+    const result = child.adapter.snapshot(pinned);
+    assert.deepEqual(JSON.parse(child.lines[0]), {
+      self: process.pid,
+      ...pinned,
+    });
+    child.send({ ...snapshot, ...identity });
+    child.close();
+    const matches =
+      identity.hwnd === pinned.handle && identity.owner === pinned.owner;
+    assert.deepEqual(await result, matches ? { ...snapshot, ...pinned } : null);
+  }
+});
+
 test("Windows compares the entire control before acknowledging a press", async () => {
   for (const method of ["matches", "press"]) {
     const child = bridge();
@@ -221,7 +243,8 @@ test(
     const { file, args, options } = child.command;
     const line = child.lines[0];
     const source = args.at(-1);
-    const firstDesktopCall = "$view = [ActiveWindow]::new($request.self)";
+    const firstDesktopCall =
+      "$view = [ActiveWindow]::new($request.self, $request.handle, [int]$request.owner)";
     assert.ok(source.includes(firstDesktopCall));
     const probe = source
       .replace(

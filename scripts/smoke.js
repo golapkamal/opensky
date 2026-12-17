@@ -280,9 +280,19 @@ app
     );
     await check('prefs.pointerMode === "controller"');
     assert.equal(saved().pointerMode, "controller");
+    const follow = row("Follow the active window’s display");
+    assert.equal((await prefs()).followWindow, false);
+    if (process.platform === "win32") {
+      for (const enabled of [true, false]) {
+        await run(follow + ".click()");
+        await check(`prefs.followWindow === ${enabled}`);
+        assert.equal(saved().followWindow, enabled);
+      }
+    } else assert.equal(await run(`!!${follow}`), false);
     // A value the app doesn't offer is refused, and nothing changes.
     for (const [name, value] of [
       ["reviewMode", "sometimes"],
+      ["followWindow", "yes"],
       ["provider", "custom"],
       ["onboarded", false],
       ["__proto__", {}],

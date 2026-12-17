@@ -53,7 +53,9 @@ public sealed class ActiveWindow {
   public string window;
   public List<ControlInfo> controls = new List<ControlInfo>();
   readonly IntPtr handle;
-  readonly int owner, self;
+  public readonly int owner;
+  public string hwnd { get { return handle.ToString(); } }
+  readonly int self;
   readonly AutomationElement root;
   readonly CacheRequest cache = new CacheRequest();
   readonly TreeWalker walker = TreeWalker.ControlViewWalker;
@@ -70,13 +72,15 @@ public sealed class ActiveWindow {
     }
   }
 
-  public ActiveWindow(int self) {
+  public ActiveWindow(int self, string expectedHandle, int expectedOwner) {
     this.self = self;
     // PER_MONITOR_AWARE_V2 keeps the native hit test in UIA physical pixels.
     if (SetThreadDpiAwarenessContext(new IntPtr(-4)) == IntPtr.Zero)
       throw new InvalidOperationException();
     handle = GetForegroundWindow();
     GetWindowThreadProcessId(handle, out owner);
+    if (expectedOwner != 0 && (owner != expectedOwner || hwnd != expectedHandle))
+      throw new InvalidOperationException();
     if (self <= 0 || owner == self || owner <= 0 || !Active()) throw new InvalidOperationException();
     root = AutomationElement.FromHandle(handle);
     if (root.Current.ProcessId == self || root.Current.IsPassword || root.Current.IsOffscreen)
@@ -206,7 +210,7 @@ public sealed class ActiveWindow {
 $line = [Console]::ReadLine()
 if ($null -eq $line) { exit 0 }
 $request = ConvertFrom-Json -InputObject $line
-$view = [ActiveWindow]::new($request.self)
+$view = [ActiveWindow]::new($request.self, $request.handle, [int]$request.owner)
 if ($request.window) {
   if ($request.window -cne $view.window) { exit 1 }
   $view.Probe($request.x, $request.y)
@@ -249,7 +253,7 @@ function item(value) {
   return { id, name, role, x, y, width, height };
 }
 
-function snapshotData(value) {
+function snapshotData(value, request) {
   if (
     !token(value?.window) ||
     !Array.isArray(value.controls) ||
@@ -258,7 +262,14 @@ function snapshotData(value) {
     return null;
   const controls = value.controls.map(item).filter(Boolean);
   if (new Set(controls.map((c) => c.id)).size !== controls.length) return null;
-  return { window: value.window, controls };
+  const result = { window: value.window, controls };
+  if (request.handle) {
+    if (value.hwnd !== request.handle || value.owner !== request.owner)
+      return null;
+    result.handle = value.hwnd;
+    result.owner = value.owner;
+  }
+  return result;
 }
 
 function sameTarget(reply, window, expected) {
@@ -314,6 +325,10 @@ function createAdapter(start = process.platform === "win32" && spawn) {
     const failure = reading ? null : false;
     if (!start || signal?.aborted) return Promise.resolve(failure);
     const request = { self: process.pid };
+    if (reading && options?.handle) {
+      request.handle = options.handle;
+      request.owner = options.owner;
+    }
     let expected;
     if (!reading) {
       expected = item(control);
@@ -366,7 +381,7 @@ function createAdapter(start = process.platform === "win32" && spawn) {
           try {
             const reply = JSON.parse(buffer);
             buffer = "";
-            if (reading) return (result = snapshotData(reply));
+            if (reading) return (result = snapshotData(reply, request));
             if (confirmed) return (result = reply === true);
             if (signal?.aborted || !sameTarget(reply, window, expected))
               return cancel();

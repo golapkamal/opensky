@@ -58,6 +58,7 @@ const stale = () => {
 class Guard {
   constructor({
     access,
+    pinnedWindow,
     bounds,
     read,
     approve,
@@ -69,6 +70,7 @@ class Guard {
   }) {
     Object.assign(this, {
       access,
+      pinnedWindow,
       bounds,
       read,
       approve,
@@ -143,9 +145,19 @@ class Guard {
   }
   map() {
     const bounds = this.bounds();
-    const snapshot = bounds
-      ? this.access.run("snapshot")
+    const pinned = this.pinnedWindow?.();
+    const lookup = bounds
+      ? this.access.run("snapshot", pinned)
       : Promise.resolve(null);
+    const snapshot = pinned
+      ? lookup.then((result) =>
+          pinned === this.pinnedWindow() &&
+          result?.handle === pinned.handle &&
+          result.owner === pinned.owner
+            ? result
+            : null,
+        )
+      : lookup;
     this.looked = snapshot.then(
       (s) => s?.window || "",
       () => "",

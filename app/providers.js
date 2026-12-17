@@ -159,10 +159,10 @@ function saveConfig(config, prefs, storage, env = process.env) {
   // Settings resubmits the previous approval level on every save. A new
   // connection or custom API root must not inherit it silently.
   const customRoot = id === "custom" ? normalizeBaseUrl(prefs.baseUrl) : null;
-  const connectionChanged =
-    !!config.provider &&
-    (id !== config.provider ||
-      (id === "custom" && customRoot !== config.customBaseUrl));
+  const sameConnection =
+    id === config.provider &&
+    (id !== "custom" || customRoot === config.customBaseUrl);
+  const connectionChanged = !!config.provider && !sameConnection;
   const next = {
     ...config,
     provider: id,
@@ -176,6 +176,7 @@ function saveConfig(config, prefs, storage, env = process.env) {
           ? "all"
           : "matters",
     shareControls: id !== "minicpm" && prefs.shareControls === true,
+    followWindow: sameConnection && prefs.followWindow === true,
     localVoice:
       id === "chatgpt" && typeof prefs.localVoice === "boolean"
         ? prefs.localVoice

@@ -237,7 +237,7 @@ Settings opens inside the bar, one page at a time. Changes apply at once, so the
 | Ask before | Only when it matters, every click and keystroke, never | `settings-ask`, `settings-ask-never` |
 | Access | Each permission, and one test for all of them | `settings-access` |
 | Shortcut | The keys. Press new ones to change them | `settings-shortcut`, `settings-shortcut-record`, `settings-shortcut-taken` |
-| More | Phrases, instructions, mouse sensitivity, updates, setup | `settings-more` |
+| More | Phrases, instructions, mouse sensitivity, display sharing on Windows, updates, setup | `settings-more` |
 | What you can say | Commands that skip the AI | `settings-commands` |
 | Instructions | Text sent with every request | `settings-instructions` |
 | Updates | Version and last check | `settings-updates` |

@@ -4311,7 +4311,7 @@
                 ],
                 S.set.move || "1",
               ),
-            )}${line("Slower mouse", "So you can follow along", sw(S.set.slow, "slow", "Slower mouse"))}${line("Share button names", "Helps your AI find things. Names can include private text.", sw(S.set.names, "names", "Share button names"))}${link("Updates", "Up to date", "", 'data-pg="upd"')}${link("Set up again", "", "", 'data-go="welcome"')}`,
+            )}${line("Slower mouse", "So you can follow along", sw(S.set.slow, "slow", "Slower mouse"))}${S.os === "win" ? line("Follow the active window’s display", "Typed requests can share that whole display. Voice and live AI stay on the main display.", sw(S.set.followWindow, "followWindow", "Follow the active window’s display")) : ""}${line("Share button names", "Helps your AI find things. Names can include private text.", sw(S.set.names, "names", "Share button names"))}${link("Updates", "Up to date", "", 'data-pg="upd"')}${link("Set up again", "", "", 'data-go="welcome"')}`,
           );
         },
         cmds() {

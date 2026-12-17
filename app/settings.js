@@ -492,6 +492,15 @@ const pages = {
         prefs.slow,
         attempt((on) => set("slow", on)),
       ),
+      prefs.platform === "win32" &&
+        toggles(
+          tr("Follow the active window’s display"),
+          tr(
+            "Typed requests can share that whole display. Voice and live AI stay on the main display.",
+          ),
+          prefs.followWindow,
+          attempt((on) => set("followWindow", on)),
+        ),
       prefs.controlNames &&
         prefs.provider !== "minicpm" &&
         toggles(

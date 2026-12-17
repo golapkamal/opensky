@@ -148,6 +148,12 @@ With **Language** set to Automatic or Chinese, try **指出静音按钮** for a 
 
 When the model targets the center of a supported button in the active window, Opensky can invoke the button directly. By default it asks for approval first. The pointer stays where you left it. Changing windows or moving a control can cancel the action. This does not let Opensky drive an unrelated app in the background.
 
+### Choosing the active display on Windows
+
+Turn on **Settings → More → Follow the active window’s display**. Focus the target window, open the bar with the shortcut and type a request to a non-live model. When focus returns, Opensky picks the display containing the largest part of the window. It can share that entire display, not just the window. If focus is not restored, the window changes, moves to another display or the display cannot be identified, stop and issue a new command. An exact tie between displays is ambiguous. Model scrolls without coordinates require the pointer to be on that display.
+
+Wait for the request to finish or press **Stop** before starting voice. Voice sessions, live connections, local shortcuts, numbered controls and saved workflows keep their existing display behavior. Changing connection or custom API root turns the option off. If you haven’t saved a connection, the option turns off when you restart Opensky or save your first connection.
+
 ### Reviewing an action
 
 If a review appears, check the proposed input and the active app. **Allow once** applies to that action alone. The keyboard shortcut on the panel works only while it is visible. **Cancel**, **Stop** or waiting for the panel to close cancels the proposed action. On desktops that support global shortcuts, **Esc** cancels too. After an uncertain native button press, Opensky stops to avoid clicking twice.

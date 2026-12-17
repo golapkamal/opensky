@@ -71,6 +71,8 @@ Opensky can read names, roles, locations and local identifiers for supported con
 
 For [numbered navigation](docs/commands.md#choose-a-control-by-number), Opensky holds the selected window's control references locally between commands for up to 20 seconds. The overlay receives only badge positions. A numbered click requires local review, including a screen preview, and consumes the list. Stop clears the list. Number commands recognized from typed input or local Whisper do not send the selection or preview to a model.
 
+Exception to primary-display capture: on Windows, **Follow the active window’s display** is off by default. When enabled, a typed request to a non-live model outside a voice session can share the **entire display** containing most of the active window, including other windows and notifications. This can be a secondary or virtual display. Check what is visible there before submitting. Changing the connection or custom API root turns the option off.
+
 **Settings → Preferences → Share control names with the model** is off by default. Turning it on adds up to 48 control names, roles and center points to supported model requests. Screen readers may see labels you can’t see in the app, including private text. Filtering can miss sensitive names. Treat the active connection and any upstream model provider as recipients. Changing the connection resets this option. The switch does not control text already visible in screenshots, audio, or previous requests.
 
 ### When Opensky asks first

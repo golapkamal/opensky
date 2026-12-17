@@ -114,6 +114,9 @@ function windows() {
   );
   const send = lib.func("uint32_t SendInput(uint32_t, const void *, int)");
   const active = lib.func("void *GetForegroundWindow()");
+  const owner = lib.func("uint32_t GetWindowThreadProcessId(void *, void *)");
+  const rect = lib.func("int GetWindowRect(void *, void *)");
+  const minimized = lib.func("int IsIconic(void *)");
   const focus = lib.func("int SetForegroundWindow(void *)");
   const held = lib.func("int16_t GetAsyncKeyState(int)");
   // Page Up through the arrows and Delete share scan codes with the keypad.
@@ -131,6 +134,22 @@ function windows() {
   }
   return {
     active,
+    windowOwner(window) {
+      const pid = Buffer.alloc(4);
+      return owner(window, pid) && pid.readUInt32LE();
+    },
+    windowBounds(window) {
+      const buffer = Buffer.alloc(16);
+      if (!window || minimized(window) || !rect(window, buffer)) return;
+      const x = buffer.readInt32LE(0),
+        y = buffer.readInt32LE(4);
+      return {
+        x,
+        y,
+        width: buffer.readInt32LE(8) - x,
+        height: buffer.readInt32LE(12) - y,
+      };
+    },
     focus,
     typing: () => windowsTyping(held),
     enterHeld: () => held(13) < 0,

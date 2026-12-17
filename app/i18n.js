@@ -485,6 +485,9 @@ const korean = {
   Less: "둔감하게",
   "Slower mouse": "느린 마우스",
   "So you can follow along": "움직임을 따라 볼 수 있게",
+  "Follow the active window’s display": "활성 창이 있는 디스플레이 사용",
+  "Typed requests can share that whole display. Voice and live AI stay on the main display.":
+    "텍스트 요청은 해당 디스플레이 전체를 공유할 수 있습니다. 음성과 실시간 AI는 기본 디스플레이를 사용합니다.",
   "Share button names": "버튼 이름 공유",
   "Helps your AI find things. Names can include private text.":
     "AI가 항목을 찾는 데 도움이 됩니다. 이름에 개인 정보가 포함될 수 있습니다.",
@@ -1193,6 +1196,9 @@ const simplifiedChinese = {
   Less: "迟缓",
   "Slower mouse": "放慢鼠标",
   "So you can follow along": "方便你看清操作",
+  "Follow the active window’s display": "跟随前台窗口所在屏幕",
+  "Typed requests can share that whole display. Voice and live AI stay on the main display.":
+    "文字指令可能会共享该屏幕的全部内容。语音和实时模型仍使用主屏幕。",
   "Share button names": "共享按钮名称",
   "Helps your AI find things. Names can include private text.":
     "帮助 AI 找到内容。名称可能包含私人文字。",
@@ -1954,6 +1960,9 @@ const traditionalChinese = {
   Less: "遲緩",
   "Slower mouse": "放慢滑鼠",
   "So you can follow along": "方便你看清操作",
+  "Follow the active window’s display": "跟隨前景視窗所在的螢幕",
+  "Typed requests can share that whole display. Voice and live AI stay on the main display.":
+    "文字指令可能會分享該螢幕的全部內容。語音和即時模型仍使用主螢幕。",
   "Share button names": "分享按鈕名稱",
   "Helps your AI find things. Names can include private text.":
     "協助 AI 找到內容。名稱可能包含私人文字。",
