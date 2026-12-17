@@ -7,6 +7,7 @@ const {
   maxSteps,
   validate,
   withoutCommandPrefix,
+  withoutTrailingPunctuation,
 } = require("./commands");
 const { findLabel, hit } = require("./controls/map");
 
@@ -186,25 +187,43 @@ async function replay(steps, { guard, run }) {
     : "Workflow complete";
 }
 
+const workflowCommand =
+  /^(save|delete|run)\s+workflow\s+([a-z][a-z0-9 -]*?)(?: (?:with (.+)|([\[{].*)))?$/i;
+const listWorkflows = /^list\s+workflows(?:,?\s+please)?$/i;
+// A trailing mark may be dropped only when the rest is a command and a
+// name. Spaces become hyphens, so "report 2" is the same name as report-2.
+// A standalone `with` starts an argument and must keep its trailing mark.
+const commandOnly = (text) => {
+  const match = workflowCommand.exec(text);
+  if (!match || match[3] != null || match[4] != null) return false;
+  const words = match[2].trim().split(/\s+/);
+  return (
+    words.every((word) => word.toLowerCase() !== "with") &&
+    /^[a-z][a-z0-9-]{0,47}$/.test(words.join("-").toLowerCase())
+  );
+};
+
 async function workflow(text, options) {
   const { directory, voice } = options;
-  const line = voice
-    ? request(text)
-        .replace(/[.?!。]+$/u, "")
-        .trimEnd()
-    : request(text);
+  const raw = request(text);
+  // Voice keeps the pre-existing [.?!。] strip so 继续？ still matches.
+  // Typed English list/run/delete commands may drop a wider trailing mark.
+  // Typed `with` and JSON values stay literal.
+  const spokenLine = raw.replace(/[.?!。]+$/u, "").trimEnd();
+  const cleaned = withoutTrailingPunctuation(raw).trimEnd();
+  const line = voice ? spokenLine : raw;
   const file = path.join(directory, "workflows.json");
   const workflows = fs.existsSync(file)
     ? json(fs.readFileSync(file, "utf8"))
     : {};
   if (!workflows || typeof workflows !== "object" || Array.isArray(workflows))
     throw Error("Check the saved workflows.");
-  if (/^list\s+workflows(?:,?\s+please)?$/i.test(line))
+  if (listWorkflows.test(cleaned))
     return Object.keys(workflows).sort().join(", ") || "No saved workflows";
   const match =
-    /^(save|delete|run)\s+workflow\s+([a-z][a-z0-9 -]*?)(?: (?:with (.+)|([\[{].*)))?$/i.exec(
-      line,
-    );
+    workflowCommand.exec(line) ||
+    (!voice && commandOnly(cleaned) && workflowCommand.exec(cleaned)) ||
+    null;
   if (!match) throw Error("Check the workflow name and arguments.");
   const [, operation, words, single, argument] = match;
   const verb = operation.toLowerCase();

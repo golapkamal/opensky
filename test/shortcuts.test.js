@@ -303,6 +303,27 @@ test("navigation, selection and formatting send chords supported by each platfor
   }
   assert.equal(local("tab 10"), undefined);
 });
+test("English local commands accept the same CJK sentence marks as Chinese", () => {
+  assert.deepEqual(local("open chrome。"), { action: "open", text: "chrome" });
+  assert.deepEqual(local("next tab。"), { action: "press", text: "ctrl+tab" });
+  assert.deepEqual(local("reset zoom！"), {
+    action: "press",
+    text: "primary+0",
+  });
+  assert.deepEqual(local("Take a screenshot？"), {
+    action: "copy_region",
+    x: 0,
+    y: 0,
+    w: 1000,
+    h: 1000,
+  });
+  const commands = new LocalCommands(() => 0);
+  commands.completed({ action: "scroll", dy: 600 });
+  assert.deepEqual(commands.match("a little more。"), {
+    action: "scroll",
+    dy: 200,
+  });
+});
 test("pointer actions use the current location and literals preserve punctuation", () => {
   assert.deepEqual(local("Double click."), { action: "double_click" });
   assert.deepEqual(local("Right-click"), { action: "right_click" });

@@ -61,6 +61,9 @@ test("numbers accept exact commands, digits and spoken numbers, never model step
   assert.equal(numberCommand("Hey Opensky, please show numbers."), "show");
   assert.equal(numberCommand("Hide the numbers!"), "hide");
   assert.equal(numberCommand("Click 7."), 7);
+  assert.equal(numberCommand("Click 7。"), 7);
+  assert.equal(numberCommand("Hide the numbers！"), "hide");
+  assert.equal(numberCommand("show numbers？"), "show");
   assert.equal(numberCommand("Click number twenty-one, please."), 21);
   assert.equal(numberCommand("click forty eight"), 48);
   assert.equal(numberCommand("click", true), 0);

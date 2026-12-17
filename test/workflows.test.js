@@ -68,6 +68,89 @@ test("definitions survive a reload without persisting replay inputs", async (t) 
   await assert.rejects(run("run workflow find-text"), /not found/);
 });
 
+test("typed workflow commands accept the same trailing punctuation as voice", async (t) => {
+  const { run, actions } = setup(t);
+  assert.equal(await run("list workflows."), "No saved workflows");
+  assert.equal(await run("Please list workflows。"), "No saved workflows");
+  await run('save workflow demo ["find on page","type {{query}}"]');
+  assert.equal(await run("list workflows!"), "demo");
+  assert.equal(
+    await run("run workflow demo with Apples."),
+    "Workflow complete",
+  );
+  assert.deepEqual(actions, [
+    { action: "press", text: "primary+f" },
+    { action: "type", text: "Apples." },
+  ]);
+});
+
+test("a typed with value stays literal, including punctuation-only text", async (t) => {
+  const { run, actions } = setup(t);
+  await run('save workflow note ["type {{query}}"]');
+  await run('save workflow note-with ["find on page","type {{query}}"]');
+  assert.equal(await run("run workflow note with ..."), "Workflow complete");
+  assert.deepEqual(actions.splice(0), [{ action: "type", text: "..." }]);
+  assert.equal(
+    await run("run workflow note-with with Continue?"),
+    "Workflow complete",
+  );
+  assert.deepEqual(actions, [
+    { action: "press", text: "primary+f" },
+    { action: "type", text: "Continue?" },
+  ]);
+  await assert.rejects(run("run workflow note with..."), /name and arguments/);
+  await assert.rejects(run("run workflow note-with."), /inputs/);
+  assert.equal(await run("delete workflow note-with."), "Deleted note-with");
+});
+
+test("typed expect inputs keep a trailing mark on the control name", async (t) => {
+  const { run, actions, guard } = setup(t);
+  const target = {
+    name: "继续？",
+    role: "button",
+    left: 76,
+    top: 30,
+    w: 8,
+    h: 20,
+    x: 80,
+    y: 40,
+    target: { window: "main", control: { id: "80" } },
+  };
+  guard.map = async () => [target];
+  await run('save workflow probe ["expect {{label}}"]');
+  assert.equal(
+    await run("run workflow probe with 继续？"),
+    "Workflow complete",
+  );
+  assert.equal(
+    await run("run workflow probe with 继续？", true),
+    "Workflow complete",
+  );
+  assert.deepEqual(actions, []);
+});
+
+test("a spaced workflow name accepts the same trailing mark as a hyphenated one", async (t) => {
+  const { run, actions, guard } = setup(t);
+  guard.map = async () => [
+    {
+      name: "Ready",
+      role: "button",
+      left: 76,
+      top: 30,
+      w: 8,
+      h: 20,
+      x: 80,
+      y: 40,
+      target: { window: "main", control: { id: "80" } },
+    },
+  ];
+  await run('save workflow report 2 ["expect Ready"]');
+  assert.equal(await run("run workflow report 2。"), "Workflow complete");
+  assert.equal(await run("run workflow report-2。"), "Workflow complete");
+  assert.equal(await run("delete workflow report 2。"), "Deleted report-2");
+  assert.deepEqual(actions, []);
+});
+
 test("bad definitions and missing or extra inputs fail before the first action", async (t) => {
   const { run, actions, file } = setup(t);
   for (const text of [
