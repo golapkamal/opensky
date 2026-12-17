@@ -138,9 +138,39 @@ const services = [
       },
     ],
   },
+  {
+    name: "OpenDesign Go",
+    keyPage: "opendesign",
+    models: [
+      {
+        connection: "opendesign",
+        id: "gpt-6.1-terra",
+        name: "GPT-6.1 Terra",
+        detail: terra,
+      },
+      {
+        connection: "opendesign",
+        id: "claude-haiku-5.5",
+        name: "Claude Haiku 5.5",
+        detail: "Anthropic’s small, quick model.",
+      },
+      {
+        connection: "opendesign",
+        id: "gemini-4-neon",
+        name: "Gemini 4 Neon",
+        detail: "Google’s quick model.",
+      },
+    ],
+  },
 ];
 // Services whose whole catalogue can be browsed one level down.
-const browsable = ["openrouter", "vercel", "deepseek", "trustedrouter"];
+const browsable = [
+  "openrouter",
+  "vercel",
+  "deepseek",
+  "trustedrouter",
+  "opendesign",
+];
 const chatModels = [
   {
     id: "gpt-6.1-terra",
