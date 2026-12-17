@@ -481,7 +481,7 @@ const screens = {
           });
       storage.state(
         room ? "ok" : "no",
-        tr("{size} GB free", { size: Math.floor(free) }),
+        tr("{size} GB free", { size: Math.floor(free * 10) / 10 }),
       );
       bar.style.width = (100 * state.done) / (state.total || 1) + "%";
       next.disabled = false;

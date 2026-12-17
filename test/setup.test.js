@@ -212,6 +212,34 @@ test("the private model only starts when all of it is here", async (t) => {
   device.close();
 });
 
+test("setup requires less free space only for completed model files", (t) => {
+  const device = new OnDevice({
+    folder: folder(t),
+    server: { available: () => true },
+  });
+  const [{ name, size }] = model.files;
+  const pretend = (file, bytes) => {
+    fs.writeFileSync(device.file(file), "");
+    fs.truncateSync(device.file(file), bytes);
+  };
+  device.free = () => 1.9;
+  const hasRoom = () => {
+    const state = device.state();
+    return state.storage >= state.needs.storage;
+  };
+  assert.equal(device.state().needs.storage, 3);
+  assert.equal(hasRoom(), false);
+  pretend(name + ".part", size);
+  pretend(name, size - 1);
+  assert.equal(device.state().needs.storage, 3);
+  assert.equal(hasRoom(), false);
+  pretend(name, size);
+  assert.equal(device.state().needs.storage, 1.9);
+  assert.equal(hasRoom(), true);
+  device.free = () => 1.8;
+  assert.equal(hasRoom(), false);
+});
+
 test("a stopped model download says so and keeps its place", async (t) => {
   const states = [];
   const device = new OnDevice({

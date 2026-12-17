@@ -103,13 +103,22 @@ class OnDevice {
     }
   }
   state() {
-    const ready = this.complete();
+    // Keep the fresh-install headroom. Only credit files the downloader
+    // will skip; a partial file may need to be fetched from the start.
+    const finished = model.files.reduce(
+      (sum, { name, size }) => sum + (this.size(name) === size ? size : 0),
+      0,
+    );
+    const ready = finished === total;
+    const storage = ready
+      ? needs.storage
+      : Math.ceil(needs.storage * 10 - finished / 1e8) / 10;
     return {
       supported: this.server.available(),
       // Sold as 8 GB, reported as slightly less or more.
       memory: Math.round(this.memory / 2 ** 30),
       storage: this.free(),
-      needs,
+      needs: { ...needs, storage },
       have: ready || !!this.job,
       state: ready ? "ready" : this.phase === "ready" ? "idle" : this.phase,
       done: ready ? total : this.done,
