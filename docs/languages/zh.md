@@ -114,7 +114,7 @@ Mac 和 Windows 下载文件均已签名，Apple 已对 Mac 应用和磁盘映�
 
 | **Settings → Connection** | 选择连接和模型 | API / CLI |
 | --- | --- | --- |
-| ChatGPT · Codex | 通过 Codex 登录 ChatGPT。说话暂停后发送语音片段和截图。语音需要标有 **Voice** 的模型。 | [Codex CLI](https://developers.openai.com/codex/cli/) |
+| ChatGPT · Codex | 通过 Codex 登录 ChatGPT。0.8.0 之后的 macOS 和 Windows 安装包内置 Whisper；新建 ChatGPT 连接默认在本机转写。使用新版界面时，开口前请在 **Settings → Voice** 查看语音由哪里处理。本地转写不会上传原始音频；匹配的简单导航指令在本机执行，需要 ChatGPT 处理的请求仍可能发送转写文本和截图。Linux 或使用 0.7.0 至 0.8.0 时，本地转写需另行配置 [Whisper 服务](../local.md#add-voice-with-whisper)。 | [Codex CLI](https://developers.openai.com/codex/cli/) |
 | Gemini Live · Google AI Studio | 持续传输音频和屏幕画面，默认 `gemini-4-live`。回复显示在指令栏，仅文本模式下按需传图。 | [Google AI Studio](https://aistudio.google.com/apikey) |
 | Gemini Live · OpenRouter | `google/gemini-3.8-live` · realtime alpha | [OpenRouter](https://openrouter.ai/settings/keys) |
 | OpenAI API · Realtime | 持续发送音频，默认 `gpt-realtime-2.1`，简短指令可试 mini。开始说话时发送截图，到暂停时画面如有变化再补传。费用与 ChatGPT 分开。 | [OpenAI API](https://platform.openai.com/api-keys) |
