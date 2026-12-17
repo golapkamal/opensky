@@ -248,6 +248,7 @@ test("Windows realigns tolerated drift in physical coordinates and fails closed 
   const target = point(-500, 300);
   const screen = {
     dipToScreenPoint: ({ x, y }) => point(x * 2, y * 2),
+    screenToDipPoint: ({ x, y }) => point(x / 2, y / 2),
     getCursorScreenPoint: () => target,
   };
   const moves = [];
@@ -277,6 +278,7 @@ test("Windows retries transient stick drift once and requires an exact final cur
     const moves = [];
     const screen = {
       dipToScreenPoint: ({ x, y }) => point(2 * x, 2 * y),
+      screenToDipPoint: ({ x, y }) => point(x / 2, y / 2),
       getCursorScreenPoint: () =>
         point(target.x + (moves.length === 1 ? offset : finalOffset), target.y),
     };
