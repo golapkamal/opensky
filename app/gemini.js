@@ -1,4 +1,5 @@
 const WebSocket = require("ws");
+const { agentFor } = require("./proxy");
 const { isDeepStrictEqual } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
 const { validate, local } = require("./commands");
@@ -135,6 +136,7 @@ class Gemini {
       const { url, headers } = this.wire;
       const ws = (this.ws = new this.Socket(url, {
         headers,
+        agent: agentFor("https://" + new URL(url).host),
         perMessageDeflate: false,
         handshakeTimeout: 10000,
       }));
