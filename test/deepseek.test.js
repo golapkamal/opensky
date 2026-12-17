@@ -47,6 +47,7 @@ test("DeepSeek gets the model, image and tool with thinking disabled", async () 
       assert.equal(body.model, "deepseek-flash");
       assert.equal(body.stream, true);
       assert.deepEqual(body.thinking, { type: "disabled" });
+      assert.equal(body.chat_template_kwargs, undefined);
       assert.equal(body.parallel_tool_calls, undefined);
       assert.equal(body.messages.at(-1).content[1].type, "image_url");
       assert.equal(body.tools[0].function.name, "desktop");

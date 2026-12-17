@@ -81,6 +81,7 @@ const { OnDevice } = require("./on-device");
 const { Setup } = require("./setup-window");
 const { Presence } = require("./presence");
 const { normalizeBaseUrl } = require("./gateway-url");
+const thinking = require("./thinking");
 const { Updates } = require("./updates");
 const { permissions, requestMicrophone, OldAccess } = require("./permissions");
 const { compact, BarBounds } = require("./bar-bounds");
@@ -476,6 +477,16 @@ function write(next) {
 }
 // The text of a setting's window never decides more than that setting.
 function change(name, value) {
+  // Thinking is remembered per API root, not as one global flag. The toggle
+  // writes only the mapped entry for the currently connected custom root.
+  if (name === "disableThinking") {
+    if (typeof value !== "boolean")
+      throw Error("That setting couldn’t be changed.");
+    write(thinking.setDisabled(config, config.customBaseUrl, value));
+    stop();
+    refreshSettings();
+    return settings();
+  }
   const next = setOption(config, name, value);
   // Sharing names is a choice for the current AI. Voice off means off.
   if (name === "voice" && !value) next.autoListen = false;
@@ -516,6 +527,7 @@ function settings() {
     locale,
     credentials: credentials(config, providerEnv),
     customBaseUrl: config.customBaseUrl || "",
+    disableThinking: thinking.disabled(config, config.customBaseUrl),
     // Who turns speech into text: this computer or the AI itself.
     hears: hearsDirectly() ? "ai" : "here",
     language: languageCode(config.language),
@@ -1498,7 +1510,13 @@ function connect() {
     tr: trace,
     provider: mode,
     model: modelSettings(config, providerEnv)[mode],
-    ...(mode === "custom" ? { baseUrl: config.customBaseUrl } : {}),
+    ...(mode === "custom"
+      ? {
+          baseUrl: config.customBaseUrl,
+          disableThinkingRoots: config.disableThinkingRoots,
+          disableThinking: thinking.disabled(config, config.customBaseUrl),
+        }
+      : {}),
     ...(mode === "here" ? { server: () => onDevice.start() } : {}),
     speed: config.speed,
     selected: (model) => {
@@ -2025,6 +2043,9 @@ else
     useConnectorFolder(path.join(app.getPath("userData"), "connector"));
     // Voice works with every model here. Keep the choice of anyone who made one.
     if (whisper) config = { localVoice: true, ...config };
+    // Older builds kept thinking as one global boolean. Fold it into the map
+    // for the root it was saved with, so switching roots cannot inherit it.
+    config = thinking.migrate(config);
     session.defaultSession.setDisplayMediaRequestHandler(
       async (req, callback) => {
         if (waylandOnly || req.frame !== bar.webContents.mainFrame)

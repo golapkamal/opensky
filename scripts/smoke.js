@@ -381,6 +381,48 @@ app
     assert(!JSON.stringify(await prefs()).includes("synthetic-gateway-key"));
     console.log("Switching AI keeps keys private and bound to their service");
 
+    // The thinking toggle is a custom-only row, remembered per API root.
+    await open("ai");
+    assert(
+      await run(row("Disable model thinking")),
+      "Thinking toggle is shown",
+    );
+    assert.equal(
+      await run(row("Disable model thinking") + '.getAttribute("role")'),
+      "switch",
+    );
+    await run(row("Disable model thinking") + ".click()");
+    await check("prefs.disableThinking === true");
+    assert.equal(
+      await run("sky.invoke('settings').then(p => p.disableThinking)"),
+      true,
+    );
+    await run(row("Disable model thinking") + ".click()");
+    await check("prefs.disableThinking === false");
+    // A trailing-slash edit keeps the same normalized root and its choice.
+    await run(
+      'sky.invoke("connect", { connection: "custom", model: "@org/vision+local", address: "https://gateway.example.com/team/v1/" })',
+    );
+    await run(row("Disable model thinking") + ".click()");
+    await check("prefs.disableThinking === true");
+    await run(
+      'sky.invoke("connect", { connection: "custom", model: "@org/vision+local", address: "https://gateway.example.com/team/v1" })',
+    );
+    await check("prefs.disableThinking === true");
+    // A different path starts off; switching back restores the old choice.
+    await run(
+      'sky.invoke("connect", { connection: "custom", model: "@org/vision+local", address: "https://gateway.example.com/team/v2" })',
+    );
+    await check("prefs.disableThinking === false");
+    await run(
+      'sky.invoke("connect", { connection: "custom", model: "@org/vision+local", address: "https://gateway.example.com/team/v1" })',
+    );
+    await check("prefs.disableThinking === true");
+    // Leave the flag off so later requests don't carry the extension.
+    await run(row("Disable model thinking") + ".click()");
+    await check("prefs.disableThinking === false");
+    console.log("Custom thinking toggle persists per API root");
+
     const send = (value) =>
       run(
         "closeSettings();closeSheet();show('idle');input.value=" +

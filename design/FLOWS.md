@@ -230,7 +230,7 @@ Settings opens inside the bar, one page at a time. Changes apply at once, so the
 | Page | Contains | Screen |
 | --- | --- | --- |
 | Settings | Eight rows, each with its current value | `settings`, `win-settings` |
-| Your AI | The account, the model, speed on ChatGPT plans, live conversation where it exists | `settings-ai`, `settings-ai-google` |
+| Your AI | The account, the model, speed on ChatGPT plans, live conversation where it exists, and Disable model thinking for custom API roots | `settings-ai`, `settings-ai-google` |
 | Switch AI | The same four ways as setup. The old one stays until the new one works | `settings-switch` |
 | Voice | On or off, language, listen when opened | `settings-voice` |
 | Language | Automatic, recent ones, search | `settings-language` |

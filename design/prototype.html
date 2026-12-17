@@ -4213,7 +4213,17 @@
                     ),
                   )
                 : ""
-            }${S.liveOk ? line("Live conversation", S.live ? `Your voice and screen go to ${S.ai} while you talk` : "Follows along as you talk. Costs more.", sw(S.live, "live", "Live conversation")) : ""}`,
+            }${S.ai === "Your server" ? line("Disable model thinking", "Ask the server to skip the <think> block", sw(S.set.thinking, "thinking", "Disable model thinking")) : ""}${
+              S.liveOk
+                ? line(
+                    "Live conversation",
+                    S.live
+                      ? `Your voice and screen go to ${S.ai} while you talk`
+                      : "Follows along as you talk. Costs more.",
+                    sw(S.live, "live", "Live conversation"),
+                  )
+                : ""
+            }`,
           );
         },
         switch() {

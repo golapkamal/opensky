@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { createServer } = require("node:http");
 const { once } = require("node:events");
 const { normalizeBaseUrl } = require("../app/gateway-url");
+const thinking = require("../app/thinking");
 const { saveConfig, credentials, readKey } = require("../app/providers");
 const { CustomGateway } = require("../app/vercel");
 const { endpoint } = require("../app/local-services");
@@ -216,4 +217,125 @@ test("a local gateway gets the transcript, tools and updated image, and cannot r
   assert.ok(events.at(-1).error);
   assert.equal(requests.length, 3);
   assert.equal(requests.at(-1).path, "/redirect/chat/completions");
+});
+
+function thinkingClient(overrides = {}) {
+  const bodies = [];
+  const client = new CustomGateway(
+    "sample",
+    {
+      baseUrl: root,
+      model: "@org/vision+local",
+      preferences: "",
+      arm() {},
+      cancel() {},
+      status() {},
+      frame: async () => "data:image/jpeg;base64,AA==",
+      act: assert.fail,
+      error: assert.fail,
+      done: () => {},
+      ...overrides,
+    },
+    async (url, init) => {
+      bodies.push(JSON.parse(init.body));
+      return Response.json({ choices: [{ message: { content: "ok" } }] });
+    },
+  );
+  return { client, bodies };
+}
+
+test("custom gateway disables model thinking when asked", async () => {
+  const { client, bodies } = thinkingClient({ disableThinking: true });
+  await client.ask("What is on my screen?");
+  assert.deepEqual(bodies[0].chat_template_kwargs, {
+    enable_thinking: false,
+  });
+});
+
+test("custom gateway leaves thinking alone by default or when false", async () => {
+  for (const overrides of [{}, { disableThinking: false }]) {
+    const { client, bodies } = thinkingClient(overrides);
+    await client.ask("What is on my screen?");
+    assert.equal(bodies[0].chat_template_kwargs, undefined);
+  }
+});
+
+const otherPath = root + "/team-2/v1";
+const otherHost = "https://gateway.other.example/v1";
+
+test("thinking is remembered per root and survives a trailing-slash edit", async () => {
+  // Turn it on for one root. Editing that root by adding or removing a trailing
+  // slash normalizes to the same root and keeps the choice.
+  const roots = thinking.setDisabled({}, root, true).disableThinkingRoots;
+  assert.equal(thinking.disabledFor(roots, root), true);
+  for (const edited of [root + "/", root + "///", root + "/chat/completions/"])
+    assert.equal(thinking.disabledFor(roots, normalizeBaseUrl(edited)), true);
+  // The gateway resolves the flag with the same normalized root it sends to.
+  const { client, bodies } = thinkingClient({
+    baseUrl: root + "/",
+    disableThinkingRoots: roots,
+  });
+  await client.ask("What is on my screen?");
+  assert.deepEqual(bodies[0].chat_template_kwargs, {
+    enable_thinking: false,
+  });
+  assert.equal(client.endpoint, normalizeBaseUrl(root) + "/chat/completions");
+});
+
+test("switching to a different path or host starts with thinking off", async () => {
+  const roots = thinking.setDisabled({}, root, true).disableThinkingRoots;
+  for (const baseUrl of [otherPath, otherHost]) {
+    assert.equal(thinking.disabledFor(roots, normalizeBaseUrl(baseUrl)), false);
+    const { client, bodies } = thinkingClient({
+      baseUrl,
+      disableThinkingRoots: roots,
+    });
+    await client.ask("What is on my screen?");
+    // A server that rejects chat_template_kwargs must not see it on its very
+    // first request, even though another root enabled it.
+    assert.equal(bodies[0].chat_template_kwargs, undefined);
+  }
+});
+
+test("switching back restores each root's own thinking choice", async () => {
+  let config = thinking.setDisabled({}, root, true);
+  config = thinking.setDisabled(config, otherHost, true);
+  // Both roots are on, but each keeps its own entry.
+  assert.equal(thinking.disabled(config, root), true);
+  assert.equal(thinking.disabled(config, otherHost), true);
+  // Turning one off leaves the other alone.
+  config = thinking.setDisabled(config, root, false);
+  assert.equal(thinking.disabled(config, root), false);
+  assert.equal(thinking.disabled(config, otherHost), true);
+  const roots = config.disableThinkingRoots;
+  const back = thinkingClient({
+    baseUrl: root,
+    disableThinkingRoots: roots,
+  });
+  await back.client.ask("What is on my screen?");
+  assert.equal(back.bodies[0].chat_template_kwargs, undefined);
+  const stillOn = thinkingClient({
+    baseUrl: otherHost,
+    disableThinkingRoots: roots,
+  });
+  await stillOn.client.ask("What is on my screen?");
+  assert.deepEqual(stillOn.bodies[0].chat_template_kwargs, {
+    enable_thinking: false,
+  });
+});
+
+test("an old global thinking flag migrates to the root it was saved with", () => {
+  const migrated = thinking.migrate({
+    disableThinking: true,
+    customBaseUrl: root,
+  });
+  assert.equal(migrated.disableThinking, undefined);
+  assert.deepEqual(migrated.disableThinkingRoots, { [root]: true });
+  assert.equal(thinking.disabled(migrated, root + "/"), true);
+  assert.equal(thinking.disabled(migrated, otherHost), false);
+  // With no saved root there is nothing to bind the old boolean to.
+  assert.equal(
+    thinking.disabled(thinking.migrate({ disableThinking: true })),
+    false,
+  );
 });

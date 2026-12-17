@@ -219,6 +219,13 @@ const pages = {
         browsable.includes(prefs.provider) ||
         ["custom", "ollama"].includes(prefs.provider)) &&
         section("models", tr("More models"), ""),
+      prefs.provider === "custom" &&
+        toggles(
+          tr("Disable model thinking"),
+          "",
+          prefs.disableThinking,
+          attempt((on) => set("disableThinking", on)),
+        ),
       chat &&
         row(
           tr("Speed"),

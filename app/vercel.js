@@ -1,6 +1,7 @@
 const ChatCompletions = require("./chat-completions");
 const { ready, transcribe } = require("./local-services");
 const { normalizeBaseUrl, chatCompletionsPath } = require("./gateway-url");
+const { disabledFor } = require("./thinking");
 const { validModel, hasCapability } = require("./providers");
 
 const base = "https://ai-gateway.vercel.sh/v1";
@@ -55,6 +56,18 @@ class CustomGateway extends WhisperGateway {
     super(key, options, request);
     const root = normalizeBaseUrl(options.baseUrl);
     this.endpoint = root + chatCompletionsPath(root);
+    // Look the flag up with the same normalized root that built the endpoint.
+    // An edited or different root has no entry, so nothing is injected until
+    // its own user turns the option on. A bare boolean is still honored for
+    // callers that have not moved to the per-root map yet.
+    this.disableThinking = options.disableThinkingRoots
+      ? disabledFor(options.disableThinkingRoots, root)
+      : !!options.disableThinking;
+  }
+  options() {
+    return this.disableThinking
+      ? { chat_template_kwargs: { enable_thinking: false } }
+      : {};
   }
 }
 

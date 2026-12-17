@@ -423,6 +423,7 @@ const korean = {
   Normal: "보통",
   Fast: "빠름",
   "Live conversation": "실시간 대화",
+  "Disable model thinking": "모델 사고 비활성화",
   "Your voice and screen go to {service} while you talk":
     "말하는 동안 음성과 화면이 {service}(으)로 전송됩니다",
   "Follows along as you talk. Costs more.":
@@ -1136,6 +1137,7 @@ const simplifiedChinese = {
   Normal: "标准",
   Fast: "快速",
   "Live conversation": "实时对话",
+  "Disable model thinking": "禁用模型思考",
   "Your voice and screen go to {service} while you talk":
     "说话时，你的声音和屏幕会发送给 {service}",
   "Follows along as you talk. Costs more.": "在你说话时实时跟进。费用更高。",
@@ -1896,6 +1898,7 @@ const traditionalChinese = {
   Normal: "標準",
   Fast: "快速",
   "Live conversation": "即時對話",
+  "Disable model thinking": "停用模型思考",
   "Your voice and screen go to {service} while you talk":
     "說話時，你的聲音和螢幕會傳送給 {service}",
   "Follows along as you talk. Costs more.": "在你說話時即時跟進。費用較高。",
