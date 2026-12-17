@@ -61,7 +61,7 @@ Use [trusted local servers](docs/local.md). Disable Ollama cloud features and St
 
 ### While Gemini Live is listening
 
-**Sharing continues through silence.** A private notification or someone talking nearby can become part of the session. Opensky samples your primary screen at up to one frame per second and sends extra images with typed commands and the results of actions. In text-only mode, it sends images on demand.
+**Sharing continues through silence.** A private notification or someone talking nearby can become part of the session. Opensky samples your primary screen at up to one frame per second and sends extra images with typed commands and the results of actions. In text-only mode, it sends images on demand. On GNOME Wayland, sharing uses the display you approve in the portal. On Hyprland source builds with multiple monitors, a live session pins the display that is focused when listening starts and keeps sharing only that display until you press **Stop** (or stops sharing if that display changes or disappears).
 
 ### Active window controls
 

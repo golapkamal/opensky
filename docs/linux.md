@@ -1,6 +1,6 @@
 # Linux and Omarchy
 
-The 0.8.0 Linux x64 downloads support **X11** and **Omarchy with Hyprland** on one active display. You can also use the [GNOME desktop portal on Wayland](#gnome-on-wayland) or try a limited local mode on [niri and Sway](#niri-and-sway). Run it as your regular user.
+The 0.8.0 Linux x64 downloads support **X11** and **Omarchy with Hyprland** on one active display. The source build adds multi-monitor support on Hyprland (new commands follow the focused display; live voice sessions stay pinned to the display focused when listening starts until you press **Stop**, and stop if that display changes or disconnects). You can also use the [GNOME desktop portal on Wayland](#gnome-on-wayland) or try a limited local mode on [niri and Sway](#niri-and-sway). Run it as your regular user.
 
 ## 1. Install the desktop tools
 

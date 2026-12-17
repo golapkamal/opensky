@@ -114,6 +114,121 @@ function launch(name, list = apps) {
     });
   });
 }
+function hyprMonitor(monitors, pinnedName = null) {
+  if (!Array.isArray(monitors)) throw Error("Cannot read Hyprland monitors.");
+  const active = monitors.filter((m) => m && !m.disabled);
+  let output;
+  if (pinnedName != null) {
+    const matches = active.filter((m) => m.name === pinnedName);
+    if (matches.length !== 1)
+      throw Error("The shared Hyprland display is no longer available.");
+    output = matches[0];
+  } else {
+    if (active.length === 0) throw Error("No active Hyprland monitor found.");
+    if (active.length === 1) {
+      output = active[0];
+    } else {
+      const focused = active.filter((m) => m.focused === true);
+      if (focused.length !== 1)
+        throw Error("Cannot determine the focused Hyprland monitor.");
+      output = focused[0];
+    }
+  }
+  const { name, x, y, width, height, scale = 1, transform = 0 } = output;
+  if (
+    typeof name !== "string" ||
+    !name ||
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    !Number.isFinite(width) ||
+    width <= 0 ||
+    !Number.isFinite(height) ||
+    height <= 0 ||
+    !Number.isFinite(scale) ||
+    scale <= 0
+  )
+    throw Error("Invalid Hyprland monitor layout.");
+  const rotated = transform % 2 === 1;
+  return {
+    name,
+    x,
+    y,
+    width: Math.round((rotated ? height : width) / scale),
+    height: Math.round((rotated ? width : height) / scale),
+  };
+}
+
+// The output in a label such as “DP-3” or “Dell U2414H (HDMI-A-1)”.
+const connectorOf = (label) =>
+  /(?:^|\()([A-Za-z]+(?:-[A-Z])?-\d+)\)?$/.exec(label || "")?.[1];
+function hyprDisplay(displays, monitor) {
+  if (!monitor || !Array.isArray(displays) || displays.length === 0)
+    return null;
+  const byBounds = displays.filter(
+    ({ bounds }) =>
+      bounds &&
+      ["x", "y", "width", "height"].every(
+        (key) => Number.isFinite(monitor[key]) && bounds[key] === monitor[key],
+      ),
+  );
+  // Under XWayland with display scaling (e.g. scaleFactor 2), Electron divides
+  // bounds into DIPs and leaves label empty while nativeOrigin + scaled bounds
+  // still match Hyprland's monitor rectangle.
+  const byNative = displays.filter(({ bounds, scaleFactor, nativeOrigin }) => {
+    if (!bounds || !Number.isFinite(scaleFactor) || scaleFactor <= 0)
+      return false;
+    const x = Number.isFinite(nativeOrigin?.x)
+      ? nativeOrigin.x
+      : Math.round(bounds.x * scaleFactor);
+    const y = Number.isFinite(nativeOrigin?.y)
+      ? nativeOrigin.y
+      : Math.round(bounds.y * scaleFactor);
+    const width = Math.round(bounds.width * scaleFactor);
+    const height = Math.round(bounds.height * scaleFactor);
+    return (
+      x === monitor.x &&
+      y === monitor.y &&
+      width === monitor.width &&
+      height === monitor.height
+    );
+  });
+  const byName =
+    typeof monitor.name === "string" && monitor.name
+      ? displays.filter(({ label }) => {
+          if (typeof label !== "string") return false;
+          return (
+            label === monitor.name || label.endsWith("(" + monitor.name + ")")
+          );
+        })
+      : [];
+  if (byBounds.length > 1 || byNative.length > 1) return null;
+  const geometric = [...new Set([...byBounds, ...byNative])];
+  if (geometric.length === 1) {
+    // A display can be replaced by another with the same bounds.
+    const connector = connectorOf(geometric[0].label);
+    if (connector && connector !== monitor.name) return null;
+    if (byName.length > 0 && !byName.includes(geometric[0])) return null;
+    return geometric[0];
+  }
+  if (
+    byName.length === 1 &&
+    (geometric.length === 0 || geometric.includes(byName[0]))
+  )
+    return byName[0];
+  return null;
+}
+
+function hyprSource(sources, displays, monitor) {
+  const display = hyprDisplay(displays, monitor);
+  if (!display || !Number.isSafeInteger(display.id) || display.id < 0)
+    return null;
+  if (!Array.isArray(sources)) return null;
+  const matches = sources.filter(
+    (s) => s && s.display_id === String(display.id),
+  );
+  return matches.length === 1 ? matches[0] : null;
+}
+
 function linux(env = process.env, exec = run) {
   if (isGnomeWayland(env)) {
     const driver = gnome();
@@ -169,21 +284,9 @@ function linux(env = process.env, exec = run) {
         throw Error("Cannot read the Hyprland pointer.");
       return { x, y };
     },
-    async monitor() {
+    async monitor(pinnedName = null) {
       const monitors = JSON.parse(await exec("hyprctl", ["-j", "monitors"]));
-      if (monitors.length !== 1)
-        throw Error(
-          "Hyprland control currently requires a single active output.",
-        );
-      const { x, y, width, height, scale, transform, name } = monitors[0];
-      const rotated = transform % 2 === 1;
-      return {
-        name,
-        x,
-        y,
-        width: Math.round((rotated ? height : width) / scale),
-        height: Math.round((rotated ? width : height) / scale),
-      };
+      return hyprMonitor(monitors, pinnedName);
     },
     async screenshot(output) {
       return exec("grim", ["-o", output, "-t", "png", "-l", "1", "-"]);
@@ -266,4 +369,4 @@ function linux(env = process.env, exec = run) {
     },
   };
 }
-module.exports = { linux, chord };
+module.exports = { linux, chord, hyprMonitor, hyprDisplay, hyprSource };

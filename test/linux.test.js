@@ -1,6 +1,12 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { linux, chord } = require("../app/linux");
+const {
+  linux,
+  chord,
+  hyprMonitor,
+  hyprDisplay,
+  hyprSource,
+} = require("../app/linux");
 const hypr = {
   HYPRLAND_INSTANCE_SIGNATURE: "test",
   WAYLAND_DISPLAY: "wayland-1",
@@ -39,8 +45,249 @@ test("map a rotated, fractional-scale Hyprland monitor to logical coordinates", 
   });
   await assert.rejects(
     linux(hypr, async () => "[{},{}]").monitor(),
-    /single active output/,
+    /focused Hyprland monitor/,
   );
+});
+test("select the focused active Hyprland monitor across multi-monitor layouts", async () => {
+  const left = {
+    name: "HDMI-A-1",
+    x: -1920,
+    y: 0,
+    width: 1920,
+    height: 1080,
+    scale: 1,
+    transform: 0,
+    focused: false,
+    disabled: false,
+  };
+  const right = {
+    name: "DP-3",
+    x: 0,
+    y: 0,
+    width: 2560,
+    height: 1440,
+    scale: 1,
+    transform: 0,
+    focused: true,
+    disabled: false,
+  };
+  const off = {
+    name: "eDP-1",
+    x: 0,
+    y: 1440,
+    width: 1920,
+    height: 1200,
+    scale: 1,
+    transform: 0,
+    focused: false,
+    disabled: true,
+  };
+  assert.deepEqual(
+    await linux(hypr, async () => JSON.stringify([left, right, off])).monitor(),
+    { name: "DP-3", x: 0, y: 0, width: 2560, height: 1440 },
+  );
+  assert.deepEqual(
+    hyprMonitor([
+      { ...left, focused: true },
+      { ...right, focused: false },
+    ]),
+    { name: "HDMI-A-1", x: -1920, y: 0, width: 1920, height: 1080 },
+  );
+  // A single active monitor works even when disabled outputs are also listed.
+  assert.deepEqual(hyprMonitor([{ ...left, focused: false }, off]), {
+    name: "HDMI-A-1",
+    x: -1920,
+    y: 0,
+    width: 1920,
+    height: 1080,
+  });
+  // A pinned monitor ignores focus changes to another monitor and fails closed if it disappears.
+  assert.deepEqual(
+    await linux(hypr, async () =>
+      JSON.stringify([
+        { ...left, focused: true },
+        { ...right, focused: false },
+      ]),
+    ).monitor("DP-3"),
+    { name: "DP-3", x: 0, y: 0, width: 2560, height: 1440 },
+  );
+  assert.throws(
+    () => hyprMonitor([{ ...left, focused: true }, off], "DP-3"),
+    /no longer available/,
+  );
+  assert.throws(
+    () => hyprMonitor([{ ...left, focused: true }, off], "eDP-1"),
+    /no longer available/,
+  );
+  // Fail closed when multiple outputs are active without one focused output, or none are active.
+  assert.throws(() => hyprMonitor([]), /No active Hyprland monitor/);
+  assert.throws(() => hyprMonitor([off]), /No active Hyprland monitor/);
+  assert.throws(
+    () =>
+      hyprMonitor([
+        { ...left, focused: false },
+        { ...right, focused: false },
+      ]),
+    /focused Hyprland monitor/,
+  );
+  assert.throws(
+    () =>
+      hyprMonitor([
+        { ...left, focused: true },
+        { ...right, focused: true },
+      ]),
+    /focused Hyprland monitor/,
+  );
+  assert.throws(
+    () => hyprMonitor([{ ...right, scale: 0 }]),
+    /Invalid Hyprland monitor layout/,
+  );
+});
+test("match the selected Hyprland monitor to Electron displays by bounds or connector name", () => {
+  const displays = [
+    {
+      id: 1,
+      label: "Dell Inc. DELL U2414H (HDMI-A-1)",
+      bounds: { x: 0, y: 0, width: 1920, height: 1080 },
+    },
+    {
+      id: 2,
+      label: "Dell Inc. DELL U2414H (DP-3)",
+      bounds: { x: 1920, y: 0, width: 1920, height: 1080 },
+    },
+  ];
+  assert.equal(
+    hyprDisplay(displays, {
+      name: "DP-3",
+      x: 1920,
+      y: 0,
+      width: 1920,
+      height: 1080,
+    }),
+    displays[1],
+  );
+  // Fractional-scale XWayland layouts may report physical bounds; match unique connector suffix.
+  assert.equal(
+    hyprDisplay(displays, {
+      name: "HDMI-A-1",
+      x: 0,
+      y: 0,
+      width: 1280,
+      height: 720,
+    }),
+    displays[0],
+  );
+  // Fail closed when neither bounds nor connector name matches uniquely — even with one unrelated display.
+  assert.equal(
+    hyprDisplay(displays, {
+      name: "DP-9",
+      x: 3840,
+      y: 0,
+      width: 1920,
+      height: 1080,
+    }),
+    null,
+  );
+  assert.equal(
+    hyprDisplay([displays[0]], {
+      name: "DP-9",
+      x: 0,
+      y: 0,
+      width: 1280,
+      height: 720,
+    }),
+    null,
+  );
+  // XWayland with scaleFactor 2 reports halved DIP bounds and empty labels; match nativeOrigin + scaled size.
+  const scaled = [
+    {
+      id: 0,
+      label: "",
+      scaleFactor: 2,
+      nativeOrigin: { x: 0, y: 0 },
+      bounds: { x: 0, y: 0, width: 960, height: 540 },
+    },
+    {
+      id: 1,
+      label: "",
+      scaleFactor: 2,
+      nativeOrigin: { x: 1920, y: 0 },
+      bounds: { x: 960, y: 0, width: 960, height: 540 },
+    },
+  ];
+  assert.equal(
+    hyprDisplay(scaled, {
+      name: "DP-3",
+      x: 1920,
+      y: 0,
+      width: 1920,
+      height: 1080,
+    }),
+    scaled[1],
+  );
+  assert.equal(
+    hyprDisplay(scaled, {
+      name: "HDMI-A-1",
+      x: 0,
+      y: 0,
+      width: 1920,
+      height: 1080,
+    }),
+    scaled[0],
+  );
+  assert.equal(
+    hyprDisplay([scaled[0]], {
+      name: "DP-3",
+      x: 1920,
+      y: 0,
+      width: 1920,
+      height: 1080,
+    }),
+    null,
+  );
+  // Conflicting logical vs native matches with empty labels must fail closed.
+  const threeScaled = [
+    {
+      id: 1,
+      label: "",
+      scaleFactor: 2,
+      nativeOrigin: { x: 0, y: 0 },
+      bounds: { x: 0, y: 0, width: 960, height: 540 },
+    },
+    {
+      id: 2,
+      label: "",
+      scaleFactor: 2,
+      nativeOrigin: { x: 1920, y: 0 },
+      bounds: { x: 960, y: 0, width: 960, height: 540 },
+    },
+    {
+      id: 3,
+      label: "",
+      scaleFactor: 2,
+      nativeOrigin: { x: 3840, y: 0 },
+      bounds: { x: 1920, y: 0, width: 1920, height: 1080 },
+    },
+  ];
+  const middle = { name: "DP-2", x: 1920, y: 0, width: 1920, height: 1080 };
+  assert.equal(hyprDisplay(threeScaled, middle), null);
+  assert.equal(
+    hyprSource(
+      [{ display_id: "1" }, { display_id: "2" }, { display_id: "3" }],
+      threeScaled,
+      middle,
+    ),
+    null,
+  );
+  // Recording source selection requires a single matching source for the pinned display.
+  const sources = [{ display_id: "1" }, { display_id: "2" }];
+  const dp3 = { name: "DP-3", x: 1920, y: 0, width: 1920, height: 1080 };
+  assert.equal(hyprSource(sources, displays, dp3), sources[1]);
+  assert.equal(hyprSource([sources[0]], displays, dp3), null);
+  assert.equal(hyprSource(sources, [displays[0]], dp3), null);
+  assert.equal(hyprSource([sources[1], sources[1]], displays, dp3), null);
+  assert.equal(hyprSource([{ display_id: "" }], displays, dp3), null);
+  assert.equal(hyprSource(sources, displays, null), null);
 });
 test("Hyprland dispatch accepts integer coordinates only and keeps text on stdin", async () => {
   const calls = [];
