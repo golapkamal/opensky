@@ -448,6 +448,10 @@ assert run([(1.09, "key"), (1.1, "reviewed")]) is None
 assert 1.15 < run([(1.1, "reviewed"), (1.15, "key")]) < 1.35
 assert portal.layout_keys("us")["A"] == (65, 30)
 assert "A" not in portal.layout_keys("ir") and "س" in portal.layout_keys("ir")
+assert "ß" in portal.layout_keys("de")
+assert portal.layout_keys("") is None
+assert portal.layout_keys("zz_unknown") is None
+assert portal.layout_keys("us", "zz_unknown") is None
 `;
   const file = path.join(__dirname, "../app/gnome-portal.py");
   const ready = spawnSync("/usr/bin/python3", [

@@ -6,6 +6,7 @@ GNOME asks the person before a session starts and shows an indicator while it is
 open. Nothing here needs root, a uinput device or a shell extension.
 """
 
+import configparser
 import ctypes
 import json
 import os
@@ -23,6 +24,11 @@ PATH = "/org/freedesktop/portal/desktop"
 REMOTE = "org.freedesktop.portal.RemoteDesktop"
 CAST = "org.freedesktop.portal.ScreenCast"
 IDLE = "org.gnome.Mutter.IdleMonitor"
+GNOME_INPUT = "org.gnome.desktop.input-sources"
+KDE_KEYBOARD = "org.kde.keyboard"
+KDE_LAYOUTS_PATH = "/Layouts"
+KDE_LAYOUTS_IFACE = "org.kde.KeyboardLayouts"
+LAYOUT_ERROR = "Paused. Could not identify the active keyboard layout."
 KEYBOARD, POINTER = 1, 2
 MONITOR = 1
 CURSOR_METADATA = 4
@@ -42,6 +48,8 @@ class Names(ctypes.Structure):
 
 def layout_keys(layout, variant=""):
     """Map each character a layout types, with or without Shift, to its key."""
+    if not layout or not layout.strip():
+        return None
     xkb = ctypes.CDLL("libxkbcommon.so.0")
     pointer, number = ctypes.c_void_p, ctypes.c_uint32
     for name, result, *args in (
@@ -67,8 +75,9 @@ def layout_keys(layout, variant=""):
     context = xkb.xkb_context_new(0)
     names = Names(None, None, layout.encode(), variant.encode(), None)
     keymap = xkb.xkb_keymap_new_from_names(context, ctypes.byref(names), 0)
-    found = {}
+    found = None
     if keymap:
+        found = {}
         first = xkb.xkb_keymap_min_keycode(keymap)
         last = xkb.xkb_keymap_max_keycode(keymap)
         symbols = ctypes.POINTER(number)()
@@ -88,19 +97,109 @@ def layout_keys(layout, variant=""):
     return found
 
 
+def is_plasma():
+    return "KDE" in os.environ.get("XDG_CURRENT_DESKTOP", "").split(":")
+
+
+def plasma_variant(layout, index):
+    """Read an optional XKB variant for layout at index from KDE's kxkbrc."""
+    config = configparser.ConfigParser(interpolation=None, strict=False)
+    xdg = os.environ.get("XDG_CONFIG_HOME", "")
+    home = xdg if os.path.isabs(xdg) else os.path.expanduser("~/.config")
+    try:
+        config.read(os.path.join(home, "kxkbrc"), encoding="utf-8")
+    except (configparser.Error, OSError, UnicodeDecodeError):
+        return ""
+    section = None
+    for name in ("Layout", "Layout[$i]"):
+        if config.has_section(name):
+            section = config[name]
+            break
+    if section is None or section.get("Use", "").strip().lower() == "false":
+        return ""
+    names = [item.strip() for item in section.get("LayoutList", "").split(",")]
+    variants = [item.strip() for item in section.get("VariantList", "").split(",")]
+    if index < len(names) and names[index] == layout and index < len(variants):
+        return variants[index]
+    return ""
+
+
 class Keyboard:
     """GNOME ignores a key that the active layout doesn't have, without an error."""
 
-    def __init__(self):
-        self.settings = Gio.Settings.new("org.gnome.desktop.input-sources")
+    def __init__(self, bus=None):
+        self.bus = bus
+        self.plasma = is_plasma()
+        self.settings = None
+        if not self.plasma:
+            # Gio.Settings.new aborts the process when a schema is missing.
+            source = Gio.SettingsSchemaSource.get_default()
+            if source is not None and source.lookup(GNOME_INPUT, True) is not None:
+                self.settings = Gio.Settings.new(GNOME_INPUT)
         self.layouts = {}
 
+    def plasma_layout(self):
+        if self.bus is None:
+            return None
+
+        def call(method):
+            return self.bus.call_sync(
+                KDE_KEYBOARD,
+                KDE_LAYOUTS_PATH,
+                KDE_LAYOUTS_IFACE,
+                method,
+                None,
+                None,
+                0,
+                1000,
+                None,
+            ).unpack()[0]
+
+        try:
+            index = call("getLayout")
+            layouts = call("getLayoutsList")
+        except (GLib.Error, IndexError, TypeError, ValueError):
+            return None
+        if (
+            not isinstance(index, int)
+            or isinstance(index, bool)
+            or not isinstance(layouts, (list, tuple))
+            or index < 0
+            or index >= len(layouts)
+        ):
+            return None
+        entry = layouts[index]
+        layout = (
+            entry[0].strip()
+            if isinstance(entry, (list, tuple)) and entry and isinstance(entry[0], str)
+            else ""
+        )
+        if not layout:
+            return None
+        variant = plasma_variant(layout, index)
+        return layout + ("+" + variant if variant else "")
+
     def layout(self, name):
+        if not isinstance(name, str) or not name.strip():
+            raise RuntimeError(LAYOUT_ERROR)
         if name not in self.layouts:
-            self.layouts[name] = layout_keys(*name.split("+", 1))
+            parts = name.split("+", 1)
+            layout = parts[0].strip()
+            variant = parts[1].strip() if len(parts) > 1 else ""
+            keys = layout_keys(layout, variant)
+            if keys is None:
+                raise RuntimeError(LAYOUT_ERROR)
+            self.layouts[name] = keys
         return self.layouts[name]
 
     def active(self):
+        if self.plasma:
+            name = self.plasma_layout()
+            if not name:
+                raise RuntimeError(LAYOUT_ERROR)
+            return self.layout(name)
+        if self.settings is None:
+            raise RuntimeError(LAYOUT_ERROR)
         # The most recently used source comes first. GNOME keeps it up to date.
         sources = self.settings.get_value("mru-sources").unpack()
         available = self.settings.get_value("sources").unpack()
@@ -180,7 +279,7 @@ class Desktop:
         self.emit = emit
         self.bus = Gio.bus_get_sync(Gio.BusType.SESSION)
         self.activity = Activity()
-        self.keyboard = Keyboard()
+        self.keyboard = Keyboard(self.bus)
         self.session = self.pipeline = self.sample = None
         self.cursor = self.target = None
         self.observed = self.requested = 0
