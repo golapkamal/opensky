@@ -1335,20 +1335,30 @@ async function waylandCommand(event, input) {
 }
 async function waitInputRelease(token) {
   const origin = screen.getCursorScreenPoint();
-  const window = driver.active?.();
+  const snapshot = driver.active?.();
+  const validHandle = (handle) =>
+    handle != null && handle !== 0 && handle !== 0n;
   await driver.waitForEnterRelease({
     signal: guard.signal,
-    interrupted: () =>
-      token !== epoch ||
-      bar?.isDestroyed() ||
-      bar?.isFocused() ||
-      !window ||
-      driver.active?.() !== window ||
-      movedDuringAction(
-        config.pointerMode,
-        origin,
-        screen.getCursorScreenPoint(),
-      ),
+    interrupted: () => {
+      const current = driver.active?.();
+      // The bar can hold focus while the Enter that submits the command is
+      // still down, so the foreground snapshot may be empty. An invalid
+      // snapshot must not be mistaken for the user switching windows.
+      const windowChanged =
+        validHandle(snapshot) && validHandle(current) && current !== snapshot;
+      return (
+        token !== epoch ||
+        bar?.isDestroyed() ||
+        bar?.isFocused() ||
+        windowChanged ||
+        movedDuringAction(
+          config.pointerMode,
+          origin,
+          screen.getCursorScreenPoint(),
+        )
+      );
+    },
   });
 }
 ipcMain.on("command", async (event, input) => {
