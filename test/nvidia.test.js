@@ -225,6 +225,24 @@ test("connection test performs a minimal completion and classifies failures", as
     testNvidiaConnection("nvapi-synthetic", "", assert.fail),
     /Choose or enter a model/,
   );
+  for (const invalidBody of [
+    { error: { message: "model unavailable" } },
+    { choices: [] },
+    { choices: [{ message: { content: " " } }] },
+    { choices: [{ error: { message: "model unavailable" } }] },
+    { choices: [{ message: { content: "OK" } }, { error: { message: "model unavailable" } }] },
+    { choices: [null] },
+  ]) {
+    await assert.rejects(
+      testNvidiaConnection("nvapi-synthetic", "m", async () => Response.json(invalidBody)),
+      /no completion/,
+    );
+  }
+  // A valid answer remains valid when the gateway omits finish_reason.
+  const noFinishReason = await testNvidiaConnection(
+    "nvapi-synthetic", "m", async () => Response.json({ choices: [{ message: { content: "OK" } }] }),
+  );
+  assert.equal(noFinishReason.ok, true);
   await assert.rejects(
     testNvidiaConnection("nvapi-synthetic", "m", async () => Response.json({})),
     /no completion/,

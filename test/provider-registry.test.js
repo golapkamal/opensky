@@ -50,58 +50,27 @@ test("provider capabilities are explicit about verified versus estimated values"
   assert.equal(deepseek.streaming, true);
 });
 
-test("provider connection tests reject HTTP 200 error payloads and empty completions", async () => {
+test("provider connection tests reject unusable HTTP 200 completions", async () => {
   const originalFetch = global.fetch;
+  const probe = () => registry.testFor("deepseek", {
+    key: "synthetic-key", model: "deepseek-chat",
+  });
+  const invalidBodies = [
+    { error: { message: "model unavailable" } },
+    { choices: [] },
+    { choices: [{ message: { content: "   " } }] },
+    { choices: [{ error: { message: "model unavailable" } }] },
+    { choices: [{ message: { content: "OK" } }, { error: { message: "model unavailable" } }] },
+    { choices: [null] },
+  ];
   try {
-    global.fetch = async () =>
-      Response.json({ error: { message: "model unavailable" } });
-    await assert.rejects(
-      registry.testFor("deepseek", {
-        key: "synthetic-key",
-        model: "deepseek-chat",
-      }),
-      /returned no completion/,
-    );
-    global.fetch = async () =>
-      Response.json({ choices: [{ message: { content: "   " } }] });
-    global.fetch = async () =>
-      Response.json({
-        choices: [
-          { message: { content: "OK" } },
-          { error: { message: "model unavailable" } },
-        ],
-      });
-    await assert.rejects(
-      registry.testFor("deepseek", {
-        key: "synthetic-key",
-        model: "deepseek-chat",
-      }),
-      /returned no completion/,
-    );
-    global.fetch = async () => Response.json({ choices: [null] });
-    await assert.rejects(
-      registry.testFor("deepseek", {
-        key: "synthetic-key",
-        model: "deepseek-chat",
-      }),
-      /returned no completion/,
-    );
-    global.fetch = async () =>
-      Response.json({ choices: [{ message: { content: "OK" } }] });
-    assert.equal(
-      (await registry.testFor("deepseek", {
-        key: "synthetic-key",
-        model: "deepseek-chat",
-      })).ok,
-      true,
-    );
-    await assert.rejects(
-      registry.testFor("deepseek", {
-        key: "synthetic-key",
-        model: "deepseek-chat",
-      }),
-      /returned no completion/,
-    );
+    for (const body of invalidBodies) {
+      global.fetch = async () => Response.json(body);
+      await assert.rejects(probe(), /returned no completion/);
+    }
+    // finish_reason is optional on valid OpenAI-compatible responses.
+    global.fetch = async () => Response.json({ choices: [{ message: { content: "OK" } }] });
+    assert.equal((await probe()).ok, true);
   } finally {
     global.fetch = originalFetch;
   }

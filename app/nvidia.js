@@ -3,6 +3,7 @@
 // detection is reported as verified/unknown instead of being assumed for every ID.
 const { WhisperGateway } = require("./vercel");
 const { validModel } = require("./providers");
+const { hasUsableCompletion } = require("./completion-response");
 
 const base = "https://integrate.api.nvidia.com/v1";
 const nonChat =
@@ -115,16 +116,7 @@ async function testNvidiaConnection(key, model, request = fetch) {
   } catch {
     throw Error("NVIDIA NIM returned an invalid response.");
   }
-  if (
-    body?.error ||
-    !Array.isArray(body?.choices) ||
-      body.choices.some((choice) => choice?.error) ||
-    !body.choices.some(
-      (choice) =>
-        typeof choice?.message?.content === "string" &&
-        choice.message.content.trim(),
-    )
-  )
+  if (!hasUsableCompletion(body))
     throw Error("NVIDIA NIM returned no completion for this model.");
   return {
     ok: true,
