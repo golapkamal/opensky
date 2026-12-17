@@ -98,7 +98,7 @@ Focus a scratch document before testing. Commands use the active application's k
 | `select all` · `copy selection` | Select everything or copy the selection to the clipboard. |
 | `bold the selection` · `italicize the selection` · `underline the selection` | Toggle formatting in a compatible editor. |
 | `type Hello, world!` | Type the text after the first space. Start the command with `type` to preserve its content. |
-| `press primary+a` | Send Command+A on Mac or Ctrl+A on Windows and Linux. Other modifiers include `ctrl`, `alt`, `shift` and `meta`. |
+| `press primary+a` | Send Command+A on Mac or Ctrl+A on Windows and Linux. Other modifiers include `ctrl`, `alt`, `shift` and `meta`. A lone `meta` taps the Windows or Super key, which opens the launcher on Windows and GNOME. |
 
 ## Gamepads and pointer drift
 

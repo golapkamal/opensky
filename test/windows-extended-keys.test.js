@@ -27,6 +27,13 @@ const events = () =>
     .splice(0)
     .map((b) => ({ vk: b.readUInt16LE(8), flags: b.readUInt32LE(12) }));
 
+test("Windows taps and releases a lone Windows key", () => {
+  driver.press("meta");
+  assert.deepEqual(events(), [
+    { vk: 91, flags: 0 },
+    { vk: 91, flags: 2 },
+  ]);
+});
 test("Windows marks navigation keys as extended so Shift survives Num Lock", () => {
   driver.press("shift+home");
   assert.deepEqual(events(), [

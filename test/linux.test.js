@@ -99,6 +99,37 @@ test("X11 never starts a cancelled shortcut or retries a failed key", async () =
   );
   assert.deepEqual(calls, [["key", "--clearmodifiers", "Return"]]);
 });
+test("a lone meta taps Super and releases it when X11 input is stopped", async () => {
+  const hyprCalls = [];
+  const hyprDriver = linux(hypr, async (...args) => {
+    hyprCalls.push(args);
+    return "ok";
+  });
+  await hyprDriver.press("meta");
+  assert.deepEqual(hyprCalls, [["wtype", ["-k", "Super_L"]]]);
+
+  const x11Calls = [];
+  const x11Driver = linux({}, async (...args) => x11Calls.push(args));
+  await x11Driver.press("super");
+  assert.deepEqual(x11Calls, [
+    ["xdotool", ["key", "--clearmodifiers", "Super_L"], undefined, undefined],
+  ]);
+
+  const abortCalls = [];
+  const controller = new AbortController();
+  const abortDriver = linux({}, async (file, args, input, signal) => {
+    abortCalls.push([file, args]);
+    if (args[0] === "key") {
+      controller.abort();
+      throw Error("aborted");
+    }
+  });
+  await assert.rejects(abortDriver.press("meta", controller.signal), /aborted/);
+  assert.deepEqual(abortCalls, [
+    ["xdotool", ["key", "--clearmodifiers", "Super_L"]],
+    ["xdotool", ["keyup", "Super_L"]],
+  ]);
+});
 test("meta maps to logo for wtype on Hyprland and stays super for xdotool on X11", async () => {
   const hyprCalls = [];
   const hyprDriver = linux(hypr, async (...args) => {

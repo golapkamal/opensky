@@ -210,6 +210,29 @@ test("validate accepts alias spellings and stores the canonical chord", () => {
     chord(canonical);
   }
 });
+test("a lone meta is a valid press on every platform", () => {
+  for (const [input, text] of [
+    ["press meta", "meta"],
+    ["press super", "meta"],
+    ["Hey Opensky, press Windows.", "meta"],
+  ]) {
+    const step = local(input);
+    assert.deepEqual(step, { action: "press", text }, input);
+    validate([step]);
+    chord(step.text);
+  }
+  for (const text of ["win", "super", "windows", "os", "gui"]) {
+    const [step] = validate([{ action: "press", text }]);
+    assert.equal(step.text, "meta", text);
+    chord(step.text);
+  }
+  for (const text of ["ctrl", "alt", "shift", "primary"])
+    assert.throws(
+      () => validate([{ action: "press", text }]),
+      /Unsupported shortcut/,
+      text,
+    );
+});
 test("press commands accept key aliases and stay strict about non-chords", () => {
   for (const [input, text] of [
     ["press control+enter", "ctrl+enter"],

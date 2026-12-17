@@ -71,9 +71,9 @@ const modifiers = {
   meta: "super",
 };
 function chord(value) {
-  const parts = normalizeShortcut(value)
-    .split("+")
-    .map((s) => s.trim());
+  const normalized = normalizeShortcut(value);
+  if (normalized === "meta") return { mods: [], key: "Super_L" };
+  const parts = normalized.split("+").map((s) => s.trim());
   const key = parts.pop();
   if (
     parts.length > 4 ||
