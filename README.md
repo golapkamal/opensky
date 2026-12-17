@@ -106,7 +106,7 @@ Where global shortcuts work, press <kbd>Esc</kbd> during a task to stop. Press i
   <a href="docs/languages/README.md"><strong>All languages →</strong></a>
 </p>
 
-Onboarding, settings, and the main controls follow your operating system’s preferred language, with English as the fallback. The app includes English, Korean, Simplified Chinese and Traditional Chinese.
+Onboarding, settings, and the main controls follow your operating system’s preferred language, with English as the fallback. The app includes English, German, Korean, Simplified Chinese and Traditional Chinese.
 
 For Chinese, an explicit script (`zh-Hans` or `zh-Hant`) takes priority. Otherwise Taiwan, Hong Kong, and Macao use Traditional Chinese and other Chinese locales use Simplified Chinese.
 

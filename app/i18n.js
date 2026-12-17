@@ -414,6 +414,534 @@ const korean = {
     "로컬 모델이 {seconds}초 안에 응답하지 않았습니다. 더 작은 모델을 사용하거나 요청을 줄여 보세요.",
 };
 
+const german = {
+  "Starting voice…": "Sprache wird gestartet …",
+  "Voice ready · On this computer": "Sprache bereit · Auf diesem Computer",
+  "Text only · Voice couldn’t start":
+    "Nur Text · Sprache ließ sich nicht starten",
+  "Text only. Voice couldn’t start. Refresh to try again.":
+    "Nur Text. Die Sprache ließ sich nicht starten. Aktualisiere, um es noch einmal zu versuchen.",
+  "Voice ready. Press the microphone to start.":
+    "Sprache bereit. Drücke zum Starten das Mikrofon.",
+  "Applies to spoken commands and replies. Speech is recognized on this computer.":
+    "Gilt für gesprochene Befehle und Antworten. Die Sprache wird auf diesem Computer erkannt.",
+  "Recognize speech on this computer": "Sprache auf diesem Computer erkennen",
+  "Run simple commands like “scroll down” on this computer. Other requests send text and a screenshot to ChatGPT.":
+    "Einfache Befehle wie „scroll down“ laufen auf diesem Computer. Andere Anfragen senden Text und ein Bildschirmfoto an ChatGPT.",
+  "Voice couldn’t start. Try again, or reopen Opensky. You can still type.":
+    "Die Sprache ließ sich nicht starten. Versuche es noch einmal oder öffne Opensky neu. Tippen geht weiterhin.",
+  "Voice stopped unexpectedly. Try again.":
+    "Die Sprache wurde unerwartet beendet. Versuche es noch einmal.",
+  "Choose TrustedRouter for this key.":
+    "Wähle für diesen Schlüssel TrustedRouter.",
+  "TrustedRouter and the model provider receive prompts and screenshots on demand. Voice uses local Whisper.":
+    "TrustedRouter und der Modellanbieter erhalten bei Bedarf Anfragen und Bildschirmfotos. Sprache läuft über lokales Whisper.",
+  "Couldn’t load the TrustedRouter catalog. Check the model ID or refresh.":
+    "Der TrustedRouter-Katalog ließ sich nicht laden. Prüfe die Modell-ID oder aktualisiere.",
+  "Add your TrustedRouter API key in Settings.":
+    "Trage deinen TrustedRouter-Schlüssel in den Einstellungen ein.",
+  "Try scroll, screenshot, open or label.":
+    "Probiere scroll, screenshot, open oder label.",
+  "Paused · The target changed. Ask again.":
+    "Pausiert · Das Ziel hat sich geändert. Frag noch einmal.",
+  "Wayland · Local commands only": "Wayland · Nur lokale Befehle",
+  "Focus a window before opening Opensky.":
+    "Wähle ein Fenster, bevor du Opensky öffnest.",
+  "Paused · Focus the intended window and try voice again.":
+    "Pausiert · Wähle das gewünschte Fenster und versuch es noch einmal.",
+  "Use one active display on niri or Sway.":
+    "Verwende unter niri oder Sway nur einen aktiven Bildschirm.",
+  "Check your niri or Sway session.": "Prüfe deine niri- oder Sway-Sitzung.",
+  "Cannot read the Wayland session.":
+    "Die Wayland-Sitzung kann nicht gelesen werden.",
+  "Couldn’t match a control in the active window.":
+    "Im aktiven Fenster passt kein Bedienelement.",
+  "No visible change. Check the result before continuing.":
+    "Keine sichtbare Änderung. Prüfe das Ergebnis, bevor es weitergeht.",
+  "No visible change near the click. Check the result before continuing.":
+    "Keine sichtbare Änderung beim Klick. Prüfe das Ergebnis, bevor es weitergeht.",
+  "Display changed. Ask again.":
+    "Der Bildschirm hat sich geändert. Frag noch einmal.",
+  Marked: "Markiert",
+  "Say or type “click 1” or “hide numbers”.":
+    "Sag oder tippe „click 1“ oder „hide numbers“.",
+  "Numbers hidden.": "Nummern ausgeblendet.",
+  "No matching number. Try “show numbers”.":
+    "Diese Nummer gibt es nicht. Probiere „show numbers“.",
+  "No supported controls found in the active window.":
+    "Im aktiven Fenster gibt es keine nutzbaren Bedienelemente.",
+  "Stop live sharing before showing numbers.":
+    "Beende das Live-Teilen, bevor du Nummern anzeigst.",
+  "Share control names with the model":
+    "Namen von Bedienelementen an das Modell senden",
+  "Opensky checks targets locally. This also sends active window labels and positions with screen requests. Labels may include private text you can’t see.":
+    "Opensky prüft Ziele lokal. Mit dieser Option gehen bei Bildschirmanfragen auch Beschriftungen und Positionen aus dem aktiven Fenster an das Modell. Darin kann privater Text stehen, den du nicht siehst.",
+  "Review this action": "Aktion prüfen",
+  "Waiting for approval": "Wartet auf deine Freigabe",
+  "Connection changed. Action approval was reset to {mode}. You can change it in Settings.":
+    "Verbindung gewechselt. Die Rückfragen stehen wieder auf „{mode}“. Das kannst du in den Einstellungen ändern.",
+  "Check the active app before continuing.": "Prüfe zuerst die aktive App.",
+  "Allow once": "Einmal erlauben",
+  "Check the active app before continuing. Esc cancels.":
+    "Prüfe zuerst die aktive App. Esc bricht ab.",
+  Click: "Klicken",
+  "Double-click": "Doppelklicken",
+  "Right-click": "Rechtsklicken",
+  "Record screen": "Bildschirm aufnehmen",
+  "Copy screenshot": "Bildschirmfoto kopieren",
+  "Press keys": "Tasten drücken",
+  "Type text": "Text tippen",
+  "Replace the clipboard with a screenshot":
+    "Zwischenablage durch ein Bildschirmfoto ersetzen",
+  "‹ Back": "‹ Zurück",
+  "Help me choose": "Hilf mir wählen",
+  "What would you like to use?": "Was möchtest du nutzen?",
+  "Live screen sharing": "Bildschirm live teilen",
+  "Gemini Live with a Google or OpenRouter key":
+    "Gemini Live mit Google- oder OpenRouter-Schlüssel",
+  "Quick commands with my ChatGPT plan":
+    "Schnelle Befehle mit meinem ChatGPT-Abo",
+  "Local Whisper for speech, ChatGPT for visual tasks":
+    "Lokales Whisper zum Sprechen, ChatGPT für Aufgaben am Bildschirm",
+  "Keep speech and screenshots on this computer":
+    "Sprache und Bildschirmfotos bleiben auf diesem Computer",
+  "Ollama or MonstarX Studio with local Whisper":
+    "Ollama oder MonstarX Studio mit lokalem Whisper",
+  "You can review everything before saving.":
+    "Du kannst vor dem Speichern alles prüfen.",
+  "Suggested setup": "Vorschlag",
+  "Review setup": "Einrichtung prüfen",
+  "Checking your setup…": "Einrichtung wird geprüft …",
+  "API key found": "API-Schlüssel gefunden",
+  "Add your {provider} API key on the next screen.":
+    "Trage im nächsten Schritt deinen {provider}-Schlüssel ein.",
+  "1.31 s to request a label in our changing-screen test.":
+    "1,31 s bis zur Beschriftung im Test mit wechselndem Bildschirm.",
+  "1.16 s to request a label in our changing-screen test.":
+    "1,16 s bis zur Beschriftung im Test mit wechselndem Bildschirm.",
+  "Sign in to ChatGPT on the next screen.":
+    "Melde dich im nächsten Schritt bei ChatGPT an.",
+  "Whisper keeps audio here. ChatGPT receives text and screenshots for requests that need a model. Plan limits apply.":
+    "Ton bleibt dank Whisper hier. ChatGPT erhält Text und Bildschirmfotos, wenn eine Anfrage ein Modell braucht. Es gelten die Grenzen deines Abos.",
+  "No verified vision model found. Try this in a terminal, then refresh.":
+    "Kein geprüftes Modell mit Bildverständnis gefunden. Führe das im Terminal aus und aktualisiere dann.",
+  "Load a vision model in Studio, enable its local API and refresh.":
+    "Lade in Studio ein Modell mit Bildverständnis, schalte die lokale API ein und aktualisiere.",
+  "Speech and screenshots stay on this computer. Turn off Ollama cloud features for local use.":
+    "Sprache und Bildschirmfotos bleiben auf diesem Computer. Schalte dafür die Cloud-Funktionen von Ollama aus.",
+  "Text only in this language. Change the language to use Whisper.":
+    "In dieser Sprache nur Text. Wechsle für Whisper die Sprache.",
+  "Text only until you start local Whisper and refresh.":
+    "Nur Text, bis du lokales Whisper startest und aktualisierst.",
+  "1.14 s to point at a control in our screenshot test. Built-in commands skip the vision model.":
+    "1,14 s bis zum Zeigen auf ein Bedienelement im Test. Eingebaute Befehle brauchen kein Modell.",
+  "With Whisper, a local scroll took 266 ms in our Mac test. Visual tasks take longer.":
+    "Mit Whisper dauerte lokales Scrollen im Mac-Test 266 ms. Aufgaben am Bildschirm dauern länger.",
+  "Couldn’t check this connection.": "Die Verbindung ließ sich nicht prüfen.",
+  "Install a vision model, then refresh or enter its model ID.":
+    "Installiere ein Modell mit Bildverständnis und aktualisiere oder trage die Modell-ID ein.",
+  "Check for Updates…": "Nach Updates suchen …",
+  "Check for Updates": "Updates suchen",
+  "Updates from GitHub": "Updates von GitHub",
+  "Check GitHub daily for updates": "Täglich auf GitHub nach Updates suchen",
+  Language: "Sprache",
+  "Start Opensky at login": "Opensky beim Anmelden starten",
+  "Opens quietly in the tray with the shortcut ready. The microphone and screen stay off until you ask. Quit closes Opensky until the next login or launch.":
+    "Startet still im Infobereich, das Tastenkürzel ist sofort bereit. Mikrofon und Bildschirm bleiben aus, bis du etwas anfragst. „Beenden“ schließt Opensky bis zur nächsten Anmeldung oder zum nächsten Start.",
+  "Available in the installed app. Use an OS launcher shortcut to open Opensky from a closed state.":
+    "Nur in der installierten App verfügbar. Lege im Betriebssystem eine Verknüpfung an, um Opensky zu öffnen, wenn es beendet ist.",
+  "Pointer tolerance": "Maustoleranz",
+  "Sensitive · 5 px": "Empfindlich · 5 px",
+  "Standard · 10 px": "Standard · 10 px",
+  "Controller · 16 px": "Controller · 16 px",
+  "Choose Controller for stick drift. Larger movements still pause Opensky. Changes apply immediately.":
+    "Wähle Controller bei Stick-Drift. Größere Bewegungen pausieren Opensky weiterhin. Gilt sofort.",
+  "Settings ↗": "Einstellungen ↗",
+  Restricted: "Gesperrt",
+  "Allow voice commands. Optional for typing.":
+    "Für Sprachbefehle. Zum Tippen nicht nötig.",
+  "You can check access now. Choose a voice model or enable local speech to listen.":
+    "Du kannst den Zugriff jetzt prüfen. Zum Zuhören brauchst du ein Sprachmodell oder lokale Spracherkennung.",
+  "Use local Whisper for voice": "Lokales Whisper zum Sprechen",
+  "Run simple commands like “scroll down” on this computer. Other requests send text and a screenshot to ChatGPT. Requires a local Whisper server.":
+    "Einfache Befehle laufen auf diesem Computer. Andere Anfragen senden Text und ein Bildschirmfoto an ChatGPT. Braucht einen lokalen Whisper-Server.",
+  "OpenAI-compatible API": "OpenAI-kompatible API",
+  "Base URL": "Basis-URL",
+  "API key (optional)": "API-Schlüssel (optional)",
+  "Use HTTPS or a local server. Opensky adds {path}.":
+    "HTTPS oder ein lokaler Server. Opensky ergänzt {path}.",
+  "Saving a new URL clears the previous key and turns off automatic listening.":
+    "Eine neue URL löscht beim Speichern den alten Schlüssel und schaltet automatisches Zuhören aus.",
+  "Save the new API URL first. You can then turn on automatic listening here.":
+    "Speichere zuerst die neue URL. Danach kannst du hier automatisches Zuhören einschalten.",
+  "Leave blank if no key is required":
+    "Leer lassen, wenn kein Schlüssel nötig ist",
+  "These steps came back as text and didn’t run. Choose a model that supports native tool calls.":
+    "Die Schritte kamen nur als Text an und wurden nicht ausgeführt. Wähle ein Modell mit Tool-Aufrufen.",
+  "Choose a model that accepts images and tool calls. Your server receives prompts and screenshots on demand. Whisper keeps microphone audio on this computer.":
+    "Wähle ein Modell, das Bilder und Tool-Aufrufe versteht. Dein Server erhält bei Bedarf Anfragen und Bildschirmfotos. Mikrofonton bleibt dank Whisper auf diesem Computer.",
+  "Audio stays on this computer. If Whisper stops, you can still type. ChatGPT plan limits apply to model requests.":
+    "Ton bleibt auf diesem Computer. Wenn Whisper ausfällt, kannst du weiter tippen. Für Modellanfragen gelten die Grenzen deines ChatGPT-Abos.",
+  "Use multilingual Whisper for speech. Older base.en installs only recognize English.":
+    "Nutze zum Sprechen das mehrsprachige Whisper. Ältere base.en-Versionen verstehen nur Englisch.",
+  "Applies to commands and replies. Voice support depends on the model.":
+    "Gilt für Befehle und Antworten. Ob Sprechen geht, hängt vom Modell ab.",
+  "MiniCPM handles spoken language itself. This setting applies to built-in text commands.":
+    "MiniCPM erkennt gesprochene Sprache selbst. Diese Einstellung gilt für eingebaute Textbefehle.",
+  "Text only. Whisper can’t transcribe {language}. To speak, choose a connection that supports it.":
+    "Nur Text. Whisper versteht {language} nicht. Wähle zum Sprechen eine passende Verbindung.",
+  "Try ": "Zum Beispiel ",
+  " or ": " oder ",
+  "Allow Accessibility to click and type.":
+    "Erlaube „Bedienungshilfen“, damit Opensky klicken und tippen kann.",
+  "Standard apps only. Windows protects elevated windows.":
+    "Nur normale Apps. Fenster mit Administratorrechten schützt Windows.",
+  "Use Hyprland or an X11 session.": "Verwende Hyprland oder eine X11-Sitzung.",
+  "Hyprland tools found. Use one display.":
+    "Hyprland-Werkzeuge gefunden. Verwende nur einen Bildschirm.",
+  "X11 input via xdotool.": "X11-Eingabe über xdotool.",
+  "Install grim to capture your display.":
+    "Installiere grim, um deinen Bildschirm aufzunehmen.",
+  "Drag to move Opensky": "Ziehen, um Opensky zu verschieben",
+  "Ask Opensky…": "Frag Opensky …",
+  Command: "Befehl",
+  Settings: "Einstellungen",
+  Stop: "Stopp",
+  "Start voice": "Zuhören starten",
+  Dismiss: "Schließen",
+  "Welcome to Opensky": "Willkommen bei Opensky",
+  "Set up your desktop assistant": "Richte deinen Desktop-Assistenten ein",
+  "Close settings": "Einstellungen schließen",
+  Connection: "Verbindung",
+  Permissions: "Berechtigungen",
+  Preferences: "Allgemein",
+  Provider: "Anbieter",
+  "ChatGPT subscription · Codex": "ChatGPT-Abo · Codex",
+  "On this computer": "Auf diesem Computer",
+  "MiniCPM Live · Experimental": "MiniCPM Live · Experimentell",
+  Refresh: "Aktualisieren",
+  "Local setup guide ↗": "Anleitung für lokale Einrichtung ↗",
+  "Sign in ↗": "Anmelden ↗",
+  "OpenAI API key": "OpenAI-API-Schlüssel",
+  "Get a key ↗": "Schlüssel holen ↗",
+  Remove: "Entfernen",
+  Model: "Modell",
+  "Custom model ID": "Eigene Modell-ID",
+  "Processing speed": "Geschwindigkeit",
+  "Faster tiers use more of your ChatGPT allowance. They also shorten the pause for direct voice input to ChatGPT.":
+    "Schnellere Stufen verbrauchen mehr von deinem ChatGPT-Kontingent. Sie verkürzen auch die Pause bei direkter Spracheingabe.",
+  "Check access on this device. These tests keep the screen and microphone samples on your computer.":
+    "Prüfe den Zugriff auf diesem Gerät. Bildschirm- und Mikrofonproben der Tests bleiben auf deinem Computer.",
+  "Desktop control": "Desktop steuern",
+  "Screen capture": "Bildschirm sehen",
+  "Read the active screen to find controls.":
+    "Liest den aktiven Bildschirm, um Bedienelemente zu finden.",
+  Microphone: "Mikrofon",
+  "Listen for spoken commands.": "Hört auf Sprachbefehle.",
+  "Check all permissions": "Alles prüfen",
+  "Listen automatically on launch": "Beim Öffnen automatisch zuhören",
+  "Show Opensky": "Opensky anzeigen",
+  "Custom instructions": "Persönliche Anweisungen",
+  "How should Opensky work with you?": "Wie soll Opensky mit dir arbeiten?",
+  "Slower mouse movement": "Maus langsamer bewegen",
+  "Action approval": "Vor Aktionen fragen",
+  "Ask for sensitive actions": "Bei heiklen Aktionen",
+  "Ask for clicks only": "Nur bei Klicks",
+  "Never ask": "Nie fragen",
+  "“Ask for clicks only” and “Never ask” let the model type, use keyboard shortcuts, record your screen and replace your clipboard without asking. “Never ask” also allows clicks. Numbered selections always require approval.":
+    "Bei „Nur bei Klicks“ und „Nie fragen“ darf das Modell ohne Rückfrage tippen, Tastenkürzel nutzen, den Bildschirm aufnehmen und die Zwischenablage ersetzen. „Nie fragen“ erlaubt auch Klicks. Nummerierte Auswahl fragt immer.",
+  "While working, Opensky moves to the tray. Use the shortcut to bring it back, or choose Stop from the tray.":
+    "Während der Arbeit liegt Opensky im Infobereich. Hol es mit dem Tastenkürzel zurück oder wähle dort „Stopp“.",
+  "Local commands & shortcuts": "Befehle und Tastenkürzel",
+  "Try “open calculator”, “scroll down”, “press primary+a”, “type Hello”, “label Look here”, “screenshot” or “record 3”. Drag the logo to move the bar. Press Esc twice to stop and hide.":
+    "Probiere „open calculator“, „scroll down“, „press primary+a“, „type Hallo“, „label Schau hier“, „screenshot“ oder „record 3“. Zieh am Logo, um die Leiste zu verschieben. Zweimal Esc stoppt und blendet aus.",
+  "Skip for now": "Überspringen",
+  Continue: "Weiter",
+  "Local live": "Lokal live",
+  "Uses your Codex sign-in and ChatGPT plan limits. Selected screen images and voice clips go to ChatGPT.":
+    "Nutzt deine Codex-Anmeldung und die Grenzen deines ChatGPT-Abos. Ausgewählte Bildschirmbilder und Sprachaufnahmen gehen an ChatGPT.",
+  "OpenAI bills Realtime separately from ChatGPT. While listening, audio streams to OpenAI along with selected screen images.":
+    "OpenAI berechnet Realtime getrennt von ChatGPT. Beim Zuhören gehen Ton und ausgewählte Bildschirmbilder an OpenAI.",
+  "While listening, Google receives mic audio and your primary screen at up to 1 frame/sec, even during silence. Free-tier data may be used to improve Google products. Replies appear as text in the bar and aren’t read aloud.":
+    "Solange Opensky zuhört, erhält Google den Ton deines Mikrofons und bis zu 1 Bild pro Sekunde von deinem Hauptbildschirm, auch bei Stille. Daten aus der kostenlosen Stufe können zur Verbesserung von Google-Produkten verwendet werden. Antworten erscheinen als Text in der Leiste und werden nicht vorgelesen.",
+  "While listening, OpenRouter and Google receive mic audio and your primary screen at up to 1 frame/sec, even during silence. Uses your OpenRouter key and credits. Realtime is in alpha. Replies appear as text in the bar and aren’t read aloud.":
+    "Solange Opensky zuhört, erhalten OpenRouter und Google den Ton deines Mikrofons und bis zu 1 Bild pro Sekunde von deinem Hauptbildschirm, auch bei Stille. Nutzt deinen OpenRouter-Schlüssel und dein Guthaben. Realtime ist in der Alpha-Phase. Antworten erscheinen als Text in der Leiste und werden nicht vorgelesen.",
+  "Gemini 4 Neon Fast uses Vercel’s higher-priced Fast tier. Vercel and the model provider receive prompts and screenshots on demand. Voice uses local Whisper.":
+    "Gemini 4 Neon Fast nutzt die teurere Fast-Stufe von Vercel. Vercel und der Modellanbieter erhalten bei Bedarf Anfragen und Bildschirmfotos. Sprache läuft über lokales Whisper.",
+  "DeepSeek receives prompts and screenshots on demand. Thinking is off for faster, steadier clicks. Voice uses local Whisper.":
+    "DeepSeek erhält bei Bedarf Anfragen und Bildschirmfotos. Nachdenken ist für schnellere, sicherere Klicks aus. Sprache läuft über lokales Whisper.",
+  "OpenRouter bills your API account. Your prompts, screen images and voice clips may go to third-party model providers.":
+    "OpenRouter rechnet über dein API-Konto ab. Anfragen, Bildschirmbilder und Sprachaufnahmen können an andere Modellanbieter gehen.",
+  "Choose a local vision model. Turn off Ollama cloud features. Whisper runs on this computer for voice commands.":
+    "Wähle ein lokales Modell mit Bildverständnis. Schalte die Cloud-Funktionen von Ollama aus. Whisper läuft für Sprachbefehle auf diesem Computer.",
+  "Load a vision model in MonstarX Studio, then refresh. Whisper handles spoken commands locally. No API key needed.":
+    "Lade in MonstarX Studio ein Modell mit Bildverständnis und aktualisiere dann. Whisper verarbeitet Sprache lokal. Kein API-Schlüssel nötig.",
+  "While listening, MiniCPM receives your mic and a screen image every second, even in silence. It writes temporary files on this computer. Replies are read-only. Type built-in commands to act.":
+    "Beim Zuhören erhält MiniCPM dein Mikrofon und jede Sekunde ein Bildschirmbild, auch in Sprechpausen. Es legt temporäre Dateien auf diesem Computer ab. Antworten lösen keine Aktionen aus. Tippe dafür eingebaute Befehle.",
+  "Automatic model": "Automatisches Modell",
+  "Start listening": "Zuhören starten",
+  "Save changes": "Speichern",
+  "Use text only": "Nur Text nutzen",
+  Cancel: "Abbrechen",
+  "Use Codex settings": "Wie in Codex eingestellt",
+  "Live audio + video": "Ton + Bild live",
+  "Voice + screen": "Stimme + Bildschirm",
+  "Text + screen": "Text + Bildschirm",
+  "Starts streaming mic audio and screen images to the local MiniCPM server when Opensky opens.":
+    "Überträgt ab dem Öffnen von Opensky Mikrofonton und Bildschirmbilder an den lokalen MiniCPM-Server.",
+  "Starts the microphone on launch. Whisper transcribes speech locally. Your selected vision model gets text and screen images as needed.":
+    "Startet das Mikrofon beim Öffnen. Whisper wandelt Sprache lokal in Text um. Dein gewähltes Modell erhält bei Bedarf Text und Bildschirmbilder.",
+  "Opening Opensky will stream your mic and primary screen to {provider} until you stop. API charges may apply.":
+    "Beim Öffnen überträgt Opensky Mikrofon und Hauptbildschirm an {provider}, bis du stoppst. Es können API-Kosten entstehen.",
+  "OpenRouter and Google": "OpenRouter und Google",
+  "Starts streaming microphone audio to OpenAI when Opensky opens.":
+    "Überträgt ab dem Öffnen von Opensky den Mikrofonton an OpenAI.",
+  "Starts the microphone when Opensky opens. Spoken commands and screen images go to {provider}.":
+    "Startet das Mikrofon beim Öffnen von Opensky. Sprachbefehle und Bildschirmbilder gehen an {provider}.",
+  " · Voice": " · Stimme",
+  "Custom model…": "Eigenes Modell …",
+  "Finish signing in in your browser…":
+    "Schließe die Anmeldung im Browser ab …",
+  "Checking ChatGPT…": "ChatGPT wird geprüft …",
+  "{provider} API key": "{provider}-API-Schlüssel",
+  "Using {variable}": "Nutzt {variable}",
+  "Saved in your key store": "Im Schlüsselspeicher des Systems gespeichert",
+  "Paste your AI Gateway key": "AI-Gateway-Schlüssel einfügen",
+  "Paste your Google AI Studio key": "Google-AI-Studio-Schlüssel einfügen",
+  "Checking local Whisper…": "Lokales Whisper wird geprüft …",
+  "Loading vision models…": "Modelle werden geladen …",
+  "Whisper ready": "Whisper bereit",
+  "Whisper ready. Press the microphone to start.":
+    "Whisper bereit. Drücke zum Starten das Mikrofon.",
+  "whisper-server at {url} timed out. Wait for the model to load, then refresh.":
+    "whisper-server unter {url} antwortet nicht rechtzeitig. Warte, bis das Modell geladen ist, und aktualisiere dann.",
+  "Cannot reach whisper-server at {url}. Start it on this computer. You can still type.":
+    "whisper-server unter {url} ist nicht erreichbar. Starte ihn auf diesem Computer. Tippen geht weiterhin.",
+  "The service at {url} did not report ready. Check the whisper-server port and model.":
+    "Der Dienst unter {url} ist nicht bereit. Prüfe Port und Modell des whisper-server.",
+  "Whisper ready · Voice enabled": "Whisper bereit · Stimme aktiv",
+  "Text only · Start Whisper to use voice":
+    "Nur Text · Starte Whisper zum Sprechen",
+  "Couldn’t load the gateway catalog. Check the model ID or refresh.":
+    "Der Modellkatalog ließ sich nicht laden. Prüfe die Modell-ID oder aktualisiere.",
+  "Couldn’t load DeepSeek models. Check your key or refresh.":
+    "DeepSeek-Modelle ließen sich nicht laden. Prüfe den Schlüssel oder aktualisiere.",
+  "Checking local services…": "Lokale Dienste werden geprüft …",
+  "Looking for models…": "Modelle werden gesucht …",
+  "Live server ready · On this computer":
+    "Live-Server bereit · Auf diesem Computer",
+  "No model connected": "Kein Modell verbunden",
+  "Checking available models…": "Verfügbare Modelle werden geprüft …",
+  "No usable ChatGPT session detected. Enter a key above or select ChatGPT to sign in.":
+    "Keine nutzbare ChatGPT-Anmeldung gefunden. Trage oben einen Schlüssel ein oder wähle ChatGPT, um dich anzumelden.",
+  "Connected to ChatGPT": "Mit ChatGPT verbunden",
+  "Sign in to load your models.": "Melde dich an, um deine Modelle zu laden.",
+  "No available models": "Keine Modelle verfügbar",
+  "Could not load the OpenRouter catalog. Showing the default model.":
+    "Der OpenRouter-Katalog ließ sich nicht laden. Angezeigt wird das Standardmodell.",
+  "Key will be removed on save": "Schlüssel wird beim Speichern entfernt",
+  Accessibility: "Bedienungshilfen",
+  "Read your screen to locate controls.":
+    "Liest deinen Bildschirm, um Bedienelemente zu finden.",
+  "✓ Ready": "✓ Bereit",
+  "Setup ↗": "Einrichten ↗",
+  "Allow ↗": "Erlauben ↗",
+  Test: "Testen",
+  Screen: "Bildschirm",
+  "{permission} access failed. {error}": "{permission}: kein Zugriff. {error}",
+  " After granting access, quit and reopen Opensky.":
+    " Beende Opensky nach der Freigabe und öffne es neu.",
+  "Opensky settings": "Opensky-Einstellungen",
+  "Choose a connection, then check access.":
+    "Wähle eine Verbindung und prüfe dann den Zugriff.",
+  "Manage your connection and desktop access.":
+    "Verbindung und Desktop-Zugriff verwalten.",
+  "Enter your {provider} API key or choose another connection.":
+    "Trage deinen {provider}-Schlüssel ein oder wähle eine andere Verbindung.",
+  "Choose a model first.": "Wähle zuerst ein Modell.",
+  "Run command": "Ausführen",
+  "End voice": "Zuhören beenden",
+  "Sharing mic + screen": "Teilt Mikrofon + Bildschirm",
+  "Starting mic…": "Mikrofon startet …",
+  Listening: "Hört zu",
+  Working: "Arbeitet",
+  "Tray only": "Nur Infobereich",
+  "Quit Opensky": "Opensky beenden",
+  "Opensky · Sharing screen and microphone":
+    "Opensky · Teilt Bildschirm und Mikrofon",
+  "Opensky · Listening": "Opensky · Hört zu",
+  "Opensky · Working": "Opensky · Arbeitet",
+  "Listening…": "Hört zu …",
+  "Voice stopped. Check your microphone and try again, or type a command.":
+    "Spracheingabe beendet. Prüfe dein Mikrofon und versuche es erneut oder tippe einen Befehl.",
+  "Whisper didn’t recognize a command. Try again or type it.":
+    "Whisper hat keinen Befehl erkannt. Versuche es erneut oder tippe ihn.",
+  Done: "Fertig",
+  "Screenshot copied": "Bildschirmfoto kopiert",
+  "Connecting to ChatGPT…": "Verbindet mit ChatGPT …",
+  "Connecting to Gemini Live…": "Verbindet mit Gemini Live …",
+  "The Gemini Live connection was refused. Check your network or proxy settings.":
+    "Gemini Live hat die Verbindung abgelehnt. Prüfe Netzwerk oder Proxy.",
+  "Could not reach Gemini Live. Check your network or proxy settings.":
+    "Gemini Live ist nicht erreichbar. Prüfe Netzwerk oder Proxy.",
+  "Could not verify the Gemini Live server certificate. Check your device clock or contact your network administrator.":
+    "Das Zertifikat von Gemini Live ließ sich nicht prüfen. Prüfe die Uhrzeit oder frag deinen Netzwerkadministrator.",
+  "Gemini Live connection failed. Try again.":
+    "Verbindung zu Gemini Live fehlgeschlagen. Versuch es noch einmal.",
+  "{provider} timed out. Try again.":
+    "{provider} hat nicht rechtzeitig geantwortet. Versuch es noch einmal.",
+  "The response from {provider} ended early. Check your connection.":
+    "Die Antwort von {provider} brach vorzeitig ab. Prüfe deine Verbindung.",
+  "Could not resolve {provider}. Check your network and DNS.":
+    "{provider} wurde nicht gefunden. Prüfe Netzwerk und DNS.",
+  "The {provider} connection was refused. Check your network or proxy settings.":
+    "{provider} hat die Verbindung abgelehnt. Prüfe Netzwerk oder Proxy.",
+  "Could not reach {provider}. Check your network or proxy settings.":
+    "{provider} ist nicht erreichbar. Prüfe Netzwerk oder Proxy.",
+  "Could not verify the {provider} server certificate. Check your device clock or contact your network administrator.":
+    "Das Zertifikat von {provider} ließ sich nicht prüfen. Prüfe die Uhrzeit oder frag deinen Netzwerkadministrator.",
+  "{provider} request failed. Check your network and API key.":
+    "Anfrage an {provider} fehlgeschlagen. Prüfe Netzwerk und API-Schlüssel.",
+  "OpenAI Realtime connection timed out. Try again.":
+    "OpenAI Realtime hat nicht rechtzeitig geantwortet. Versuch es noch einmal.",
+  "Could not resolve OpenAI Realtime. Check your network and DNS.":
+    "OpenAI Realtime wurde nicht gefunden. Prüfe Netzwerk und DNS.",
+  "Could not reach OpenAI Realtime. Check your network or proxy settings.":
+    "OpenAI Realtime ist nicht erreichbar. Prüfe Netzwerk oder Proxy.",
+  "Could not verify the OpenAI Realtime server certificate. Check your device clock or contact your network administrator.":
+    "Das Zertifikat von OpenAI Realtime ließ sich nicht prüfen. Prüfe die Uhrzeit oder frag deinen Netzwerkadministrator.",
+  "OpenAI Realtime connection failed. Try again.":
+    "Verbindung zu OpenAI Realtime fehlgeschlagen. Versuch es noch einmal.",
+  "OpenAI Realtime is temporarily unavailable. Try again shortly.":
+    "OpenAI Realtime ist gerade nicht verfügbar. Versuch es gleich noch einmal.",
+  "Check your OpenAI API key.": "Prüfe deinen OpenAI-Schlüssel.",
+  "Check your OpenAI API key and access to this Realtime model.":
+    "Prüfe deinen OpenAI-Schlüssel und den Zugang zu diesem Realtime-Modell.",
+  "OpenAI rate limit or quota reached. Check your usage and try again.":
+    "OpenAI-Limit erreicht. Prüfe deinen Verbrauch und versuch es noch einmal.",
+  "OpenAI Realtime refused the connection.":
+    "OpenAI Realtime hat die Verbindung abgelehnt.",
+  "Preparing OpenRouter…": "OpenRouter wird vorbereitet …",
+  "Loading MiniCPM Live…": "MiniCPM Live wird geladen …",
+  "Automatic · Match my request": "Automatisch · Wie meine Anfrage",
+  "Enter the API base URL.": "Trage die Basis-URL der API ein.",
+  "Enter a base URL like https://gateway.example.com/v1 without credentials, a query or a fragment.":
+    "Gib eine Basis-URL wie https://gateway.example.com/v1 ein, ohne Zugangsdaten, Abfrage oder Fragment.",
+  "Use HTTPS for remote gateways. HTTP is only allowed on this computer.":
+    "Verwende für entfernte Gateways HTTPS. HTTP ist nur auf diesem Computer erlaubt.",
+  "Enter the base URL without repeated /chat/completions paths.":
+    "Gib die Basis-URL ohne doppelte /chat/completions-Pfade ein.",
+  "Install a local vision model in Ollama.":
+    "Installiere in Ollama ein lokales Modell, das Bilder versteht.",
+  "Start Ollama to list installed models.":
+    "Starte Ollama, um die installierten Modelle zu sehen.",
+  "This Studio model can’t see the screen. For Qwen4, choose 10 GB Memory Saver or turn it off.":
+    "Dieses Studio-Modell kann den Bildschirm nicht sehen. Wähle für Qwen4 „10 GB Memory Saver“ oder schalte die Option aus.",
+  "Looking…": "Schaut hin …",
+  "Paused · Esc again to close": "Pausiert · Esc noch einmal zum Schließen",
+  "Paused · You took control": "Pausiert · Du hast übernommen",
+  "click…": "Klicken …",
+  "right click…": "Rechtsklick …",
+  "double click…": "Doppelklick …",
+  "copy region…": "Bereich kopieren …",
+  "record…": "Aufnehmen …",
+  "open…": "Öffnen …",
+  "wait…": "Warten …",
+  "move…": "Bewegen …",
+  "scroll…": "Scrollen …",
+  "press…": "Taste drücken …",
+  "type…": "Tippen …",
+  "label…": "Beschriften …",
+  "line…": "Linie …",
+  "box…": "Rahmen …",
+  "Opensky updates": "Opensky-Updates",
+  Later: "Später",
+  OK: "OK",
+  "Checking for updates…": "Suche nach Updates …",
+  "Opensky is up to date": "Opensky ist aktuell",
+  "You’re running {version}. No newer compatible download is available.":
+    "Du verwendest {version}. Es gibt keinen neueren passenden Download.",
+  "Opensky {version} is available": "Opensky {version} ist verfügbar",
+  "Review the update or install it later from the tray.":
+    "Sieh dir das Update an oder installiere es später über das Symbol im Infobereich.",
+  "Current version {version}. Download the update now? You’ll choose when to restart.":
+    "Aktuelle Version {version}. Das Update jetzt herunterladen? Den Neustart bestimmst du.",
+  "Current version {version}. Open the release page to update this installation manually.":
+    "Aktuelle Version {version}. Öffne die Release-Seite, um diese Installation von Hand zu aktualisieren.",
+  "Download update": "Update herunterladen",
+  "View release": "Release ansehen",
+  "Update downloaded": "Update heruntergeladen",
+  "Stop the current session, then choose Check for Updates again to restart.":
+    "Beende die laufende Sitzung und suche dann erneut nach Updates, um neu zu starten.",
+  "Opensky {version} is ready": "Opensky {version} ist bereit",
+  "Restart to install the update. Your preferences will be preserved.":
+    "Starte neu, um das Update zu installieren. Deine Einstellungen bleiben erhalten.",
+  "Restart and install": "Neu starten und installieren",
+  "A session is active": "Eine Sitzung läuft",
+  "Stop the session before restarting.": "Beende die Sitzung vor dem Neustart.",
+  "Couldn’t complete the update": "Update fehlgeschlagen",
+  "Check your connection or download a release from GitHub.":
+    "Prüfe deine Verbindung oder lade ein Release von GitHub herunter.",
+  "View releases": "Releases ansehen",
+  "Downloading update · {percent}%": "Update wird geladen · {percent} %",
+  "Downloading Opensky {version}…": "Opensky {version} wird geladen …",
+  "Unknown connection.": "Unbekannte Verbindung.",
+  "Use a locally installed model.": "Verwende ein lokal installiertes Modell.",
+  "Select a supported Gemini Live model.":
+    "Wähle ein unterstütztes Gemini-Live-Modell.",
+  "The environment key is active.":
+    "Der Schlüssel aus der Umgebungsvariable ist aktiv.",
+  "Choose Vercel AI Gateway for this key.":
+    "Wähle für diesen Schlüssel Vercel AI Gateway.",
+  "Choose OpenAI API · Realtime for this key.":
+    "Wähle für diesen Schlüssel OpenAI API · Realtime.",
+  "Use a Vercel AI Gateway API key.":
+    "Verwende einen API-Schlüssel von Vercel AI Gateway.",
+  "Choose OpenRouter for this key.": "Wähle für diesen Schlüssel OpenRouter.",
+  "Use an OpenRouter key beginning with sk-or-.":
+    "Verwende einen OpenRouter-Schlüssel, der mit sk-or- beginnt.",
+  "Use a Gemini API key from Google AI Studio.":
+    "Verwende einen Gemini-API-Schlüssel aus Google AI Studio.",
+  "Choose Gemini Live · Google for this key.":
+    "Wähle für diesen Schlüssel Gemini Live · Google.",
+  "Unlock the system key store or set both OPENSKY_CUSTOM_BASE_URL and OPENSKY_CUSTOM_API_KEY.":
+    "Entsperre den Schlüsselspeicher des Systems oder setze OPENSKY_CUSTOM_BASE_URL und OPENSKY_CUSTOM_API_KEY.",
+  "Unexpected sign-in location.": "Unerwartete Anmeldeadresse.",
+  "Sign-in timed out. Try again.":
+    "Zeit für die Anmeldung abgelaufen. Versuche es erneut.",
+  "Sign-in was cancelled.": "Die Anmeldung wurde abgebrochen.",
+  "Sign-in cancelled.": "Anmeldung abgebrochen.",
+  "Microphone access is restricted by this Mac’s policy.":
+    "Eine Richtlinie dieses Macs schränkt den Mikrofonzugriff ein.",
+  "Turn on Opensky in System Settings → Privacy & Security → Microphone. Then quit and reopen Opensky.":
+    "Schalte Opensky unter Systemeinstellungen → Datenschutz & Sicherheit → Mikrofon ein. Beende Opensky dann und öffne es erneut.",
+  "Whisper cannot transcribe this language. Use text or change your connection or language.":
+    "Whisper kann diese Sprache nicht in Text umwandeln. Tippe deinen Befehl oder ändere die Verbindung oder Sprache.",
+  "Add an OpenAI API key in Settings first.":
+    "Trage zuerst in den Einstellungen einen OpenAI-API-Schlüssel ein.",
+  "Choose a connection in Settings and save before sharing your screen.":
+    "Wähle in den Einstellungen eine Verbindung und speichere, bevor du deinen Bildschirm teilst.",
+  "Add your Vercel AI Gateway API key in Settings.":
+    "Trage deinen Vercel-Schlüssel in den Einstellungen ein.",
+  "Add your DeepSeek API key in Settings.":
+    "Trage deinen DeepSeek-Schlüssel in den Einstellungen ein.",
+  "Add your OpenRouter API key in Settings.":
+    "Trage deinen OpenRouter-Schlüssel in den Einstellungen ein.",
+  "Add an OpenAI API key in Settings for voice and screen requests.":
+    "Trage für Sprache und Bildschirm einen OpenAI-Schlüssel in den Einstellungen ein.",
+  "Saved {file}": "{file} gespeichert",
+  "Local Whisper took more than {seconds} seconds. Try a shorter command or a smaller Whisper model.":
+    "Lokales Whisper brauchte länger als {seconds} Sekunden. Probiere einen kürzeren Befehl oder ein kleineres Whisper-Modell.",
+  "The local model took more than {seconds} seconds to reply. Try a smaller model or a shorter request.":
+    "Das lokale Modell brauchte länger als {seconds} Sekunden. Probiere ein kleineres Modell oder eine kürzere Anfrage.",
+  "Use GNOME, Hyprland or an X11 session.":
+    "Verwende GNOME, Hyprland oder eine X11-Sitzung.",
+  "Choose a display and turn on “Allow Remote Interaction”.":
+    "Wähle einen Bildschirm und schalte „Entfernte Interaktion erlauben“ ein.",
+  "Uses the same GNOME permission as desktop control.":
+    "Nutzt dieselbe GNOME-Berechtigung wie die Steuerung des Desktops.",
+};
+
 const simplifiedChinese = {
   "Starting voice…": "正在启动语音识别…",
   "Voice ready · On this computer": "语音已就绪 · 在本机处理",
@@ -1405,6 +1933,7 @@ const traditionalChinese = {
 
 const translations = {
   __proto__: null,
+  de: german,
   ko: korean,
   "zh-Hans": simplifiedChinese,
   "zh-Hant": traditionalChinese,
@@ -1412,6 +1941,7 @@ const translations = {
 
 function language(locale) {
   if (/^ko(?:[-_]|$)/i.test(locale)) return "ko";
+  if (/^de(?:[-_]|$)/i.test(locale)) return "de";
   if (!/^zh(?:[-_]|$)/i.test(locale)) return "en";
   // A script subtag takes precedence over the region (e.g. zh-Hans-HK).
   return /^zh[-_](?:Hant|TW|HK|MO)(?:[-_]|$)/i.test(locale)
