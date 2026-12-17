@@ -241,6 +241,11 @@ panel.onmouseleave = () => {
   over = false;
   refresh();
 };
+// Submitting clears the prompt. A repeat from the same keypress would
+// submit the empty form and toggle the microphone.
+input.onkeydown = (e) => {
+  if (e.key === "Enter" && e.repeat && !e.isComposing) e.preventDefault();
+};
 input.oninput = () => {
   refresh();
   if (!prefs?.wayland && input.value.length === 1) sky.send("warm");

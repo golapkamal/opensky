@@ -143,6 +143,40 @@ function loadBar(options = {}) {
   };
 }
 
+test("holding Enter after a typed command cannot start voice", async () => {
+  const { get, sent, submit, processors } = loadBar();
+  const prompt = get("prompt");
+  const press = async (repeat) => {
+    let prevented = false;
+    prompt.onkeydown?.({
+      key: "Enter",
+      repeat,
+      preventDefault: () => (prevented = true),
+    });
+    if (!prevented) await submit();
+  };
+  prompt.value = "scroll down";
+  await press(false);
+  await press(true);
+  assert.deepEqual(sent, [["command", "scroll down"]]);
+  assert.equal(processors.length, 0);
+
+  // A fresh press on the empty prompt still starts voice.
+  await press(false);
+  assert.equal(processors.length, 1);
+  await submit();
+});
+
+test("the Enter repeat guard leaves composition and other keys alone", () => {
+  const prompt = loadBar().get("prompt");
+  for (const event of [
+    { key: "Enter", repeat: true, isComposing: true },
+    { key: "ArrowDown", repeat: true },
+    { key: "Enter", repeat: false },
+  ])
+    prompt.onkeydown?.({ ...event, preventDefault: assert.fail });
+});
+
 test("spoken words show in the bar and never land in the typed draft", async () => {
   const { get, sent, ui, submit } = loadBar();
   await submit();
