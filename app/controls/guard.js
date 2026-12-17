@@ -136,7 +136,8 @@ class Guard {
   }
   // Start a read only for a command, never for idle live video. Without
   // permission to share labels, model inference starts without waiting for it.
-  async observe(frame, share = false) {
+  // Claude reads pixel positions, so its labels use the size of the frame.
+  async observe(frame, share = false, size) {
     if (!frame) {
       this.observation = null;
       this.access.close();
@@ -145,7 +146,7 @@ class Guard {
     const current = (this.observation = { frame, map: this.map() });
     if (!share) return "";
     const controls = await current.map;
-    return this.observation === current ? hints(controls) : "";
+    return this.observation === current ? hints(controls, size) : "";
   }
   takeFrame() {
     const cached = this.cached;

@@ -46,6 +46,7 @@ const { windowsApps, openWindowsApp } = require("./windows-apps");
 const Live = require("./realtime");
 const { Gemini } = require("./gemini");
 const LocalVision = require("./local-vision");
+const { ClaudeCode, claudeModels, claudePlan } = require("./claude-code");
 const MiniCPM = require("./minicpm");
 const { Vercel, CustomGateway, gatewayModels } = require("./vercel");
 const { DeepSeek, deepseekModels } = require("./deepseek");
@@ -380,7 +381,16 @@ function settings() {
   };
 }
 setupHandler("gatewayModels", async (_, id) => {
+  let error;
   const list = {
+    claude: () =>
+      claudePlan().then(
+        () => claudeModels.map((id) => ({ id })),
+        (e) => {
+          error = e.message;
+          return [];
+        },
+      ),
     trustedrouter: trustedRouterModels,
     vercel: gatewayModels,
     deepseek: async () =>
@@ -393,7 +403,7 @@ setupHandler("gatewayModels", async (_, id) => {
       () => false,
     ),
   ]);
-  return { models, speech };
+  return { models, speech, error };
 });
 let routerList;
 setupHandler("routerModels", async () => {
@@ -998,6 +1008,7 @@ function connect() {
     );
   const Client = {
     chatgpt: Subscription,
+    claude: ClaudeCode,
     api: Live,
     gemini: Gemini,
     routerlive: Gemini,
@@ -1035,8 +1046,8 @@ function connect() {
     shortcuts,
     workflow: (text) =>
       isWorkflow(text) ? runWorkflow(text, true) : undefined,
-    observe: (frame, share = true) =>
-      guard.observe(frame, share && config.shareControls === true),
+    observe: (frame, share = true, size) =>
+      guard.observe(frame, share && config.shareControls === true, size),
     point: (text) => guard.point(text, config.language),
     partial: (text) => ui("partial", text),
     numbers: (text) => {
@@ -1166,6 +1177,7 @@ ipcMain.handle("voice", async (_, automatic = false) => {
       "vercel",
       "deepseek",
       "custom",
+      "claude",
     ].includes(provider()) ||
       (provider() === "chatgpt" && config.localVoice)) &&
     !whisperLanguage(config.language)
