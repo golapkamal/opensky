@@ -62,7 +62,7 @@ test("local vision rejects a blank answer when no steps ran", async () => {
   }
 });
 test("local vision can finish without text after running steps", async () => {
-  const steps = [{ action: "scroll", dy: 200 }];
+  const steps = [{ action: "scroll", dy: 200, effect: "none" }];
   const { client, events } = setup([
     { answer: "", steps },
     { answer: "", steps: [] },
@@ -71,7 +71,7 @@ test("local vision can finish without text after running steps", async () => {
   assert.deepEqual(events, [steps, "Done"]);
 });
 test("local vision sends only the latest frame and validates action feedback", async () => {
-  const steps = [{ action: "scroll", dy: 300 }];
+  const steps = [{ action: "scroll", dy: 300, effect: "none" }];
   const { client, calls, events } = setup([
     { answer: "", steps },
     { answer: "At the next heading", steps: [] },
@@ -93,7 +93,7 @@ test("Ollama and Studio attach hints to the current image only", async () => {
     ];
     const { client, calls, events } = setup(
       [
-        { answer: "", steps: [{ action: "scroll", dy: 300 }] },
+        { answer: "", steps: [{ action: "scroll", dy: 300, effect: "none" }] },
         { answer: "Done", steps: [] },
       ],
       {

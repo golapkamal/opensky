@@ -25,7 +25,9 @@ const call = (steps, id = "call-1") => ({
   status: "completed",
   call_id: id,
   name: "desktop",
-  arguments: JSON.stringify({ steps }),
+  arguments: JSON.stringify({
+    steps: steps.map((step) => ({ effect: "none", ...step })),
+  }),
 });
 const reasoning = { type: "reasoning", id: "rs_1", encrypted_content: "xx" };
 function client(request, overrides = {}) {
@@ -68,7 +70,7 @@ test("OpenAI gets the Responses format, with storage off and reasoning replayed"
   });
   await bot.ask("Go down twice");
   assert.deepEqual(log.errors, []);
-  assert.deepEqual(log.acts, [[{ action: "scroll", dy: 600 }]]);
+  assert.deepEqual(log.acts, [[{ action: "scroll", dy: 600, effect: "none" }]]);
   assert.deepEqual(log.done, ["Finished"]);
   assert(log.statuses.includes("Fin"));
   const [first, second] = bodies;

@@ -224,7 +224,7 @@ test("OpenRouter voice, vision, action feedback and text use the selected model"
                 function: {
                   name: "desktop",
                   arguments: JSON.stringify({
-                    steps: [{ action: "scroll", dy: 50 }],
+                    steps: [{ action: "scroll", dy: 50, effect: "none" }],
                   }),
                 },
               },
@@ -256,7 +256,10 @@ test("OpenRouter voice, vision, action feedback and text use the selected model"
   assert.equal(calls[0].messages.at(-1).content[0].input_audio.data, "AAA=");
   assert.equal(calls[0].messages.at(-1).content[1].type, "image_url");
   assert.equal(calls[1].messages.at(-2).tool_call_id, "test");
-  assert.deepEqual(events, [[{ action: "scroll", dy: 50 }], "Finished"]);
+  assert.deepEqual(events, [
+    [{ action: "scroll", dy: 50, effect: "none" }],
+    "Finished",
+  ]);
   assert(!JSON.stringify(bot.history).includes("base64"));
 });
 test("voice preparation overlaps the pause without submitting partial speech", () => {

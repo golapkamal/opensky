@@ -208,7 +208,7 @@ test("closed LocalVision client ignores ask, audio, and repeated fail calls", as
 test("LocalVision gives the model one retry when Opensky rejects its steps", async () => {
   const replies = [
     { answer: "", steps: [{ action: "open", text: "YouTube" }] },
-    { answer: "", steps: [{ action: "open", text: "Safari" }] },
+    { answer: "", steps: [{ action: "open", text: "Safari", effect: "none" }] },
     { answer: "Opened", steps: [] },
   ];
   const prompts = [];
@@ -229,7 +229,9 @@ test("LocalVision gives the model one retry when Opensky rejects its steps", asy
   await client.ask("open youtube");
   assert.deepEqual(errors, []);
   assert.deepEqual(done, ["Opened"]);
-  assert.deepEqual(acted, [[{ action: "open", text: "browser" }]]);
+  assert.deepEqual(acted, [
+    [{ action: "open", text: "browser", effect: "none" }],
+  ]);
   assert.match(
     prompts[1],
     /rejected those steps before running them: Unsupported app/,

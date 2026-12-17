@@ -335,6 +335,14 @@ function validate(steps) {
   }
   return steps;
 }
+// Built-in commands have no effect declaration. Model calls must provide the
+// one their tool schema promises before any step reaches the desktop.
+function validateModel(steps) {
+  validate(steps);
+  if (steps.some((step) => !effects.includes(step.effect)))
+    throw Error("The model sent an invalid response.");
+  return steps;
+}
 module.exports = {
   chineseCommands,
   spoken,
@@ -345,6 +353,7 @@ module.exports = {
   programs,
   folders,
   validate,
+  validateModel,
   tool,
   maxSteps,
 };

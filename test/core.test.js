@@ -46,7 +46,9 @@ const done = (turn, steps) => ({
           {
             type: "function_call",
             name: "desktop",
-            arguments: JSON.stringify({ steps }),
+            arguments: JSON.stringify({
+              steps: steps.map((step) => ({ effect: "none", ...step })),
+            }),
             call_id: "call1",
           },
         ]

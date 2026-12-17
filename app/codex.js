@@ -4,7 +4,13 @@ const { createInterface } = require("node:readline");
 const { homedir, tmpdir } = require("node:os");
 const { join, dirname, delimiter } = require("node:path");
 const { existsSync, realpathSync } = require("node:fs");
-const { tool, validate, maxSteps, LocalCommands } = require("./commands");
+const {
+  tool,
+  validate,
+  validateModel,
+  maxSteps,
+  LocalCommands,
+} = require("./commands");
 const { ready, transcribe } = require("./local-services");
 const { instructions } = require("./realtime");
 const { Speech, noTranscript } = require("./speech");
@@ -389,7 +395,7 @@ class Subscription {
       active.pending = true;
       let result;
       try {
-        result = await this.act(validate(steps));
+        result = await this.act(validateModel(steps));
       } catch (e) {
         if (this.current !== active) return;
         throw e;

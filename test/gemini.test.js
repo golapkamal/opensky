@@ -15,7 +15,9 @@ const {
 const image = "data:image/jpeg;base64,";
 const blue = image + "Ymx1ZQ==",
   red = image + "cmVk";
-const label = [{ action: "label", x: 500, y: 500, text: "Red" }];
+const label = [
+  { action: "label", x: 500, y: 500, text: "Red", effect: "none" },
+];
 const call = { id: "one", name: "desktop", args: { steps: label } };
 class Socket extends EventEmitter {
   readyState = 0;
@@ -329,7 +331,11 @@ test("an invalid later call prevents the entire group from running", async (t) =
     toolCall: {
       functionCalls: [
         call,
-        { ...call, id: "two", args: { steps: [{ action: "unknown" }] } },
+        {
+          ...call,
+          id: "two",
+          args: { steps: [{ action: "unknown", effect: "none" }] },
+        },
       ],
     },
   });
@@ -341,7 +347,7 @@ test("an invalid later call prevents the entire group from running", async (t) =
 test("Windows typing pauses spare the live deadline only during input", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const text = "x".repeat(5000);
-  const steps = [{ action: "type", text }];
+  const steps = [{ action: "type", text, effect: "none" }];
   for (const provider of ["gemini", "routerlive"]) {
     let typed = 0;
     const { bot, errors } = setup(t, provider, {
@@ -382,7 +388,7 @@ test("a stalled action gets only the typing pause already incurred", async (t) =
   await start(bot);
   await bot.ask("write");
   t.mock.timers.tick(29000);
-  const steps = [{ action: "type", text: "x".repeat(5000) }];
+  const steps = [{ action: "type", text: "x".repeat(5000), effect: "none" }];
   const pending = bot.receive({ calls: [{ ...call, args: { steps } }] });
   t.mock.timers.tick(1000);
   t.mock.timers.tick(14);
@@ -840,9 +846,9 @@ test("a fresh tool ID cannot repeat a desktop input within a turn, but the next 
     await flush();
     ws.message({ serverContent: { turnComplete: true } });
   };
-  const step = { action: "scroll", dy: 600 };
+  const step = { action: "scroll", dy: 600, effect: "none" };
   await scroll("a", step);
-  await scroll("b", { dy: 600, action: "scroll" });
+  await scroll("b", { dy: 600, action: "scroll", effect: "none" });
   assert.equal(actions.length, 1);
   assert.match(
     ws.sent.at(-1).toolResponse.functionResponses[0].response.output,

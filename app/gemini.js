@@ -1,7 +1,7 @@
 const WebSocket = require("ws");
 const { isDeepStrictEqual } = require("node:util");
 const { setTimeout: delay } = require("node:timers/promises");
-const { validate, local } = require("./commands");
+const { validate, validateModel, local } = require("./commands");
 const { matchLabel, readWords } = require("./pointing");
 const { isLoud } = require("./speech");
 const { google, router } = require("./gemini-wire");
@@ -449,7 +449,7 @@ class Gemini {
       )
         throw Error("Invalid Gemini Live tool call.");
       ids.add(c.id);
-      return validate(c.args?.steps);
+      return single ? validate(c.args?.steps) : validateModel(c.args?.steps);
     });
     if (!this.screen.previous)
       throw Error("Waiting for a screen image. Retry your request.");

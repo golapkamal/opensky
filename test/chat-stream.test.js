@@ -17,7 +17,9 @@ const tool = (args, name = "desktop") => ({
 });
 const calls = (...parts) => ({ tool_calls: parts });
 const finish = delta({}, "tool_calls");
-const args = JSON.stringify({ steps: [{ action: "scroll", dy: 200 }] });
+const args = JSON.stringify({
+  steps: [{ action: "scroll", dy: 200, effect: "none" }],
+});
 
 function streaming() {
   let source;

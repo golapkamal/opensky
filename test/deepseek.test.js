@@ -80,7 +80,9 @@ test("DeepSeek's streamed tool call runs once after the stream completes", async
         tool_calls: [
           {
             index: 0,
-            function: { arguments: ': "click", "x": 867, "y": 844}]}' },
+            function: {
+              arguments: ': "click", "x": 867, "y": 844, "effect": "none"}]}',
+            },
           },
         ],
       },
@@ -119,7 +121,9 @@ test("DeepSeek's streamed tool call runs once after the stream completes", async
       done: (answer) => answers.push(answer),
     },
   ).ask("Click Save");
-  assert.deepEqual(actions, [[{ action: "click", x: 867, y: 844 }]]);
+  assert.deepEqual(actions, [
+    [{ action: "click", x: 867, y: 844, effect: "none" }],
+  ]);
   assert.deepEqual(answers, ["Saved"]);
 });
 

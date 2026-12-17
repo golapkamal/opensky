@@ -83,6 +83,23 @@ test("malformed tool call arguments report clean errors instead of raw TypeError
   assert.match(errors[1], /Expected 1–8 actions/);
 });
 
+test("a model step without a valid effect cannot reach desktop input", async () => {
+  for (const effect of [undefined, "made-up", null]) {
+    const errors = [],
+      actions = [];
+    const step = { action: "click", x: 125, y: 250 };
+    if (effect !== undefined) step.effect = effect;
+    const client = makeClient(
+      async () => toolResponse(JSON.stringify({ steps: [step] }), "tool_calls"),
+      errors,
+    );
+    client.act = (steps) => actions.push(steps);
+    await client.ask("Click Continue");
+    assert.deepEqual(actions, []);
+    assert.deepEqual(errors, ["The model sent an invalid response."]);
+  }
+});
+
 test("a truncated JSON tool reply cannot dispatch actions or capture a follow-up frame", async () => {
   const errors = [],
     actions = [];

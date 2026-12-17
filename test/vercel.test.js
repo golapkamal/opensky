@@ -21,7 +21,12 @@ const tool = (steps) =>
       {
         id: "test-call",
         type: "function",
-        function: { name: "desktop", arguments: JSON.stringify({ steps }) },
+        function: {
+          name: "desktop",
+          arguments: JSON.stringify({
+            steps: steps.map((step) => ({ effect: "none", ...step })),
+          }),
+        },
       },
     ],
   });
@@ -166,7 +171,10 @@ test("Whisper gets the audio, the gateway gets text and one fresh image after ea
   assert.equal(bot.rate, 16000);
   await bot.voiceReady();
   await bot.ask(null, clip);
-  assert.deepEqual(events, [[{ action: "scroll", dy: 600 }], "Done"]);
+  assert.deepEqual(events, [
+    [{ action: "scroll", dy: 600, effect: "none" }],
+    "Done",
+  ]);
   assert(!JSON.stringify(bot.history).includes("screen"));
 });
 

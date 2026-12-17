@@ -54,7 +54,9 @@ const tool = {
     threadId: "test",
     turnId: "turn",
     tool: "desktop",
-    arguments: { steps: [{ action: "label", x: 123, y: 456, text: "Hi" }] },
+    arguments: {
+      steps: [{ action: "label", x: 123, y: 456, text: "Hi", effect: "none" }],
+    },
   },
 };
 const screenshot = (name) =>
@@ -157,7 +159,14 @@ test("ChatGPT omits consecutive identical images after labels within one turn", 
 });
 
 function desktopCall(id, ...steps) {
-  return { ...tool, id, params: { ...tool.params, arguments: { steps } } };
+  return {
+    ...tool,
+    id,
+    params: {
+      ...tool.params,
+      arguments: { steps: steps.map((step) => ({ effect: "none", ...step })) },
+    },
+  };
 }
 
 test("ChatGPT shows a changed screen again on the first unchanged wait only", async () => {
@@ -191,7 +200,7 @@ test("ChatGPT shows a changed screen again on the first unchanged wait only", as
   }
   assert.deepEqual(
     events.flat().filter((s) => s.action === "click"),
-    [click],
+    [{ ...click, effect: "none" }],
   );
   assert.equal(frames.length, 0);
   bot.close();
@@ -450,6 +459,7 @@ test("ChatGPT can correct an oversized batch once before any actions run", async
   const moves = Array.from({ length: 8 }, () => ({
     action: "press",
     text: "down",
+    effect: "none",
   }));
   const oversized = {
     ...tool,
