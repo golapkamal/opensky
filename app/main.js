@@ -1451,7 +1451,25 @@ async function execute(steps, localOnly, resolveStep) {
         },
         target,
       );
-    else if (a === "type") {
+    else if (a === "type" && linux && driver.keyboardTarget) {
+      // X11 sends keys to whichever window has focus. A single long helper
+      // would keep typing after a switch. Keep the pre-approval target and
+      // give the app time to read each character before the next keymap change.
+      const gap = 12;
+      for (const character of s.text) {
+        const start = performance.now();
+        await checkKeys();
+        signal.throwIfAborted();
+        await driver.type(character, signal);
+        // Count the focus lookup and helper only after the character succeeds.
+        if (!localOnly && token === epoch)
+          live?.typingPause?.(performance.now() - start + gap);
+        await delay(gap);
+      }
+      // A switch during the last character can't recall it, but it must
+      // still pause the batch instead of reporting success.
+      await checkKeys();
+    } else if (a === "type") {
       for (const chunk of linux && !driver.gnome
         ? [s.text]
         : s.text.match(/.{1,60}/gsu)) {

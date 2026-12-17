@@ -256,10 +256,13 @@ function linux(env = process.env, exec = run) {
     async type(text, signal) {
       supported();
       if (hypr) await exec("wtype", ["-"], text, signal);
+      // xdotool remaps a spare keycode for a character missing from the
+      // layout and restores it on exit. Its delay gives the app time to read
+      // the key first, even when each call sends a single character.
       else
         await exec(
           "xdotool",
-          ["type", "--delay", "0", "--file", "-"],
+          ["type", "--delay", "12", "--file", "-"],
           text,
           signal,
         );
