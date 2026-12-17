@@ -53,6 +53,12 @@ Only connect to a server you trust to see your screen and suggest desktop action
 
 Enter an optional bearer key in **Settings → Connection** or set both `OPENSKY_CUSTOM_BASE_URL` and `OPENSKY_CUSTOM_API_KEY` before starting Opensky. The environment key takes precedence only at the matching API root. Opensky never borrows a key from another provider. Changing the host, port, scheme or path clears the previous saved key and turns off automatic listening. A trailing slash makes no difference.
 
+### Simulated robot
+
+The experimental [robot command line](docs/robot.md) controls a robot in the unitree_sim_isaaclab simulator, never a real one. It sends requests only to the simulator's launcher on this computer (`localhost`, `127.0.0.1` or `[::1]`), rejects redirects and refuses to start unless the launcher reports a running simulation. It calls a fixed list of launcher tools and refuses any request aimed at a real robot. It can't start, stop or reset the simulation.
+
+DeepSeek, or the server at `OPENSKY_CUSTOM_BASE_URL`, receives what you type, the recent conversation, tool results, the simulator's object positions and robot poses, and any camera image the model asks for with `look`. Each motion asks for approval on the controlling terminal first, as described in [Approve clicks and typing](docs/cli.md#approve-clicks-and-typing). `--skip-approval` turns that off for the session. The key is read once and removed from the environment. Nothing is written to disk unless you redirect the output.
+
 ### Local connections
 
 After 0.8.0, the macOS and Windows apps include a Whisper server. It starts when you first use voice, listens only on IPv4 loopback at a random port and secret path, and exits with Opensky. It needs no network access and doesn't save your audio. The local vision server in those versions works the same way. It starts only if you choose **Private on this computer**, and has no web page, no tools and no access to your files beyond the model.
