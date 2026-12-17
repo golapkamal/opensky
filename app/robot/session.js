@@ -270,6 +270,10 @@ function createSession({
     if (motions.length > 1) return refuse("request one motion per reply");
     let motion;
     if (motions.length) {
+      if (launcher.lost)
+        return refuse(
+          `the simulation was lost (${launcher.lost}). Nothing more will be sent`,
+        );
       if (runner.unsafe)
         return refuse(
           `${runner.unsafe}. The robot may still be moving. Tell the person; only their Stop (Ctrl+C) can confirm it`,

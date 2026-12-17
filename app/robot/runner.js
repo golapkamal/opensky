@@ -31,6 +31,10 @@ function createRunner({
   }
   function blocked() {
     if (unsafe) throw Error(`No motion can start: ${unsafe}`);
+    if (launcher.lost)
+      throw Error(
+        `No motion can start: the simulation was lost (${launcher.lost})`,
+      );
   }
 
   // Ask the launcher whether a goal is still running: the given one, or the
@@ -84,6 +88,13 @@ function createRunner({
         { signal: current.controller.signal },
       );
       cancelled(current);
+      if (g?.target !== "sim") {
+        // Never expected. Stop it and trust nothing until a stop is confirmed.
+        const problem = await secure("cancel_goal", id);
+        unsafe = `goal ${id} reports target ${g?.target}${problem ? `, and ${problem}` : ""}`;
+        held = current;
+        throw Error(`${step.phase}: goal ${id} is not in the simulator`);
+      }
       current.progress = {
         phase: step.phase,
         status: g?.status,
@@ -98,6 +109,19 @@ function createRunner({
 
   async function execute(current, previous) {
     await previous;
+    try {
+      cancelled(current);
+      blocked();
+      await launcher.checkSimulation();
+      return await steps(current);
+    } catch (e) {
+      // Was the simulation lost? Then nothing more may be sent.
+      if (!current.stopped) await launcher.checkSimulation().catch(() => {});
+      throw e;
+    }
+  }
+
+  async function steps(current) {
     const out = {};
     for (const step of current.plan.steps) {
       cancelled(current);

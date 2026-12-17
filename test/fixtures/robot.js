@@ -24,6 +24,7 @@ function fakeLauncher({
   const goals = new Map();
   let count = 0;
   const launcher = {
+    running,
     cancel,
     calls,
     goals,
@@ -36,7 +37,10 @@ function fakeLauncher({
       switch (name) {
         case "sim_status":
           return {
-            status: { running, phase: running ? "running" : "stopped" },
+            status: {
+              running: launcher.running,
+              phase: launcher.running ? "running" : "stopped",
+            },
           };
         case "scene_get_objects":
           return {
@@ -100,8 +104,56 @@ function fakeLauncher({
     async camera() {
       return Buffer.from("jpeg");
     },
+    async checkSimulation() {
+      const { status } = await launcher.call("sim_status", { lines: 0 });
+      if (!status.running) throw Error("No simulation is running.");
+    },
   };
   return launcher;
+}
+
+// The launcher's tool list as /api/agent/tools serves it: only these three
+// take a target.
+const targeted = new Set(["move_ee", "get_ee_pose", "check_reach"]);
+const schemas = (names) =>
+  names.map((name) => ({
+    name,
+    inputSchema: {
+      type: "object",
+      properties: targeted.has(name)
+        ? { target: { type: "string", enum: ["sim", "real"] } }
+        : {},
+    },
+  }));
+
+// HTTP in front of a fake launcher, for tests of the real client. Set
+// `down` to refuse connections.
+function fakeRequest(
+  fake,
+  tools = schemas([...require("../../app/robot/launcher").tools]),
+) {
+  const http = {
+    down: false,
+    sent: [],
+    async request(url, init = {}) {
+      http.sent.push(url);
+      if (http.down)
+        throw new TypeError("fetch failed", {
+          cause: { code: "ECONNREFUSED" },
+        });
+      if (url.endsWith("/api/agent/tools"))
+        return Response.json({ ok: true, data: tools });
+      const { name, arguments: args } = JSON.parse(init.body);
+      try {
+        const data = await fake.call(name, args, { signal: init.signal });
+        return Response.json({ ok: true, data });
+      } catch (e) {
+        if (init.signal?.aborted) throw e;
+        return Response.json({ ok: false, code: e.code, error: e.message });
+      }
+    },
+  };
+  return http;
 }
 
 const call = (
@@ -141,4 +193,13 @@ async function until(predicate, ms = 2000) {
   }
 }
 
-module.exports = { fakeLauncher, fakeModel, call, until, apple, tangerine };
+module.exports = {
+  fakeRequest,
+  schemas,
+  fakeLauncher,
+  fakeModel,
+  call,
+  until,
+  apple,
+  tangerine,
+};

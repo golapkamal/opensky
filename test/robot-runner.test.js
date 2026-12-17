@@ -119,6 +119,7 @@ test("a goal created after stop is cancelled by its own id", async () => {
   await runner.settled();
   const names = launcher.calls.map((c) => [c.name, c.args.goal_id]);
   assert.deepEqual(names, [
+    ["sim_status", undefined],
     ["cancel_goal", "all"],
     ["get_goal", undefined],
     ["move_ee", undefined],
@@ -153,6 +154,7 @@ test("a failed goal is reported once and never retried", async () => {
     const answer = await call(name, args, options);
     if (name === "get_goal")
       return {
+        target: "sim",
         status: "aborted",
         result: { status: "aborted", message: "stalled: contact" },
       };

@@ -212,7 +212,7 @@ async function main({
     return e.exit ?? 1;
   }
   try {
-    await launcher.checkSimulation();
+    await launcher.connect();
   } catch (e) {
     stderr.write(`Launcher: ${e.message}\n`);
     return 1;

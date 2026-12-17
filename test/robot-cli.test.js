@@ -7,7 +7,8 @@ const { EventEmitter } = require("node:events");
 const { PassThrough } = require("node:stream");
 const { setTimeout: delay } = require("node:timers/promises");
 const { main, parse, readScript } = require("../app/robot/cli");
-const { fakeLauncher, call, until } = require("./fixtures/robot");
+const { fakeLauncher, call, until, schemas } = require("./fixtures/robot");
+const { tools } = require("../app/robot/launcher");
 
 const key = "sk-test-not-a-real-key";
 const reply = (...calls) => ({ content: "", tool_calls: calls });
@@ -16,6 +17,8 @@ const reply = (...calls) => ({ content: "", tool_calls: calls });
 function network(launcher, replies) {
   const models = [];
   const request = async (url, init) => {
+    if (url === "http://127.0.0.1:8090/api/agent/tools")
+      return Response.json({ ok: true, data: schemas([...tools]) });
     if (url.startsWith("http://127.0.0.1:8090/api/agent/call")) {
       const { name, arguments: args } = JSON.parse(init.body);
       try {
