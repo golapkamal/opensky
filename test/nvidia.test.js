@@ -246,6 +246,26 @@ test("connection test performs a minimal completion and classifies failures", as
     ),
     /no completion/,
   );
+  await assert.rejects(
+    testNvidiaConnection(
+      "nvapi-synthetic",
+      "m",
+      async () =>
+        Response.json({
+          choices: [
+            { message: { content: "OK" } },
+            { error: { message: "model unavailable" } },
+          ],
+        }),
+    ),
+    /no completion/,
+  );
+  await assert.rejects(
+    testNvidiaConnection("nvapi-synthetic", "m", async () =>
+      Response.json({ choices: [null] }),
+    ),
+    /no completion/,
+  );
   assert.match(nvidiaStatus(429), /rate limit/);
   assert.match(nvidiaStatus(500), /temporarily unavailable/);
   assert.match(nvidiaStatus(418), /returned 418/);

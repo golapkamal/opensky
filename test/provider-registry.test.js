@@ -64,6 +64,37 @@ test("provider connection tests reject HTTP 200 error payloads and empty complet
     );
     global.fetch = async () =>
       Response.json({ choices: [{ message: { content: "   " } }] });
+    global.fetch = async () =>
+      Response.json({
+        choices: [
+          { message: { content: "OK" } },
+          { error: { message: "model unavailable" } },
+        ],
+      });
+    await assert.rejects(
+      registry.testFor("deepseek", {
+        key: "synthetic-key",
+        model: "deepseek-chat",
+      }),
+      /returned no completion/,
+    );
+    global.fetch = async () => Response.json({ choices: [null] });
+    await assert.rejects(
+      registry.testFor("deepseek", {
+        key: "synthetic-key",
+        model: "deepseek-chat",
+      }),
+      /returned no completion/,
+    );
+    global.fetch = async () =>
+      Response.json({ choices: [{ message: { content: "OK" } }] });
+    assert.equal(
+      (await registry.testFor("deepseek", {
+        key: "synthetic-key",
+        model: "deepseek-chat",
+      })).ok,
+      true,
+    );
     await assert.rejects(
       registry.testFor("deepseek", {
         key: "synthetic-key",

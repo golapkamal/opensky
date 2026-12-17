@@ -73,6 +73,7 @@ async function probeOpenAI(key, model, url, label = "Provider") {
     if (
       body?.error ||
       !Array.isArray(body?.choices) ||
+      body.choices.some((choice) => choice?.error) ||
       !body.choices.some(
         (choice) =>
           typeof choice?.message?.content === "string" &&
