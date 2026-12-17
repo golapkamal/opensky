@@ -409,17 +409,17 @@ async function main({
     stdout.write(usage(table));
     return 0;
   }
+  const emit = reporter({ json: options.json, stdout, stderr });
   try {
     provider = selectProvider(options, settings, table);
   } catch (e) {
     // Built-in commands need no model, so only a request that does fails.
     if (!e.unconfigured) {
-      stderr.write(e.message + "\n");
+      emit({ type: "error", message: e.message });
       return e.exit ?? 1;
     }
     provider = { missing: e };
   }
-  const emit = reporter({ json: options.json, stdout, stderr });
   const { approve = terminalApprover() } = deps;
   let session, input;
   try {

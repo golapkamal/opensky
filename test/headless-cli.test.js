@@ -142,6 +142,30 @@ test("built-in commands run without any provider configured", async () => {
   assert.deepEqual(unknown.acts, []);
 });
 
+test("provider selection errors honor JSON mode and preserve exit code", async () => {
+  const message =
+    "Unknown provider nope. Choose openrouter, vercel, custom, ollama, chatgpt.";
+  const args = ["--provider", "nope", "label", "Hello"];
+  const plain = harness({ argv: args, env: {}, table: providers });
+  assert.equal(await plain.code, 2);
+  assert.equal(plain.stdout(), "");
+  assert.equal(plain.stderr(), message + "\n");
+  assert.deepEqual(plain.acts, []);
+
+  const json = harness({
+    argv: ["--json", ...args],
+    env: {},
+    table: providers,
+  });
+  assert.equal(await json.code, 2);
+  assert.equal(json.stderr(), "");
+  assert.equal(
+    json.stdout(),
+    JSON.stringify({ type: "error", message }) + "\n",
+  );
+  assert.deepEqual(json.acts, []);
+});
+
 test("help goes to stdout and exits 0", async () => {
   const run = harness({ argv: ["--help"] });
   assert.equal(await run.code, 0);
