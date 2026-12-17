@@ -488,46 +488,73 @@ app
       check(
         `$("sheet").dataset.kind === "notice" && $("sheet").innerText.includes(${JSON.stringify(text)})`,
       );
-    // GitHub is named before the first daily check. Only an answer counts, and
-    // the message never covers Settings or what someone is typing.
+    // Opensky says that it updates itself before it asks GitHub anything. The
+    // message never covers Settings or what someone is typing.
     {
       const shown = `!$("sheet").hidden && $("sheet").dataset.kind === "offer"`;
       const { Updates } = require("../app/updates");
-      const { shouldTell } = Updates.prototype;
+      const { shouldTell, schedule } = Updates.prototype;
       const reopen = async () => {
         app.emit("second-instance", {}, [], "", {});
         await wait(300);
       };
+      let updates;
       await run('closeSheet();show("idle")');
       await reopen();
-      assert(!(await run(shown)), "Only an installed app checks every day");
+      assert(!(await run(shown)), "Only an installed app updates itself");
       // Pretend to be an installed app that starts after setup. The real
       // schedule still sees an app that isn't installed and stays off.
       Updates.prototype.shouldTell = (choice) => typeof choice !== "boolean";
+      Updates.prototype.schedule = function (choice) {
+        updates = this;
+        return schedule.call(this, choice);
+      };
       assert.equal(saved().automaticUpdates, undefined);
-      assert.equal((await prefs()).automaticUpdates, false);
       await run('closeSheet();show("idle");openSettings()');
       await reopen();
       assert(!(await run(shown)), "The message covered Settings");
       await run('closeSettings();input.value="half a request"');
       await reopen();
       assert(!(await run(shown)), "The message covered typing");
+      assert.equal(saved().automaticUpdates, undefined);
       await run('input.value="";refresh()');
       await reopen();
       await check(shown);
       assert.match(await run('$("sheet").innerText'), /GitHub/);
-      assert.equal(saved().automaticUpdates, undefined);
-      await run('$("sheet").querySelector(".pri").click()');
       await check("prefs.automaticUpdates === true");
       assert.equal(saved().automaticUpdates, true);
+      await run('$("sheet").querySelector(".pri").click()');
       await reopen();
-      assert(!(await run(shown)), "The message came back after an answer");
-      // A leftover message can't undo a choice made since.
-      await run('sky.send("next", "daily:off")');
+      assert(!(await run(shown)), "The message came back");
+      // A message that shows up late can't undo a choice made since.
+      await run('set("automaticUpdates", false)');
+      await run('sky.send("next", "daily:on")');
       await wait(100);
-      assert.equal(saved().automaticUpdates, true);
-      Updates.prototype.shouldTell = shouldTell;
-      console.log("Daily update checks name GitHub and wait for an answer");
+      assert.equal(saved().automaticUpdates, false);
+      // A waiting update shows in an idle bar. Only Restart installs it.
+      const pressed = [];
+      updates.restart = () => pressed.push("restart");
+      updates.ready = { version: "99.0.0" };
+      updates.propose(updates.ready);
+      await check(shown);
+      assert.match(await run('$("sheet").innerText'), /99\.0\.0/);
+      await run('$("sheet").querySelector(".sec").click()');
+      await wait(100);
+      assert.equal(updates.offer, null);
+      assert.deepEqual(pressed, []);
+      updates.propose(updates.ready);
+      await check(shown);
+      await run('$("sheet").querySelector(".pri").click()');
+      await wait(100);
+      assert.deepEqual(pressed, ["restart"]);
+      updates.propose(updates.ready);
+      await check(shown);
+      updates.ready = null;
+      updates.propose(null);
+      await check('$("sheet").hidden');
+      delete updates.restart;
+      Object.assign(Updates.prototype, { shouldTell, schedule });
+      console.log("Updates are explained first and wait for Restart");
     }
     const t = performance.now();
     await send("label Hello");

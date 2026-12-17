@@ -132,9 +132,11 @@ To repair an old entry, Opensky runs Apple’s `tccutil reset` when you press th
 
 ## Update checks
 
-**Check for Updates** asks GitHub for public releases. The request contains no commands, settings, API keys, screenshots or audio. GitHub receives your IP address. The installed app can also check shortly after launch and every 24 hours while running. Before the first of these checks, a message in the bar names GitHub and offers **Keep on** or **Turn off**. Nothing is sent until you choose, and Opensky asks again later if you don’t. If you already chose in an earlier version, that choice stays and there’s no message. Change it under **Settings → More → Updates → Check every day**.
+The installed app asks GitHub for public releases shortly after it starts and every 24 hours while it runs. The request contains no commands, settings, API keys, screenshots or audio. GitHub receives your IP address. Before the first check, a message in the bar names GitHub and offers **Keep on** or **Turn off**. Nothing is sent until that message has been on your screen. If you don’t answer, updates stay on. If you turned checks off in an earlier version, they stay off. Change it under **Settings → More → Updates → Update automatically**.
 
-Opensky asks before downloading a package and before restarting. The updater checks the file against the SHA-512 digest in the release metadata. Mac updates also require a valid app signature. The Linux AppImage and its digest come from the same GitHub release, so this check alone cannot protect against a compromised release account.
+When there’s a new version, Opensky downloads it in the background without asking. It installs when you quit Opensky or press **Restart**, and never restarts by itself. If you turn updates off after a download, that version can still install when you quit on a Mac. A copy that can’t replace itself, such as the Windows ZIP or the Linux archive, only shows a link. **Check for updates** works either way and asks before it downloads.
+
+The updater checks the file against the SHA-512 digest in the release metadata. Mac updates also require a valid app signature, and Windows updates one from the same publisher. The Linux AppImage and its digest come from the same GitHub release, so this check alone cannot protect against a compromised release account.
 
 ## Where keys and settings live
 

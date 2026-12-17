@@ -51,9 +51,11 @@
 
 ### Updates
 
-Choose **Check for updates** from the menu bar or tray icon, or **Settings → More → Updates**. Opensky asks before downloading and again before restarting. It also offers to check GitHub once a day, and asks before the first check. If you’re on Windows 0.6.0, quit Opensky from the tray and run the latest installer once.
+Opensky keeps itself up to date. Once a day, it gets new versions from GitHub in the background, about 130 to 190 MB each, and installs them when you quit. If you’d rather not wait, press **Restart** when the bar says an update is ready. It never restarts by itself. Before the first check, a message tells you about this and lets you turn it off. You can change it under **Settings → More → Updates**, or choose **Check for updates** there or in the menu bar or tray.
 
-Keep the AppImage in a folder you can write to. The Linux archive and source builds open the release page for manual updates.
+On 0.9.0 or earlier, choose **Check for updates** once to get this. If you’re on Windows 0.6.0, quit Opensky from the tray and run the latest installer once.
+
+Keep the AppImage in a folder you can write to. The Windows ZIP, the Linux archive and an app that runs from the disk image can’t replace themselves, so Opensky shows you a link to the new version.
 
 ## Quick start
 

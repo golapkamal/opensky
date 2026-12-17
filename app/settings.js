@@ -583,7 +583,7 @@ const pages = {
       row("Opensky " + prefs.version, prefs.updateProgress, ""),
       prefs.packaged &&
         toggles(
-          tr("Check every day"),
+          tr(prefs.updatesItself ? "Update automatically" : "Check every day"),
           "",
           prefs.automaticUpdates,
           attempt((on) => set("automaticUpdates", on)),

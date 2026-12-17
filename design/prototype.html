@@ -3798,8 +3798,8 @@
             checks: () =>
               dock(
                 note(
-                  "Opensky checks for updates",
-                  "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.",
+                  "Opensky keeps itself up to date",
+                  "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.",
                   b1("Turn off", 'data-checks="off"') +
                     b2("Keep on", 'data-checks="on"'),
                 ),
@@ -3810,6 +3810,15 @@
                   "Opensky 0.10 is ready",
                   "It restarts in a few seconds and keeps your settings.",
                   b1("Later", 'data-m="idle"') + b2("Restart", 'data-m="idle"'),
+                ),
+              ),
+            elsewhere: () =>
+              dock(
+                note(
+                  "Opensky 0.10 is available",
+                  "This copy can’t update itself. Download the new one.",
+                  b1("Later", 'data-m="idle"') +
+                    b2("View release", 'data-m="idle"'),
                 ),
               ),
             offline: () =>
@@ -4373,7 +4382,7 @@
         upd() {
           return page(
             "Updates",
-            `${line("Opensky 0.9", "Checked today", '<span style="color:var(--color-ok)">Up to date</span>')}${line("Check every day", "", sw(S.set.daily !== false, "daily", "Check for updates every day"))}<div class="two" style="padding:10px 0 8px">${b1("Check now", 'data-a="upd"')}</div>`,
+            `${line("Opensky 0.9", "Checked today", '<span style="color:var(--color-ok)">Up to date</span>')}${line("Update automatically", "", sw(S.set.daily !== false, "daily", "Update automatically"))}<div class="two" style="padding:10px 0 8px">${b1("Check now", 'data-a="upd"')}</div>`,
             "more",
           );
         },
@@ -6070,7 +6079,7 @@
           [
             [
               "update-daily",
-              "Daily checks",
+              "Automatic updates",
               "Names GitHub before Opensky contacts it for the first time.",
               () => mode("checks"),
             ],
@@ -6085,6 +6094,12 @@
               "Ready to restart",
               "Never restarts by itself.",
               () => mode("update"),
+            ],
+            [
+              "update-manual",
+              "Can’t update itself",
+              "For a copy that runs from a disk image or an unpacked archive.",
+              () => mode("elsewhere"),
             ],
           ],
         ],

@@ -15,7 +15,16 @@ const width = 250;
 
 // The entries that make sense right now, in the order people look for them:
 // what needs fixing, Stop, then everything else.
-function entries({ tr, busy, listening, fix, keys, updates, settings }) {
+function entries({
+  tr,
+  busy,
+  listening,
+  fix,
+  keys,
+  updates,
+  updateReady,
+  settings,
+}) {
   const list = [];
   if (fix) list.push({ ...fix, fix: true });
   if (busy) list.push({ id: "stop", label: tr("Stop") });
@@ -37,7 +46,11 @@ function entries({ tr, busy, listening, fix, keys, updates, settings }) {
       label: tr("Settings…"),
       hint: mac ? "⌘ ," : "",
     });
-  if (updates) list.push({ id: "updates", label: tr("Check for updates") });
+  if (updates)
+    list.push({
+      id: "updates",
+      label: tr(updateReady ? "Restart to update" : "Check for updates"),
+    });
   if (!list.at(-1).line) list.push({ line: true });
   list.push({ id: "quit", label: tr("Quit Opensky"), hint: mac ? "⌘ Q" : "" });
   return list;

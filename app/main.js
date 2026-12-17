@@ -2,7 +2,6 @@ const {
   app,
   BrowserWindow,
   globalShortcut,
-  Notification,
   ipcMain,
   screen,
   desktopCapturer,
@@ -427,7 +426,6 @@ const updates = new Updates({
   tr,
   app,
   shell,
-  Notification,
   busy: () => busy || voice,
   beforeRestart: () => stop(),
   // The bar asks, so the answer is one of its two buttons.
@@ -446,6 +444,11 @@ const updates = new Updates({
       });
     });
   },
+  // An update is waiting, or was taken back.
+  offered: () => {
+    presence?.refresh();
+    if (bar?.isVisible()) updates.offer ? tellAboutUpdates() : ui("offer");
+  },
   progress: (text, percent) => {
     updateProgress = text;
     if (percent !== undefined)
@@ -454,18 +457,49 @@ const updates = new Updates({
   },
 });
 let updateProgress = "";
-// Name GitHub before the first daily check. The bar shows this only when it
-// has nothing else to say, so it comes back until someone answers.
+// What the bar mentions when it has nothing else to say. First that Opensky
+// keeps itself up to date, then each update that’s waiting.
+let quietOpen = false;
 function tellAboutUpdates() {
   if (waylandOnly || !config.onboarded || setup?.active) return;
-  if (!updates.shouldTell(config.automaticUpdates)) return;
+  // They’ve read enough when setup closes. It waits for the next time.
+  if (quietOpen) return void (quietOpen = false);
+  if (updates.shouldTell(config.automaticUpdates))
+    return ui("offer", {
+      ...(updates.installs()
+        ? {
+            title: tr("Opensky keeps itself up to date"),
+            text: tr(
+              "Once a day, it gets new versions from GitHub and installs them when you quit. GitHub sees your internet address, but nothing you say or do.",
+            ),
+          }
+        : {
+            title: tr("Opensky checks for updates"),
+            text: tr(
+              "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.",
+            ),
+          }),
+      seen: "daily:on",
+      left: { label: tr("Turn off"), act: "daily:off" },
+      right: { label: tr("Keep on"), act: "dismiss" },
+    });
+  const update = updates.offer;
+  if (!update) return;
+  const { version } = update;
   ui("offer", {
-    title: tr("Opensky checks for updates"),
-    text: tr(
-      "Once a day, it asks GitHub if there’s a new version. GitHub sees your internet address, but nothing you say or do.",
-    ),
-    left: { label: tr("Turn off"), act: "daily:off" },
-    right: { label: tr("Keep on"), act: "daily:on" },
+    ...(updates.ready
+      ? {
+          title: tr("Opensky {version} is ready", { version }),
+          text: tr("It restarts in a few seconds and keeps your settings."),
+          right: { label: tr("Restart"), act: "update:restart" },
+        }
+      : {
+          title: tr("Opensky {version} is available", { version }),
+          text: tr("This copy can’t update itself. Download the new one."),
+          right: { label: tr("View release"), act: "update:page" },
+        }),
+    close: "update:later",
+    left: { label: tr("Later"), act: "update:later" },
   });
 }
 async function checkForUpdates() {
@@ -508,7 +542,8 @@ function settings() {
   return {
     version: app.getVersion(),
     packaged: app.isPackaged,
-    automaticUpdates: config.automaticUpdates === true,
+    automaticUpdates: config.automaticUpdates !== false,
+    updatesItself: updates.installs(),
     updateProgress,
     provider: connection,
     configured: configured(),
@@ -627,8 +662,7 @@ handle("setup", async (action, value) => {
     write(next);
     setup.close();
     refreshSettings();
-    // They’ve read enough for now. Mention update checks next time.
-    updates.later = true;
+    quietOpen = true;
     return show();
   }
 });
@@ -851,6 +885,7 @@ function presenceState() {
     busy: busy || reviewing(),
     listening: waylandOnly || config.voice === false ? undefined : voice,
     updates: !waylandOnly,
+    updateReady: !!updates.ready,
     settings: !waylandOnly,
     text: tr("Ready"),
   };
@@ -1841,13 +1876,17 @@ ipcMain.on("next", (event, act) => {
   confirmUpdate = null;
   answer?.(act === "update");
   if (waylandOnly) return;
-  if (act === "daily:later") return void (updates.later = true);
-  if (act === "daily:on" || act === "daily:off") {
-    // An old message must not undo a choice made in Settings since.
+  if (act === "daily:on") {
+    // The message is on screen, so checks can start. Seeing an old one must
+    // not undo a choice made in Settings since.
     if (typeof config.automaticUpdates !== "boolean")
-      change("automaticUpdates", act === "daily:on");
+      change("automaticUpdates", true);
     return;
   }
+  if (act === "daily:off") return void change("automaticUpdates", false);
+  if (act === "update:later") return updates.later();
+  if (act === "update:page") return updates.page();
+  if (act === "update:restart") return updates.restart();
   if (act.startsWith("setup:")) return setup.open(act.slice(6));
   if (act === "listen") return ui("listen");
   if (act !== "retry" && act !== "carry") return;
@@ -1984,7 +2023,7 @@ function cleanup() {
   clearTimeout(idleTimer);
   clearTimeout(escapeTimer);
   clearTimeout(clearMarks);
-  updates.schedule(false);
+  updates.close();
   driver.close?.();
   closeLabelWorker();
   live?.close();

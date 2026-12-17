@@ -224,6 +224,7 @@ function notice({ title, text, left, right, progress }) {
 // Something to say when the bar has nothing else to show. It never covers a
 // reply, a problem or Settings, and never interrupts listening.
 let offered,
+  closing,
   settled = false;
 function offer(data = offered) {
   offered = data;
@@ -233,6 +234,8 @@ function offer(data = offered) {
   offered = undefined;
   notice(data);
   $("sheet").dataset.kind = "offer";
+  closing = data.close;
+  if (data.seen) sky.send("next", data.seen);
 }
 function fail(e) {
   notice({
@@ -409,7 +412,7 @@ document.onkeydown = (e) => {
   else if (!$("sheet").hidden) {
     const { kind } = $("sheet").dataset;
     if (kind === "notice") sky.send("next", "dismiss");
-    if (kind === "offer") sky.send("next", "daily:later");
+    if (kind === "offer" && closing) sky.send("next", closing);
     closeSheet();
     refresh();
   } else sky.send("hide");
@@ -567,7 +570,9 @@ sky.on("ui", async (name, data) => {
       refresh();
       break;
     case "offer":
-      offer(data);
+      // Nothing to offer any more, for example after a rejected update.
+      if (!data && $("sheet").dataset.kind === "offer") closeSheet();
+      offer(data ?? null);
       break;
     case "update":
       // Progress stays where it is. Closing it doesn't stop the download.
