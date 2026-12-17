@@ -577,3 +577,41 @@ test("open aliases resolve to listed programs and still run without review", () 
     assert.equal(needsReview(step), false, text);
   }
 });
+
+test("focus change during approval cancels input before target re-read or press", async () => {
+  let focusedWindow = "editor";
+  const frames = { editor: "editor-frame", dialog: "dialog-frame" };
+  let readsAfterApproval = 0;
+  const { guard, events } = setup({
+    snapshot: () => ({
+      window: focusedWindow,
+      controls: focusedWindow === "editor" ? [button] : [],
+    }),
+    allow: () => {
+      // Simulate the desktop switching focus to another window during approval.
+      focusedWindow = "dialog";
+      return true;
+    },
+  });
+  guard.read = async () => {
+    readsAfterApproval++;
+    return frames[focusedWindow];
+  };
+  await guard.observe(frames.editor);
+  const check = async (reviewed = false) => {
+    if (reviewed && focusedWindow !== "editor") {
+      throw Error("Paused · You took control");
+    }
+  };
+  await assert.rejects(guard.before(click, check), /You took control/);
+  assert.deepEqual(events, ["ask"]);
+  assert.equal(readsAfterApproval, 0);
+
+  // Even if check() allows focus to move away from the bar, a window switch
+  // during approval must still fail the post-approval frame check before press.
+  focusedWindow = "editor";
+  await guard.observe(frames.editor);
+  await assert.rejects(guard.before(click, noop), /target changed/);
+  assert.deepEqual(events, ["ask", "ask"]);
+  assert.equal(readsAfterApproval, 1);
+});
