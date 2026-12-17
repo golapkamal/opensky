@@ -68,6 +68,35 @@ test("definitions survive a reload without persisting replay inputs", async (t) 
   await assert.rejects(run("run workflow find-text"), /not found/);
 });
 
+test("save enforces the same literal control name limit as replay", async (t) => {
+  const { run, options, file } = setup(t);
+  options.run = assert.fail;
+  const good = ["click", "wait for", "expect"].map(
+    (verb) => verb + " " + "X".repeat(96),
+  );
+  assert.equal(
+    await run("save workflow boundary " + JSON.stringify(good)),
+    "Saved boundary",
+  );
+  assert.match(
+    await run('save workflow placeholder ["expect {{target}}"]'),
+    /^Saved placeholder/,
+  );
+  await assert.rejects(
+    run("run workflow placeholder with " + "X".repeat(97)),
+    /96 characters/,
+  );
+  const before = fs.readFileSync(file, "utf8");
+  for (const verb of ["click", "wait for", "expect"]) {
+    const steps = JSON.stringify([verb + " " + "X".repeat(97)]);
+    await assert.rejects(
+      run("save workflow too-long " + steps),
+      /96 characters/,
+    );
+    assert.equal(fs.readFileSync(file, "utf8"), before);
+  }
+});
+
 test("bad definitions and missing or extra inputs fail before the first action", async (t) => {
   const { run, actions, file } = setup(t);
   for (const text of [

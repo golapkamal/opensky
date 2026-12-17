@@ -26,6 +26,11 @@ function json(text) {
   }
 }
 
+function validateControlName(text) {
+  if (!text.trim() || text.length > 96)
+    throw Error("Expected a control name up to 96 characters.");
+}
+
 function compile(lines) {
   if (!Array.isArray(lines) || !lines.length || lines.length > maxSteps)
     throw Error("Expected 1–" + maxSteps + " workflow steps.");
@@ -47,6 +52,7 @@ function compile(lines) {
     } else if (step.action === "type" || /[{}]/.test(line)) {
       throw Error("Use a separate input such as type {{query}}.");
     }
+    if (target && !field) validateControlName(step.text);
     if (!target) validate([step]);
     return step;
   });
@@ -84,10 +90,9 @@ function bind({ steps, fields }, argument, single) {
     if (field) step.text = inputs[field];
     if (
       ["click", "wait for", "expect"].includes(step.action) &&
-      step.text != null &&
-      (!step.text.trim() || step.text.length > 96)
+      step.text != null
     )
-      throw Error("Expected a control name up to 96 characters.");
+      validateControlName(step.text);
     return step;
   });
 }
