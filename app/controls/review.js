@@ -33,6 +33,12 @@ function region(frame, step, marker) {
 }
 function patchMatches(old, current, step) {
   if (!old || !current) return false;
+
+  // Keyboard steps are already bound to the active window. Comparing the
+  // whole screen makes normal UI changes (for example, an address-bar
+  // autocomplete dropdown) look like a target change and pauses before Enter.
+  if (!step.action.includes("click")) return true;
+  
   if (old === current) return !nativeImage.createFromDataURL(old).isEmpty();
   const a = region(old, step),
     b = region(current, step);
