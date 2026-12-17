@@ -229,6 +229,39 @@ test("a failed check or unverified action skips remaining inputs", async (t) => 
   assert.deepEqual(actions, [{ action: "press", text: "ctrl+tab" }]);
 });
 
+test("a saved workflow advances once from page 1 and stops before an extra click from page 2", async (t) => {
+  for (const start of ["Page 1", "Page 2"]) {
+    const { run, actions, guard } = setup(t);
+    const next = button(40);
+    next.name = "Next";
+    const row = (name) => ({
+      name,
+      role: "heading",
+      left: 10,
+      top: 100,
+      w: 60,
+      h: 20,
+      x: 40,
+      y: 110,
+      target: { window: "main", control: { id: name } },
+    });
+    guard.map = async () => [row(actions.length ? "Page 2" : start), next];
+    await run(
+      'save workflow next-page ["expect Page 1","click Next","expect Page 2"]',
+    );
+    if (start === "Page 1") {
+      assert.equal(await run("run workflow next-page"), "Workflow complete");
+      assert.deepEqual(actions, [{ action: "click", x: 40, y: 40 }]);
+    } else {
+      await assert.rejects(
+        run("run workflow next-page"),
+        /one matching control/,
+      );
+      assert.deepEqual(actions, []);
+    }
+  }
+});
+
 test("locally transcribed workflows stay out of provider requests and history", async (t) => {
   const { run, actions } = setup(t);
   await run('save workflow sample ["type {{value}}"]');

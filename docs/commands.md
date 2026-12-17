@@ -49,6 +49,15 @@ run workflow select-view {"section":"Reports","heading":"Overview"}
 - Clicks, typing, most keyboard shortcuts, recording and copying screen regions require approval even if you’ve reduced prompts for model actions. Press Escape or Stop to interrupt. A failed check skips the remaining steps. Completed steps stay in effect.
 - The limited local mode for niri and Sway does not support workflows.
 
+A saved workflow starts from the page it matches. After advancing a page yourself, rerun a workflow whose first check matches that page. A failed `expect` skips the remaining steps, so it sends no input.
+
+```text
+save workflow next-page ["expect Page 1","click Next","expect Page 2"]
+run workflow next-page
+```
+
+From page 1, the run clicks Next once. If you already clicked Next and are on page 2, the first `expect` fails before any input.
+
 Opensky stores names and step templates as plain text in `workflows.json` in its app data directory. Keep private text out of names and literal labels. The file excludes runtime inputs, audio and screen images. Opensky handles recognized typed and local Whisper workflow commands on your computer, including requests for missing workflows. Other voice connections may already be sharing audio and video, so stop live sharing before entering private information.
 
 ## Open an app or a folder
