@@ -9,6 +9,7 @@ const {
   typeWindowsText,
   waitForApprovalRelease,
   waitForEnterRelease,
+  handoffGuard,
 } = require("../app/input-guard");
 
 const point = (x, y = 0) => ({ x, y });
@@ -292,4 +293,37 @@ test("Windows retries transient stick drift once and requires an exact final cur
     else assert.throws(click, /off target/);
     assert.deepEqual(moves, Array(attempts).fill(point(-1000, 600)));
   }
+});
+
+test("handoffGuard binds the target and fails closed on an unknown release", () => {
+  // Stable valid target stays verified.
+  const stable = handoffGuard(1n);
+  assert.equal(stable.interrupted(1n), false);
+  assert.equal(stable.released(1n), true);
+
+  // Switching to another valid window pauses.
+  const switched = handoffGuard(1n);
+  assert.equal(switched.interrupted(1n), false);
+  assert.equal(switched.interrupted(2n), true);
+
+  // Losing the bound handle pauses; zero and BigInt zero are invalid.
+  const lost = handoffGuard(1n);
+  assert.equal(lost.interrupted(null), true);
+  assert.equal(handoffGuard(1n).interrupted(0), true);
+  assert.equal(handoffGuard(1n).interrupted(0n), true);
+
+  // Zero / BigInt zero start an unknown snapshot; the transient gap is bounded.
+  for (const empty of [null, 0, 0n]) {
+    const g = handoffGuard(empty);
+    assert.equal(g.interrupted(null), false);
+    assert.equal(g.interrupted(0), false);
+    assert.equal(g.interrupted(0n), true);
+    assert.equal(g.released(null), false);
+  }
+
+  // A brief transient gap that resolves to one verified target dispatches.
+  const transient = handoffGuard(null);
+  assert.equal(transient.interrupted(null), false);
+  assert.equal(transient.interrupted(1n), false);
+  assert.equal(transient.released(1n), true);
 });

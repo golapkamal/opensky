@@ -137,6 +137,67 @@ test("only a held Enter waits and takeover prevents dispatch", async (t) => {
   ]);
 });
 
+test("Enter-release keeps the bound window and verifies it before dispatch", async (t) => {
+  // Sequence: [snapshot, first sample, second sample, final handle at release].
+  const scenarios = [
+    {
+      name: "stable target dispatches",
+      sequence: [1n, 1n, 1n, 1n],
+      dispatched: true,
+    },
+    {
+      name: "switched window pauses",
+      sequence: [1n, 1n, 2n, 2n],
+      dispatched: false,
+    },
+    {
+      name: "lost final handle pauses",
+      sequence: [1n, 1n, null, null],
+      dispatched: false,
+    },
+    {
+      name: "zero and BigInt zero are unknown and pause",
+      sequence: [0, 0n, 0, 0n],
+      dispatched: false,
+    },
+    {
+      name: "transient unknown then one verified target dispatches",
+      sequence: [null, null, 1n, 1n],
+      dispatched: true,
+    },
+    {
+      name: "still unknown at release pauses",
+      sequence: [null, null, null, null],
+      dispatched: false,
+    },
+  ];
+
+  for (const scenario of scenarios) {
+    delete require.cache[require.resolve("../app/main")];
+    const attempts = [];
+    const queue = [...scenario.sequence];
+    class Client {
+      constructor(_, callbacks) {
+        this.interrupt = callbacks.cancel;
+      }
+      async ask(text) {
+        attempts.push(text);
+      }
+    }
+    const driver = {
+      enterHeld: () => true,
+      active: () => queue.shift() ?? null,
+      async waitForEnterRelease({ interrupted }) {
+        const samples = [interrupted(), interrupted()];
+        if (samples.some(Boolean)) throw Error("Paused · You took control");
+      },
+    };
+    const command = loadCommand(t, Client, driver, () => ({ x: 0, y: 0 }));
+    await command(null, "Describe this picture");
+    assert.equal(attempts.length === 1, scenario.dispatched, scenario.name);
+  }
+});
+
 test("GNOME asks to share for workflow replay only", async (t) => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "workflows-"));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
