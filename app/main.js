@@ -1536,14 +1536,16 @@ function connect() {
       act(steps, !!localOnly && !steps.some((s) => needsReview(s))),
     // After doing something, a few words are enough. An answer stays open.
     done: (message) =>
-      message.startsWith("Paused · ")
-        ? stop(message)
-        : finish(
-            tr(message),
-            acted && message.length <= 48 && !/[\n?]/.test(message)
-              ? "done"
-              : "reply",
-          ),
+      typeof message !== "string"
+        ? finish(message, "reply")
+        : message.startsWith("Paused · ")
+          ? stop(message)
+          : finish(
+              tr(message),
+              acted && message.length <= 48 && !/[\n?]/.test(message)
+                ? "done"
+                : "reply",
+            ),
     missed: () => finish(tr("Didn’t catch that. Try again?"), "missed"),
     preview: () => visibility?.restore(),
     error: stop,
@@ -1898,7 +1900,8 @@ async function run(input) {
       const result = await runWorkflow(input, false, () => (kind = "reply"));
       if (token !== epoch || signal.aborted) return;
       // Taking over pauses a workflow like any other request.
-      if (result.startsWith("Paused · ")) stop(result);
+      if (typeof result !== "string") finish(result, "reply");
+      else if (result.startsWith("Paused · ")) stop(result);
       else finish(tr(result), kind);
     } else if (step) {
       if (!["label", "open", "record"].includes(step.action)) await delay(35);

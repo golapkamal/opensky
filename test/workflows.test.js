@@ -77,10 +77,17 @@ test("workflow inspection is local, read-only and never runs a step", async (t) 
   options.run = assert.fail;
   options.guard.read = assert.fail;
   assert.equal(isWorkflow("inspect workflow missing with private data"), true);
-  const expected =
-    "find-text\n1. find on page\n2. type {{query}}\n3. expect {{query}} (checked during replay)\nInputs: query";
-  assert.equal(await run("inspect workflow find-text"), expected);
-  assert.equal(await run("Inspect workflow find text.", true), expected);
+  const expected = {
+    name: "find-text",
+    steps: [
+      { text: "find on page" },
+      { text: "type {{query}}" },
+      { text: "expect {{query}}", note: " (checked during replay)" },
+    ],
+    fields: ["query"],
+  };
+  assert.deepEqual(await run("inspect workflow find-text"), expected);
+  assert.deepEqual(await run("Inspect workflow find text.", true), expected);
   await assert.rejects(
     run("inspect workflow find-text with secret"),
     /only a workflow name/,

@@ -124,6 +124,9 @@
 .reply ul {
   padding-left: 22px;
 }
+.reply .workflow-steps li {
+  white-space: pre-wrap;
+}
 .reply li + li {
   margin-top: 4px;
 }

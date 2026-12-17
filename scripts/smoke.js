@@ -565,17 +565,20 @@ app
       "ms",
     );
     // Inspect through the real command bar, without replaying the workflow.
-    await send(
-      'save workflow inspect-demo ["find on page","type {{query}}","expect {{query}}"]',
-    );
-    await check('said === "Saved inspect-demo · query"');
+    const demoSteps = ["label Day 1\n2. Museum", "expect **Save?**"];
+    await send("save workflow inspect-demo " + JSON.stringify(demoSteps));
+    await check('said === "Saved inspect-demo"');
     const savedWorkflows = require("node:path").join(dir, "workflows.json");
     const originalWorkflowFile = fs.readFileSync(savedWorkflows, "utf8");
     await send("inspect workflow inspect-demo");
-    await check(`$("sheet").dataset.kind === "reply" &&
-      JSON.stringify([...document.querySelectorAll("#sheet .reply ol li")].map((item) => item.textContent)) ===
-      JSON.stringify(["find on page", "type {{query}}", "expect {{query}} (checked during replay)"]) &&
-      $("sheet").textContent.includes("Inputs: query")`);
+    const expectedPreview = JSON.stringify([
+      demoSteps[0],
+      demoSteps[1] + " (checked during replay)",
+    ]);
+    await check(
+      '$("sheet").dataset.kind === "reply" && JSON.stringify([...document.querySelectorAll("#sheet .reply ol li")].map((item) => item.textContent)) === ' +
+        JSON.stringify(expectedPreview),
+    );
     await run("closeSheet()");
     assert.equal(fs.readFileSync(savedWorkflows, "utf8"), originalWorkflowFile);
     await send("delete workflow inspect-demo");

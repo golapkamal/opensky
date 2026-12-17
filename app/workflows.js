@@ -230,18 +230,16 @@ async function workflow(text, options) {
     if (single || argument) throw Error("Specify only a workflow name.");
     const lines = workflows[name];
     const { fields, steps } = compile(lines);
-    return [
+    return {
       name,
-      ...lines.map(
-        (line, index) =>
-          index +
-          1 +
-          ". " +
-          line.trim() +
-          (steps[index].action === "expect" ? " (checked during replay)" : ""),
-      ),
-      ...(fields.length ? ["Inputs: " + fields.join(", ")] : []),
-    ].join("\n");
+      steps: lines.map((text, index) => ({
+        text,
+        ...(steps[index].action === "expect"
+          ? { note: " (checked during replay)" }
+          : {}),
+      })),
+      fields,
+    };
   }
   if (verb === "delete") {
     if (single || argument) throw Error("Specify only a workflow name.");

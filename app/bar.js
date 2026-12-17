@@ -161,6 +161,16 @@ function inline(text) {
 }
 function reply(text) {
   const node = h(".reply", { tabindex: "0", dir: "auto", lang: input.lang });
+  if (typeof text !== "string") {
+    // Saved commands are literal tools data, not a formatted model reply.
+    const { name, steps, fields } = text;
+    const list = h("ol.workflow-steps");
+    for (const step of steps) list.append(h("li", null, step.text, step.note));
+    node.append(h("p", null, name), list);
+    if (fields.length)
+      node.append(h("p", null, "Inputs: " + fields.join(", ")));
+    return node;
+  }
   let list;
   for (const line of text.split("\n")) {
     const item = /^\s*(?:([-*•])|\d+[.)])\s+(.+)/.exec(line);
@@ -257,7 +267,17 @@ function finish({ kind, text, notice: problem }) {
   if (kind === "reply") {
     show(voice ? "listening" : "idle");
     showReply(text);
-    return announce(text);
+    return announce(
+      typeof text === "string"
+        ? text
+        : [
+            text.name,
+            ...text.steps.map(({ text, note }) => text + (note || "")),
+            ...(text.fields.length
+              ? ["Inputs: " + text.fields.join(", ")]
+              : []),
+          ].join("\n"),
+    );
   }
   show("done", text);
   doneTimer = setTimeout(() => {
