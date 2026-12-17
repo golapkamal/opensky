@@ -12,6 +12,8 @@ test("only Windows advertises and accepts these installed apps", () => {
   for (const [label, name] of [
     ["Microsoft Edge", "edge"],
     ["WhatsApp", "whatsapp"],
+    ["WeChat", "wechat"],
+    ["Weixin", "wechat"],
     ["Microsoft Excel", "excel"],
     ["Word", "word"],
     ["Microsoft Teams", "teams"],
@@ -32,6 +34,32 @@ test("only Windows advertises and accepts these installed apps", () => {
   }
 });
 
+test("only exact Chinese WeChat commands open the Windows app", () => {
+  const step = { action: "open", text: "wechat" };
+  for (const input of [
+    "打开微信",
+    "打開微信。",
+    "帮我打开 WeChat",
+    "开启 Weixin！",
+  ]) {
+    assert.deepEqual(local(input, "auto", "win32"), step);
+    assert.equal(local(input, "zh", "darwin"), undefined);
+    assert.equal(local(input, "zh", "linux"), undefined);
+    assert.equal(local(input, "en", "win32"), undefined);
+  }
+  for (const input of [
+    "不要打开微信",
+    "打开微信并搜索",
+    "打开微信文件夹",
+    "打开微信？",
+  ])
+    assert.equal(local(input, "zh-Hans", "win32"), undefined);
+  const proposed = [{ action: "open", text: "微信" }];
+  if (process.platform === "win32")
+    assert.deepEqual(validate(proposed), [step]);
+  else assert.throws(() => validate(proposed), /Unsupported app/);
+});
+
 test("paths, extra arguments and Store IDs cannot become launch commands", async () => {
   for (const text of [
     "word /m",
@@ -41,6 +69,8 @@ test("paths, extra arguments and Store IDs cannot become launch commands", async
     "C:\\Apps\\Code.exe",
     "shell:AppsFolder\\other!App",
     "whatsapp:",
+    "wechat.exe",
+    "weixin --help",
     "__proto__",
   ]) {
     assert.equal(local("open " + text, "en", "win32"), undefined);
@@ -91,6 +121,26 @@ test("Edge, Office and VS Code use fixed executable paths with no arguments", as
       exists: (path) => path === file,
       run: launch(file),
     });
+});
+
+test("WeChat opens only standard Weixin or legacy WeChat installations", async () => {
+  for (const file of [
+    "C:\\Program Files\\Tencent\\Weixin\\Weixin.exe",
+    "C:\\Program Files (x86)\\Tencent\\WeChat\\WeChat.exe",
+  ])
+    await openWindowsApp("wechat", {
+      env,
+      exists: (path) => path === file,
+      run: launch(file),
+    });
+  await assert.rejects(
+    openWindowsApp("wechat", {
+      env,
+      exists: (path) => path === "C:\\Other\\Weixin.exe",
+      run: assert.fail,
+    }),
+    /was not found/,
+  );
 });
 
 test("Store apps require registration and launch only by their fixed identifier", async () => {

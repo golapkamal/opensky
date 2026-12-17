@@ -19,6 +19,10 @@ const apps = {
     paths: ["Microsoft VS Code/Code.exe"],
     user: "Programs/Microsoft VS Code/Code.exe",
   },
+  wechat: {
+    label: "WeChat",
+    paths: ["Tencent/Weixin/Weixin.exe", "Tencent/WeChat/WeChat.exe"],
+  },
   whatsapp: {
     label: "WhatsApp",
     id: "5319275A.WhatsAppDesktop_cv1g1gvanyjgm!App",

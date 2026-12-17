@@ -30,6 +30,8 @@ const aliases = {
   "microsoft word": "word",
   "microsoft excel": "excel",
   "microsoft teams": "teams",
+  weixin: "wechat",
+  微信: "wechat",
   "visual studio code": "vscode",
   "vs code": "vscode",
   finder: "files",
@@ -148,6 +150,13 @@ function local(input, language, platform = process.platform) {
   const label = /^label ([\s\S]+)$/i.exec(input.trim());
   if (label) return { action: "label", text: label[1], x: 500, y: 400 };
   if (chineseCommands(language)) {
+    if (
+      platform === "win32" &&
+      /^(?:帮我|幫我)?(?:打开|打開|开启|開啟) *(?:微信|WeChat|Weixin)[。！.!]?$/i.test(
+        input.trim(),
+      )
+    )
+      return { action: "open", text: "wechat" };
     if (
       /^(?:打开|打開|开启|開啟) *(?:Google +)?Chrome[。！.!]?$/i.test(
         input.trim(),
