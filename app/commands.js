@@ -48,10 +48,11 @@ function appName(text) {
     .replace(/\.app$/, "");
   return Object.hasOwn(aliases, name) ? aliases[name] : name;
 }
-// Every desktop driver accepts these chords.
+// Every desktop driver accepts these chords, including a lone meta tap for
+// the Windows and GNOME launcher keys.
 const chordPattern =
   "(?:(?:primary|ctrl|alt|shift|meta)\\s*\\+\\s*){0,4}(?:[a-z0-9,./=[\\]-]|space|enter|tab|escape|backspace|delete|home|end|left|right|up|down|pageup|pagedown)";
-const chordOnly = new RegExp("^" + chordPattern + "$", "i");
+const chordOnly = new RegExp("^(?:" + chordPattern + "|meta)$", "i");
 // Models and people spell the same keys many ways. Map every alias onto a
 // canonical chord the drivers and chordPattern already accept.
 const aliasKeys = {
