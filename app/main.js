@@ -97,6 +97,7 @@ const {
   watchMovement,
   alignWindowsPointer,
   typeWindowsText,
+  handoffGuard,
 } = require("./input-guard");
 const { language, translate } = require("./i18n");
 let locale = "en";
@@ -1336,22 +1337,16 @@ async function waylandCommand(event, input) {
 async function waitInputRelease(token) {
   const origin = screen.getCursorScreenPoint();
   const snapshot = driver.active?.();
-  const validHandle = (handle) =>
-    handle != null && handle !== 0 && handle !== 0n;
+  const handoff = handoffGuard(snapshot);
   await driver.waitForEnterRelease({
     signal: guard.signal,
     interrupted: () => {
       const current = driver.active?.();
-      // The bar can hold focus while the Enter that submits the command is
-      // still down, so the foreground snapshot may be empty. An invalid
-      // snapshot must not be mistaken for the user switching windows.
-      const windowChanged =
-        validHandle(snapshot) && validHandle(current) && current !== snapshot;
       return (
         token !== epoch ||
         bar?.isDestroyed() ||
         bar?.isFocused() ||
-        windowChanged ||
+        handoff.interrupted(current) ||
         movedDuringAction(
           config.pointerMode,
           origin,
@@ -1360,6 +1355,9 @@ async function waitInputRelease(token) {
       );
     },
   });
+  // Once Enter has lifted, the bound target must still be verified.
+  if (!handoff.released(driver.active?.()))
+    throw Error("Paused · You took control");
 }
 ipcMain.on("command", async (event, input) => {
   if (!input.trim()) return;

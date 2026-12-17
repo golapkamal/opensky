@@ -122,6 +122,40 @@ function waitForEnterRelease(held, options) {
   return waitForRelease(held, [13], options);
 }
 
+// Track the foreground window bound to a command while the submitting Enter
+// lifts. The bar can briefly hold focus and return an invalid handle, so an
+// empty snapshot may ride out a short transient gap; that gap stays safe only
+// if one consistent valid target is observed and still verified at release.
+function handoffGuard(snapshot) {
+  const validHandle = (handle) =>
+    handle != null && handle !== 0 && handle !== 0n;
+  const TRANSIENT_SAMPLES = 2;
+  let verified = validHandle(snapshot) ? snapshot : undefined;
+  let unknownSamples = 0;
+  return {
+    // Per-sample check. Returns true when the handoff must be paused.
+    interrupted(current) {
+      if (!validHandle(snapshot)) {
+        if (validHandle(current)) {
+          verified = verified ?? current;
+          unknownSamples = 0;
+          return current !== verified;
+        }
+        unknownSamples += 1;
+        return unknownSamples > TRANSIENT_SAMPLES;
+      }
+      if (!validHandle(current)) return true; // lost the bound handle
+      if (current !== snapshot) return true; // switched to another window
+      verified = current;
+      return false;
+    },
+    // Safe once Enter has lifted only if a consistent target is still verified.
+    released(current) {
+      return validHandle(current) && verified != null && current === verified;
+    },
+  };
+}
+
 module.exports = {
   pointerMode,
   movedDuringAction,
@@ -131,4 +165,5 @@ module.exports = {
   typeWindowsText,
   waitForApprovalRelease,
   waitForEnterRelease,
+  handoffGuard,
 };
