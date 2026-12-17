@@ -43,7 +43,10 @@ function launcherUrl(value) {
 function launcherError(name, body, status) {
   const detail = body?.error ?? body?.message ?? `HTTP ${status}`;
   const text = typeof detail === "string" ? detail : JSON.stringify(detail);
-  return Error(`${name}: ${body?.code ? body.code + " " : ""}${text}`);
+  return Object.assign(
+    Error(`${name}: ${body?.code ? body.code + " " : ""}${text}`),
+    { code: body?.code },
+  );
 }
 
 function createLauncher({ url, request = fetch, timeout = 30000 }) {

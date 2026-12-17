@@ -17,11 +17,14 @@ function fakeLauncher({
   gripMs = 5,
   props = [apple, tangerine],
   running = true,
+  // "reject": cancel_goal fails; "ignore": it answers but the goal keeps going.
+  cancel = "ok",
 } = {}) {
   const calls = [];
   const goals = new Map();
   let count = 0;
   const launcher = {
+    cancel,
     calls,
     goals,
     props,
@@ -50,23 +53,32 @@ function fakeLauncher({
         }
         case "get_goal": {
           await delay(Math.min((args.wait ?? 0) * 1000, 5), null, { signal });
-          const g = goals.get(args.goal_id);
+          const id = args.goal_id ?? [...goals.keys()].at(-1);
+          const g = goals.get(id);
+          if (!g)
+            throw Object.assign(Error("get_goal: NOT_FOUND unknown goal"), {
+              code: "NOT_FOUND",
+            });
           if (g.status === "executing" && ++g.polls >= polls)
             g.status = "succeeded";
           return {
-            id: args.goal_id,
+            id,
+            target: "sim",
             status: g.status,
             feedback: { pos_err_mm: { left: 50 } },
             result: g.status === "executing" ? null : { status: g.status },
           };
         }
         case "cancel_goal": {
-          for (const [id, g] of goals)
-            if (
-              g.status === "executing" &&
-              (args.goal_id === "all" || args.goal_id === id)
-            )
-              g.status = "canceled";
+          if (launcher.cancel === "reject")
+            throw Error("cancel_goal: UNAVAILABLE session busy");
+          if (launcher.cancel !== "ignore")
+            for (const [id, g] of goals)
+              if (
+                g.status === "executing" &&
+                (args.goal_id === "all" || args.goal_id === id)
+              )
+                g.status = "canceled";
           return { summary: "canceled" };
         }
         case "set_gripper": {

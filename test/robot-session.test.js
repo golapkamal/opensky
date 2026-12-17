@@ -246,7 +246,10 @@ test("close cancels the goal and leaves nothing polling", async () => {
   await until(() => launcher.goals.size === 1);
   await session.close();
   const after = launcher.calls.length;
-  assert.equal(launcher.calls.at(-1).name, "cancel_goal");
+  assert.deepEqual(
+    launcher.calls.slice(-2).map((c) => c.name),
+    ["cancel_goal", "get_goal"],
+  );
   await delay(20);
   assert.equal(launcher.calls.length, after);
   // A closed session ignores anything else said.
@@ -341,4 +344,29 @@ test("Ctrl+C while a stop is pending leaves the session idle", async (t) => {
     model.seen[1].map((m) => m.content).join("\n"),
     /pressed Stop[\s\S]*\[person\] Are you there\?/,
   );
+});
+
+test("after an unconfirmed stop the model can't start a motion until Ctrl+C confirms one", async () => {
+  const launcher = fakeLauncher({ polls: 1e9, cancel: "reject" });
+  const { session, model, of } = setup({
+    launcher,
+    replies: [
+      reply(call("pick", { object: "apple" })),
+      reply(call("pick", { object: "tangerine" })),
+      { content: "I can't move until the stop is confirmed." },
+    ],
+  });
+  await session.hear("Get me an apple.");
+  await until(() => launcher.goals.size === 1);
+  await session.hear("No, the tangerine.");
+  await session.idle();
+  assert.equal(of("reflex")[0].confirmed, false);
+  assert.equal(launcher.calls.filter((c) => c.name === "move_ee").length, 1);
+  assert.match(model.seen[1].at(-1).content, /NOT confirmed/);
+  const refused = model.seen[2].filter((m) => m.role === "tool").at(-1);
+  assert.match(refused.content, /^Not run.*not confirmed/i);
+  launcher.cancel = "ok";
+  const stopped = await session.interrupt();
+  assert.equal(stopped.confirmed, true);
+  await session.close();
 });

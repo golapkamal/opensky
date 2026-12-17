@@ -127,6 +127,10 @@ function repair(messages) {
 }
 
 const json = (value) => JSON.stringify(value);
+const stopNote = (stopped) =>
+  stopped.confirmed
+    ? `Your ${stopped.skill} was stopped; the launcher confirmed that nothing moves and the arms hold. Cancelled: ${json(stopped)}`
+    : `Your ${stopped.skill} was told to stop, but the stop was NOT confirmed. The robot may still be moving and no motion can start until a stop is confirmed. Tell the person. Details: ${json(stopped)}`;
 const short = (name) => String(name).split("/").at(-1);
 
 function createSession({
@@ -266,6 +270,10 @@ function createSession({
     if (motions.length > 1) return refuse("request one motion per reply");
     let motion;
     if (motions.length) {
+      if (runner.unsafe)
+        return refuse(
+          `${runner.unsafe}. The robot may still be moving. Tell the person; only their Stop (Ctrl+C) can confirm it`,
+        );
       if (runner.job)
         return refuse(
           `a ${runner.job.plan.skill} is still running; call hold first`,
@@ -413,7 +421,7 @@ function createSession({
       messages.push(message);
       const ticket = ++epoch;
       await stop("person spoke", started, (stopped) => {
-        message.content += `\n[runtime] Your ${stopped.skill} was stopped the moment the person spoke; the arms hold. Cancelled: ${json(stopped)}`;
+        message.content += `\n[runtime] ${stopNote(stopped)}`;
       });
       if (closed || ticket !== epoch) return;
       wake();
@@ -421,12 +429,15 @@ function createSession({
     // Ctrl+C: stop everything and wait for the person.
     async interrupt() {
       epoch++;
-      const stopped = await stop("interrupted", now());
+      let stopped = await stop("interrupted", now());
+      // Waited for someone else's stop. If it wasn't confirmed, try again:
+      // the person asked for it.
+      if (runner.unsafe) stopped = await stop("interrupted", now());
       messages.push({
         role: "user",
         content:
           "[runtime] The person pressed Stop." +
-          (stopped ? ` Cancelled: ${json(stopped)}` : ""),
+          (stopped ? " " + stopNote(stopped) : ""),
       });
       notify();
       return stopped;

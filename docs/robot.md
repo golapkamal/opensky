@@ -8,6 +8,7 @@ This is a simulator-only experiment for [#232](https://github.com/saadkamal/open
 
 - **Motions are slow, so they run as jobs.** A reach takes seconds. Each motion starts as a goal that the CLI polls, and the session keeps listening the whole time. Only one motion runs at a time.
 - **Speaking stops the robot before the model hears it.** A new line first ends the model turn in progress, so that turn can't start another motion. Then it cancels the running goal (`cancel_goal`), which makes the arms hold where they are. Only then does the model receive what you said, what was cancelled and where.
+- **A stop counts only when it is confirmed.** After the cancel, the CLI asks the launcher whether any goal is still running. If the cancel fails, times out or a goal keeps going, the CLI says so, the model is told the robot may still be moving, and no motion can start until a stop is confirmed. Only you can try again, with Ctrl+C.
 - **A cancelled motion stays cancelled.** A stopped job sends nothing more and its late result is dropped. Nothing is retried. The model is told not to resume a cancelled motion unless you ask again.
 - **Each motion is checked as a whole first.** A skill computes every pose it will send before the first command. One invalid argument, or more than one motion in a model reply, and nothing in that reply runs. A pick also checks that the fruit hasn't moved since it was planned.
 
@@ -47,7 +48,7 @@ A script makes an interruption at a given point repeatable. Each entry is said a
 ]
 ```
 
-The phases of a pick are `check`, `open`, `pregrasp`, `approach`, `grasp`, `close` and `lift`. With `--json`, the events include `utterance`, `reflex` (`ms` from the utterance until the cancel was answered, the phase and progress), `replan` (`ms` until the model answered), `start` (`since_utterance_ms`), `phase`, `done`, `failed`, `stale` (a stopped job's late result, dropped), `say` and `reply`.
+The phases of a pick are `check`, `open`, `pregrasp`, `approach`, `grasp`, `close` and `lift`. With `--json`, the events include `utterance`, `reflex` (`ms` from the utterance until the stop was confirmed or failed, `confirmed`, the phase and progress), `replan` (`ms` until the model answered), `start` (`since_utterance_ms`), `phase`, `done`, `failed`, `stale` (a stopped job's late result, dropped), `say` and `reply`.
 
 ## Approve and stop
 
@@ -55,7 +56,7 @@ Each motion asks for approval before it starts, on the controlling terminal, the
 
 When stdin is a pipe or a script, saying something while a motion waits for approval withdraws it. When you type into the same terminal, refuse first, then say what you want.
 
-Ctrl+C stops the motion and waits for you. Press it again within two seconds to exit. On exit, the CLI cancels any goal and waits until it no longer polls the launcher.
+Ctrl+C stops the motion and waits for you, even when you had just said something and its stop was still pending. If an earlier stop wasn't confirmed, Ctrl+C sends it again. Press it again within two seconds to exit. On exit, the CLI cancels any goal and waits until it no longer polls the launcher.
 
 ## Skills
 

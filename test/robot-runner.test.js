@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { setTimeout: delay } = require("node:timers/promises");
 const { createRunner } = require("../app/robot/runner");
+const { createLauncher } = require("../app/robot/launcher");
 const { plan } = require("../app/robot/skills");
 const { fakeLauncher, until } = require("./fixtures/robot");
 
@@ -52,7 +53,7 @@ test("stop during a reach cancels within one poll and nothing moves after", asyn
   assert.deepEqual(launcher.calls[before].args, { goal_id: "all" });
   assert.equal(stopped.skill, "pick");
   assert.equal(stopped.phase, "pregrasp");
-  assert.equal(stopped.stop, "canceled");
+  assert.equal(stopped.confirmed, true);
   assert.equal(launcher.goals.get(job.goal).status, "canceled");
   await runner.settled();
   await delay(20);
@@ -119,8 +120,10 @@ test("a goal created after stop is cancelled by its own id", async () => {
   const names = launcher.calls.map((c) => [c.name, c.args.goal_id]);
   assert.deepEqual(names, [
     ["cancel_goal", "all"],
+    ["get_goal", undefined],
     ["move_ee", undefined],
     ["cancel_goal", "ee-1"],
+    ["get_goal", "ee-1"],
   ]);
   assert.equal(launcher.goals.get("ee-1").status, "canceled");
 });
@@ -172,7 +175,85 @@ test("stopping a drive uses the emergency stop", async () => {
   runner.start(await plan("drive", { forward: 0.2 }));
   await delay(5);
   const stopped = await runner.stop();
-  assert.equal(stopped.stop, "stopped");
+  assert.equal(stopped.confirmed, true);
   assert.ok(launcher.calls.some((c) => c.name === "emergency_stop"));
   assert.equal(await runner.stop(), null);
+});
+
+const reach = () =>
+  plan("reach", {
+    arm: "left",
+    pos: [0.4, 0.15, 0.9],
+    quat_xyzw: [0, 0, 0, 1],
+  });
+
+for (const [name, cancel] of [
+  ["rejected", "reject"],
+  ["answered while the goal keeps going", "ignore"],
+])
+  test(`a stop that was ${name} blocks every new motion`, async () => {
+    const { launcher, runner } = setup({ polls: 1e9, cancel });
+    const job = runner.start(await pick(launcher));
+    await until(() => job.goal);
+    const stopped = await runner.stop();
+    assert.equal(stopped.confirmed, false);
+    assert.match(stopped.stop, /not confirmed/i);
+    assert.match(runner.unsafe, /not confirmed/i);
+    const before = launcher.calls.length;
+    assert.throws(
+      () => runner.start({ skill: "home", steps: [] }),
+      /not confirmed/i,
+    );
+    await runner.settled();
+    assert.deepEqual(launcher.after(before), []);
+    // A later stop that is confirmed clears it.
+    launcher.cancel = "ok";
+    assert.equal((await runner.stop()).confirmed, true);
+    assert.equal(runner.unsafe, null);
+  });
+
+test("a stop that times out blocks every new motion", async () => {
+  const fake = fakeLauncher({ polls: 1e9 });
+  // Through the real client, so its timeout is what ends the wait.
+  const request = async (url, init) => {
+    const { name, arguments: args } = JSON.parse(init.body);
+    if (name === "cancel_goal")
+      return new Promise((resolve, reject) =>
+        init.signal.addEventListener("abort", () => reject(init.signal.reason)),
+      );
+    return Response.json({ ok: true, data: await fake.call(name, args) });
+  };
+  const launcher = createLauncher({ url: "http://127.0.0.1:8090", request });
+  const runner = createRunner({ launcher, poll: 0.001, stopTimeout: 30 });
+  const job = runner.start(await reach());
+  await until(() => job.goal);
+  const stopped = await runner.stop();
+  assert.equal(stopped.confirmed, false);
+  assert.ok(runner.unsafe);
+  assert.throws(() => runner.start({ skill: "home", steps: [] }));
+  await runner.settled();
+});
+
+test("a late goal whose own cancel fails blocks the next motion", async () => {
+  const launcher = fakeLauncher({ polls: 1e9 });
+  const original = launcher.call;
+  let release;
+  const gate = new Promise((resolve) => (release = resolve));
+  launcher.call = async (name, ...rest) => {
+    if (name === "move_ee") await gate;
+    return original(name, ...rest);
+  };
+  const runner = createRunner({ launcher, poll: 0.001 });
+  const job = runner.start(await reach());
+  await until(() => job.phase === "reach");
+  // Nothing was active yet, so this stop is confirmed.
+  assert.equal((await runner.stop()).confirmed, true);
+  const next = runner.start(await reach());
+  launcher.cancel = "reject";
+  release();
+  await runner.settled();
+  await next.done;
+  assert.match(runner.unsafe, /ee-1/);
+  // The second job never sent its goal.
+  assert.equal(launcher.calls.filter((c) => c.name === "move_ee").length, 1);
 });

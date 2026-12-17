@@ -146,9 +146,13 @@ function describe(event) {
     case "utterance":
       return `You: ${event.text}`;
     case "reflex":
-      return `Stopped ${event.skill} during ${event.phase} in ${event.ms} ms (${event.stop})`;
+      return event.confirmed
+        ? `Stopped ${event.skill} during ${event.phase} in ${event.ms} ms`
+        : `NOT CONFIRMED: ${event.skill} may still be moving, ${event.stop}. No motion can start. Press Ctrl+C to try the stop again.`;
     case "hold":
-      return `Holding: ${event.skill} stopped (${event.stop})`;
+      return event.confirmed
+        ? `Holding: ${event.skill} stopped`
+        : `NOT CONFIRMED: ${event.skill} may still be moving, ${event.stop}.`;
     case "approval":
       return `Asking to ${event.describe}`;
     case "refused":
