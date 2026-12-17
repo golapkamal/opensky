@@ -444,6 +444,56 @@ test("an unavailable local server cannot switch ChatGPT back to uploading microp
   await bot.ask("What is on my screen?");
   assert.deepEqual(events, ["frame"]);
 });
+const badShortcut = {
+  ...tool,
+  params: {
+    ...tool.params,
+    arguments: {
+      steps: [
+        { action: "click", x: 10, y: 10 },
+        { action: "press", text: "Win" },
+      ],
+    },
+  },
+};
+test("a rejected first shortcut can be corrected before any input", async () => {
+  const { bot, events } = client();
+  await bot.ask("open search");
+  await bot.receive(badShortcut);
+  assert.deepEqual(events, ["frame"]);
+  const { id, result } = bot.server.messages.at(-1);
+  assert.equal(id, badShortcut.id);
+  assert.equal(result.success, false);
+  assert.match(result.contentItems[0].text, /No actions ran.*modifier/i);
+  await bot.receive({ ...tool, id: 2 });
+  assert.deepEqual(events, ["frame", tool.params.arguments.steps, "frame"]);
+});
+test("a shortcut repair is bounded and cannot repeat an earlier action", async () => {
+  for (const first of [badShortcut, tool]) {
+    const { bot } = client();
+    await bot.ask("one step");
+    await bot.receive(first);
+    await assert.rejects(
+      bot.receive({ ...badShortcut, id: 2 }),
+      /Unsupported shortcut/,
+    );
+  }
+  const { bot } = client(Mock, {
+    act() {
+      throw Error("Unsupported shortcut");
+    },
+  });
+  await bot.ask("driver failure");
+  await assert.rejects(bot.receive(tool), /Unsupported shortcut/);
+});
+test("a stopped turn ignores later shortcut corrections", async () => {
+  const { bot, events } = client();
+  await bot.ask("stop");
+  await bot.receive(badShortcut);
+  bot.interrupt();
+  await bot.receive({ ...tool, id: 2 });
+  assert.deepEqual(events, ["frame"]);
+});
 test("ChatGPT can correct an oversized batch once before any actions run", async () => {
   const { bot, events } = client();
   await bot.ask("play");

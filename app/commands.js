@@ -48,6 +48,9 @@ function appName(text) {
     .replace(/\.app$/, "");
   return Object.hasOwn(aliases, name) ? aliases[name] : name;
 }
+// Shared by the initial prompt and the validation feedback to Codex.
+const shortcutHint =
+  "Each press takes one key or chord, e.g. down, enter, primary+c or alt+tab. Use modifiers primary (Cmd or Ctrl), ctrl, alt, shift and meta only before + and a key. No lone modifiers, function keys or literal plus.";
 // Every desktop driver accepts these chords.
 const chordPattern =
   "(?:(?:primary|ctrl|alt|shift|meta)\\s*\\+\\s*){0,4}(?:[a-z0-9,./=[\\]-]|space|enter|tab|escape|backspace|delete|home|end|left|right|up|down|pageup|pagedown)";
@@ -336,6 +339,7 @@ function validate(steps) {
   return steps;
 }
 module.exports = {
+  shortcutHint,
   chineseCommands,
   spoken,
   withoutCommandPrefix,

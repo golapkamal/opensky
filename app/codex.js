@@ -4,7 +4,13 @@ const { createInterface } = require("node:readline");
 const { homedir, tmpdir } = require("node:os");
 const { join, dirname, delimiter } = require("node:path");
 const { existsSync, realpathSync } = require("node:fs");
-const { tool, validate, maxSteps, LocalCommands } = require("./commands");
+const {
+  tool,
+  validate,
+  maxSteps,
+  LocalCommands,
+  shortcutHint,
+} = require("./commands");
 const { ready, transcribe } = require("./local-services");
 const { instructions } = require("./realtime");
 const { Speech, noTranscript } = require("./speech");
@@ -364,23 +370,29 @@ class Subscription {
       if (p.tool !== "desktop" || ++active.rounds > 20)
         throw Error("Paused. Ask to continue.");
       const steps = p.arguments?.steps;
-      // Codex can exceed the schema limit by appending a wait. Let it
-      // replan once, before any input is sent. Never replay a partial batch.
-      if (
-        Array.isArray(steps) &&
-        steps.length > maxSteps &&
-        !active.replanned
-      ) {
+      // Only validation can offer a correction. The driver may have sent
+      // input before failing, even when its error has the same wording.
+      let checked;
+      try {
+        checked = validate(steps);
+      } catch (error) {
+        const oversized = Array.isArray(steps) && steps.length > maxSteps;
+        if (
+          active.replanned ||
+          (!oversized &&
+            (active.rounds !== 1 || error.message !== "Unsupported shortcut"))
+        )
+          throw error;
         active.replanned = true;
+        const advice = oversized
+          ? `Send at most ${maxSteps} actions including waits, then inspect the screen before continuing.`
+          : `Unsupported shortcut. ${shortcutHint} Choose a supported alternative for the same request or explain the limitation. Do not repeat the rejected shortcut.`;
         this.server.send({
           id,
           result: {
             success: false,
             contentItems: [
-              {
-                type: "inputText",
-                text: `No actions ran. Send at most ${maxSteps} actions including waits, then inspect the screen before continuing.`,
-              },
+              { type: "inputText", text: `No actions ran. ${advice}` },
             ],
           },
         });
@@ -389,7 +401,7 @@ class Subscription {
       active.pending = true;
       let result;
       try {
-        result = await this.act(validate(steps));
+        result = await this.act(checked);
       } catch (e) {
         if (this.current !== active) return;
         throw e;
