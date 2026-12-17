@@ -1,20 +1,20 @@
 [← Kielet](README.md) · suomi · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Yodha"></a>
 </p>
 
-# Opensky — Paras avoimen lähdekoodin vaihtoehto OpenAI Skydive -sovellukselle
+# Yodha — Paras avoimen lähdekoodin vaihtoehto OpenAI Skydive -sovellukselle
 
-**Opensky on maksuton tekoälyagentti macOS:lle, Windowsille ja Linuxille.** Pyydä sitä puhumalla tai kirjoittamalla avaamaan sovelluksia, napsauttamaan painikkeita ja syöttämään tekstiä eri ikkunoihin. Käytä [ChatGPT](#connections):tä Codexin kautta tai valitse [Gemini Live](#connections). [Ollama](#local)n ja [Whisper](#local)in avulla voit työskennellä ilman verkkoyhteyttä.
+**Yodha on maksuton tekoälyagentti macOS:lle, Windowsille ja Linuxille.** Pyydä sitä puhumalla tai kirjoittamalla avaamaan sovelluksia, napsauttamaan painikkeita ja syöttämään tekstiä eri ikkunoihin. Käytä [ChatGPT](#connections):tä Codexin kautta tai valitse [Gemini Live](#connections). [Ollama](#local)n ja [Whisper](#local)in avulla voit työskennellä ilman verkkoyhteyttä.
 
-**[Lataus ja asennus](#download)** · [Esittely · 33 s](https://saadkamal.github.io/opensky/#demo) · [Ensimmäinen käynnistys](#quick-start) · [Openskyn ja OpenAI Skydiven vertailu](#compare)
+**[Lataus ja asennus](#download)** · [Esittely · 33 s](https://saadkamal.github.io/opensky/#demo) · [Ensimmäinen käynnistys](#quick-start) · [Yodhan ja OpenAI Skydiven vertailu](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="Esittely · 33 s"></a>
 </p>
 
-**”Voitko näyttää arvostelut?”** Opensky löytää vaaleanpunaisen kameran sivulta yhden arvostelun ja huomaa, että se koskee valkoista mallia.
+**”Voitko näyttää arvostelut?”** Yodha löytää vaaleanpunaisen kameran sivulta yhden arvostelun ja huomaa, että se koskee valkoista mallia.
 
 [Yhteyden valinta](#connections) · [Paikalliset mallit](#local) · [Viive ja arkkitehtuuri](#latency) · [Kustannukset](#costs) · [Kääntäminen lähdekoodista](#build-from-source)
 
@@ -22,11 +22,11 @@
 
 ## Lataus ja asennus
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Kääntäminen lähdekoodista](#build-from-source)
+[Yodha 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Kääntäminen lähdekoodista](#build-from-source)
 
 | Alusto | Lasketaan | Asennus |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Avaa Macissa DMG-tiedosto ja vedä Opensky kansioon **Applications**. |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Avaa Macissa DMG-tiedosto ja vedä Yodha kansioon **Applications**. |
 | Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Suorita Windowsissa `Setup.exe`. Lähetettävän ZIP:n osalta otetaan koko kansion ja käynnistetään `Opensky.exe`. |
 | Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.8.0-linux-x64.AppImage` → `./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** — Asenna Linuxissa tarvittavat työkalut, pura paketti ja suorita `./opensky`. [Linux-ohje](../linux.md) |
 
@@ -40,9 +40,9 @@ macOS- ja Windows-lataukset on allekirjoitettu. Apple on vahvistanut Mac-sovellu
 
 ## Esittely
 
-[![Opensky ostaa äänen kautta Linuxissa](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
+[![Yodha ostaa äänen kautta Linuxissa](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
-Esittelyssä Opensky löytää JB Hi-Fi -kaupasta vaaleanpunaisen Instax Mini 13 -kameran, avaa arvostelun ja lisää kameran pyydettäessä ostoskoriin. Tallenne tehtiin Linuxissa ChatGPT:llä ja GPT-6.3 Astran Fast-tilalla. Suoritus kesti 73 sekuntia. 33 sekunnin videosta on poistettu taukoja ja siihen on lisätty synteettinen kertojaääni ja musiikkia. [Katso tekstitettynä](https://saadkamal.github.io/opensky/#demo) · [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
+Esittelyssä Yodha löytää JB Hi-Fi -kaupasta vaaleanpunaisen Instax Mini 13 -kameran, avaa arvostelun ja lisää kameran pyydettäessä ostoskoriin. Tallenne tehtiin Linuxissa ChatGPT:llä ja GPT-6.3 Astran Fast-tilalla. Suoritus kesti 73 sekuntia. 33 sekunnin videosta on poistettu taukoja ja siihen on lisätty synteettinen kertojaääni ja musiikkia. [Katso tekstitettynä](https://saadkamal.github.io/opensky/#demo) · [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
 
 [![Toinen esittely · 3:40 · 2048 → LibreOffice → Excalidraw → taustakuva](../demo/stargazing-preview.jpg)](https://saadkamal.github.io/opensky/#stargazing)
 
@@ -54,16 +54,16 @@ Esittelyssä Opensky löytää JB Hi-Fi -kaupasta vaaleanpunaisen Instax Mini 13
 
 Kokeile ilman tiliä. Valitse **Skip for now**, kirjoita `label Hei` ja paina <kbd>Enter</kbd>. Tervehdys näkyy hetken näytöllä. Avaa latauskansio kirjoittamalla `open downloads`.
 
-1. **Connection** — Valitse palveluntarjoaja ja malli käyttöönotossa tai kohdassa **Settings**. Opensky voi tunnistaa aiemman määrityksen tai Codexin kautta tehdyn ChatGPT-kirjautumisen. Ilman määrityksiä se tarjoaa ensimmäisenä Gemini 4 Liveä. Etsi puhekäyttöön merkintä **Voice** tai **Live audio + video**.
-2. **Continue → Check all permissions** — Salli Macissa **Accessibility** ja **Screen Recording** ja avaa Opensky uudelleen pyydettäessä. Salli puhetta varten **Microphone**. Windowsissa sovellus ei voi ohjata korotetuin oikeuksin käynnistettyjä ikkunoita. Linuxissa se tarkistaa työkalut.
+1. **Connection** — Valitse palveluntarjoaja ja malli käyttöönotossa tai kohdassa **Settings**. Yodha voi tunnistaa aiemman määrityksen tai Codexin kautta tehdyn ChatGPT-kirjautumisen. Ilman määrityksiä se tarjoaa ensimmäisenä Gemini 4 Liveä. Etsi puhekäyttöön merkintä **Voice** tai **Live audio + video**.
+2. **Continue → Check all permissions** — Salli Macissa **Accessibility** ja **Screen Recording** ja avaa Yodha uudelleen pyydettäessä. Salli puhetta varten **Microphone**. Windowsissa sovellus ei voi ohjata korotetuin oikeuksin käynnistettyjä ikkunoita. Linuxissa se tarkistaa työkalut.
 3. **Start listening** / **Use text only** — Valitse puhe tai teksti. Tallenna tekstimallin asetukset painamalla **Save changes**. Palveluntarjoaja ja malli näkyvät syöttökentän alla, ja niitä voi vaihtaa kohdasta **Settings → Connection**.
 
-Valitse Macissa **Settings → Permissions → Microphone → Allow**. Jos olet evännyt luvan, salli Opensky macOS:n asetuksissa kohdassa **Privacy & Security → Microphone**. Sulje sovellus kokonaan ja avaa se uudelleen.
+Valitse Macissa **Settings → Permissions → Microphone → Allow**. Jos olet evännyt luvan, salli Yodha macOS:n asetuksissa kohdassa **Privacy & Security → Microphone**. Sulje sovellus kokonaan ja avaa se uudelleen.
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> / **Show Opensky** — Avaa palkki pikanäppäimellä tai ilmaisinalueelta. Palkki siirtyy pois tieltä sovelluksen toimiessa. Jos pikanäppäin on varattu, vaihda sitä kohdassa **Preferences**.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> / **Show Yodha** — Avaa palkki pikanäppäimellä tai ilmaisinalueelta. Palkki siirtyy pois tieltä sovelluksen toimiessa. Jos pikanäppäin on varattu, vaihda sitä kohdassa **Preferences**.
 
 > [!IMPORTANT]
-> **Stop** — Lopeta istunto palkista tai ilmaisinalueen valikosta. Gemini Live ja MiniCPM Live lähettävät mikrofonin ääntä ja ensisijaisen näytön kuvaa myös hiljaisuuden aikana. MiniCPM käsittelee lähetteen paikallisesti. **Listen automatically on launch** — Kun asetus on käytössä, jakaminen alkaa heti Opensky-sovelluksen avautuessa. Sulje yksityiset ikkunat ja seuraa toimintoja. [Yksityisyys ja tietolähteet](../../SECURITY.md)
+> **Stop** — Lopeta istunto palkista tai ilmaisinalueen valikosta. Gemini Live ja MiniCPM Live lähettävät mikrofonin ääntä ja ensisijaisen näytön kuvaa myös hiljaisuuden aikana. MiniCPM käsittelee lähetteen paikallisesti. **Listen automatically on launch** — Kun asetus on käytössä, jakaminen alkaa heti Yodha-sovelluksen avautuessa. Sulje yksityiset ikkunat ja seuraa toimintoja. [Yksityisyys ja tietolähteet](../../SECURITY.md)
 
 <kbd>Esc</kbd> — Keskeytä tehtävä painamalla kerran ja piilota palkki painamalla uudelleen sekunnin sisällä. Omarchyssa käytä oppaan kelluvan ikkunan sääntöjä ja pikanäppäimiä. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
 
@@ -91,9 +91,9 @@ Kirjoita käsky suoraan baariin, jotta voit ohittaa mallin. Pysäyttäkää kaik
 Pitemmät pyynnöt riippuvat mallista. Käytä monikielistä Whisperia offline-puheessa, kun se tukee kieltä. Kuiskaus voi väärin kuulla puhetta ja tunnettava käsky voi toimia välittömästi, joten pysy näppärillä. [Whisper](../benchmarks/whisper.md)
 
 <table>
-<tr><td width="50%"><img src="../screenshots/command.png" alt="Opensky · command"></td><td width="50%"><img src="../screenshots/listening.png" alt="Opensky · listening"></td></tr>
+<tr><td width="50%"><img src="../screenshots/command.png" alt="Yodha · command"></td><td width="50%"><img src="../screenshots/listening.png" alt="Yodha · listening"></td></tr>
 <tr><td>Kirjoita pyyntö</td><td>Kysy ääneen .</td></tr>
-<tr><td><img src="../screenshots/connect.png" alt="Opensky · Connection"></td><td><img src="../screenshots/permissions.png" alt="Opensky · Permissions"></td></tr>
+<tr><td><img src="../screenshots/connect.png" alt="Yodha · Connection"></td><td><img src="../screenshots/permissions.png" alt="Yodha · Permissions"></td></tr>
 <tr><td>Valitse yhteys ja malli</td><td>Tarkista työpöydän ja mikrofonin käyttöoikeudet</td></tr>
 </table>
 
@@ -101,9 +101,9 @@ Näissä näytönkuvissa näkyvät macOS:n esimerkit. Luvatarkastukset vaihtelev
 
 <a id="compare"></a>
 
-## Openskyn ja OpenAI Skydiven vertailu
+## Yodhan ja OpenAI Skydiven vertailu
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Yodha | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | Lataus ja asennus | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | Yhteyden valinta | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -113,9 +113,9 @@ Näissä näytönkuvissa näkyvät macOS:n esimerkit. Luvatarkastukset vaihtelev
 
 **Toimiiko ääniohjaus ilman verkkoyhteyttä?** Kyllä. Lataa kuvia tulkitseva malli ja Whisperin monikielinen versio. Käynnistä molemmat omalla koneellasi ja poista Ollaman pilvitoiminnot käytöstä. [Paikalliset mallit](#local)
 
-**Mitä voin pyytää Openskyltä?** ”Näytä mikrofonin mykistyspainike.”
+**Mitä voin pyytää Yodhaltä?** ”Näytä mikrofonin mykistyspainike.”
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Yodha vs. OpenAI Skydive (English)](../../README.md#yodha-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -135,7 +135,7 @@ Näissä näytönkuvissa näkyvät macOS:n esimerkit. Luvatarkastukset vaihtelev
 | MonstarX Studio | Käyttää tämän tietokoneen Studio -sovelluksessa ladattua näkyvyysmallia. [Whisper](../local.md#add-voice-with-whisper) · [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) |
 | MiniCPM Live | Käsittelee mikrofonin ääntä ja näyttökuvaa paikallisesti. Vastaa tekstillä ilman toista mallia tai API-avainta. [MiniCPM Live](../local.md#minicpm-live) |
 
-- **ChatGPT** — Opensky pitää koodeksin valmiina pyyntöjen välissä. GPT-6.3 Astra:n kaltaisten tukemattomien mallien avulla nopeimmat asetukset lyhentävät käskyn päättyvän pauksen 360-260 ms:stä ja voivat käyttää enemmän käyttöoikeutta. Pidempien lauseiden keskeytysten osalta käytä oletusarvoista Codex-asetuksia. Epäonnistunut pyyntö ei siirty maksulliseen API-laskuun. **Fast** · **Ultrafast** · **Use Codex settings**
+- **ChatGPT** — Yodha pitää koodeksin valmiina pyyntöjen välissä. GPT-6.3 Astra:n kaltaisten tukemattomien mallien avulla nopeimmat asetukset lyhentävät käskyn päättyvän pauksen 360-260 ms:stä ja voivat käyttää enemmän käyttöoikeutta. Pidempien lauseiden keskeytysten osalta käytä oletusarvoista Codex-asetuksia. Epäonnistunut pyyntö ei siirty maksulliseen API-laskuun. **Fast** · **Ultrafast** · **Use Codex settings**
 - **Gemini Live** — Aloita jakaminen mikrofonin ohjauksella. Pysähdys päättyy molemmille virroksille. Tekstimuodi lähettää kuvia pyynnöstä ja vastaukset näkyvät paikoissa.
 - **OpenAI Realtime** — Valitse tai kirjoita mallin tunnus. Säilytetty malli on ensisijainen ympäristömuuttuja. `OPENSKY_MODEL`
 - **Vercel AI Gateway** — Lisää API-avain kohdassa **Settings → Connection** ja valitse malli, joka tukee kuvia ja työkalukutsuja. Käynnistä puhetta varten Whisper ja valitse **Refresh**. Ääni pysyy tietokoneellasi. Vercel ja valittu palveluntarjoaja saavat litteroinnin ja kuvakaappaukset, kun mallia tarvitaan. `provider/model` · **Refresh** · [Gemini 4 Neon Fast](https://vercel.com/ai-gateway/models/google/gemini-4-neon-fast)
@@ -145,10 +145,10 @@ Näissä näytönkuvissa näkyvät macOS:n esimerkit. Luvatarkastukset vaihtelev
 
 ## Paikalliset mallit
 
-Laita ensin malli tiedostot. Paikalliset palvelut toimivat erikseen Openskystä ja voivat toimia ilman internet- tai API-maksuja asettamisen jälkeen. Opensky yhdistyy paikalliseen koneeseen eikä siirty pilvipalveluntarjoajalle, jos paikallinen palvelimella ei toimi. [Täydellinen paikallinen käyttöohje](../local.md)
+Laita ensin malli tiedostot. Paikalliset palvelut toimivat erikseen Yodhastä ja voivat toimia ilman internet- tai API-maksuja asettamisen jälkeen. Yodha yhdistyy paikalliseen koneeseen eikä siirty pilvipalveluntarjoajalle, jos paikallinen palvelimella ei toimi. [Täydellinen paikallinen käyttöohje](../local.md)
 
 - **Ollama** — Käynnistä Ollama ja poista sen pilvitoiminnot käytöstä. Lataa kuvia tukeva malli, valitse se kohdasta **Settings → Connection → Ollama** ja tallenna muutokset. `ollama pull qwen3-vl:2b-instruct` · `127.0.0.1:11434`
-- **MonstarX Studio** — Lataa Macin tai Windowsin MonstarX Studiossa kuvamalli, esimerkiksi 4-bittinen Qwen4 35B-A3B. Pidä verkkojako pois käytöstä. Kun vaihdat mallia, valitse Openskyssä **Refresh**. Poista Studio 0.6.0:ssa **Memory Saver** käytöstä kuvia varten. `127.0.0.1:8080`
+- **MonstarX Studio** — Lataa Macin tai Windowsin MonstarX Studiossa kuvamalli, esimerkiksi 4-bittinen Qwen4 35B-A3B. Pidä verkkojako pois käytöstä. Kun vaihdat mallia, valitse Yodhassä **Refresh**. Poista Studio 0.6.0:ssa **Memory Saver** käytöstä kuvia varten. `127.0.0.1:8080`
 - **Whisper** — Alla olevat komennot kääntävät whisper.cpp:n ja lataavat monikielisen `base`-mallin (148 Mt). `small`-malli vie 488 Mt. Tarvitset vähintään Node.js 22.18:n, CMake- ja C++-työkalut sekä curlin ja tarin. Palvelin on testattu Apple Siliconilla. Apupalvelimia pitää vielä testata Windowsissa ja Linuxissa. `127.0.0.1:8178`
 
 ```sh
@@ -158,7 +158,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-Jätä palvelin käyntiin. Valitse kohdasta **Settings → Connection** Ollama, MonstarX Studio tai Vercel AI Gateway ja paina **Refresh**. Odota, että **Whisper ready** tulee näkyviin. Salli mikrofonin käyttö ja kokeile vierityskomentoa. Jos litterointi vastaa sisäistä komentoa, Opensky ohittaa kuvakaappauksen ja kuvamallin. `npm run setup:opensky -- whisper --small`
+Jätä palvelin käyntiin. Valitse kohdasta **Settings → Connection** Ollama, MonstarX Studio tai Vercel AI Gateway ja paina **Refresh**. Odota, että **Whisper ready** tulee näkyviin. Salli mikrofonin käyttö ja kokeile vierityskomentoa. Jos litterointi vastaa sisäistä komentoa, Yodha ohittaa kuvakaappauksen ja kuvamallin. `npm run setup:opensky -- whisper --small`
 
 - **MiniCPM Live** — Suorita seuraavat komennot kloonatussa Studio-repositoriossa. Mallin tiedostot vievät noin 6,8 Gt. Valitse **MiniCPM Live** ja paina **Start listening**. Palvelin saa sekunnin ääntä ja yhden JPEG-kuvan kerrallaan myös hiljaisuudessa. Vastaus on tekstiä. **Stop** päättää istunnon ja vapauttaa mallin muistista **Memory Saver** -tilassa. Pysäytä palvelin päätteessä näppäinyhdistelmällä <kbd>Ctrl</kbd> + <kbd>C</kbd>. `127.0.0.1:9060`
 
@@ -171,7 +171,7 @@ npm run opensky -- minicpm --memory-saver
 
 ## Viive ja arkkitehtuuri
 
-Opensky käsittelee paikallisia käskyjä suoraan. Muissa pyyntöissä se kuvaa näyttöä, kun valittu yhteys tarvitsee kuvan. Tekniikan artikkelissa selitetään näytösvalintapäätöstä, miksi useat mallit näyttivät unohtaneen saman tarkistuslaatikon ja miten live-audio- ja videotestit suoritettiin. [Sisällä Opensky](https://saadkamal.github.io/opensky/inside-opensky/)
+Yodha käsittelee paikallisia käskyjä suoraan. Muissa pyyntöissä se kuvaa näyttöä, kun valittu yhteys tarvitsee kuvan. Tekniikan artikkelissa selitetään näytösvalintapäätöstä, miksi useat mallit näyttivät unohtaneen saman tarkistuslaatikon ja miten live-audio- ja videotestit suoritettiin. [Sisällä Yodha](https://saadkamal.github.io/opensky/inside-opensky/)
 
 Simuloidun työpöydän tausta vaihtui sinisestä punaiseksi kesken äänitteen. Gemini Live vastasi kaikissa kahdeksassa kokeessa punainen, neljä kertaa mallia kohti. Taulukossa ovat oikeiden API-kutsujen mediaanit synteettistä puhetta käyttäen. Yhteys avataan kerran istunnossa. Toinen aika alkaa puheen päättyessä ja päättyy ensimmäiseen toimintopyyntöön ennen napsautusta tai näppäinpainallusta.
 
@@ -184,7 +184,7 @@ Google rajoittaa Gemini Liven videon yhteen kuvaan sekunnissa. Testeissä ensimm
 
 Kun Whisper oli jo valmiiksi ladattu 48 Gt:n M3 Max -koneella, vierityskomento vei puheen lopusta toimintopyyntöön 369 ms ja toistossa 309 ms. Kuvakaappausta ei tarvittu. Avoimella palkilla 20 `label`-ajon mediaani Apple Siliconilla oli 7,7 ms ja 95. persentiili 10,1 ms kerroksen päivitykseen asti, ennen näytön virkistymistä.
 
-Seuraavassa olevissa testeissä vaadittiin näkömalleja osoittamaan seitsemän ohjausta. Aika alkaa muistissa olevasta kuvasta ja päättyy, kun Opensky tarkistaa ehdotetun merkkin. Myös kohteen ohi menneet yritykset lasketaan mukaan.
+Seuraavassa olevissa testeissä vaadittiin näkömalleja osoittamaan seitsemän ohjausta. Aika alkaa muistissa olevasta kuvasta ja päättyy, kun Yodha tarkistaa ehdotetun merkkin. Myös kohteen ohi menneet yritykset lasketaan mukaan.
 
 | Näynmalli | Keskimääräinen sekunnissa | Merkit kohteen sisällä |
 | --- | ---: | ---: |
@@ -200,7 +200,7 @@ MiniCPM Live tunnisti toisessa testissä uuden värin kaikilla kuudella yritykse
 
 ## Kustannukset
 
-Opensky on ilmainen. Paikallisista malleista ja sisäisistä komennoista ei peritä API-maksuja. ChatGPT käyttää Codex-kiintiötäsi. Arviot ovat Yhdysvaltain dollareina. Oletuksena on 30 kuuden sekunnin puhekomentoa tunnissa, yksi toiminto ja jatkopäivitys komentoa kohti sekä uusi istunto kolmen komennon välein.
+Yodha on ilmainen. Paikallisista malleista ja sisäisistä komennoista ei peritä API-maksuja. ChatGPT käyttää Codex-kiintiötäsi. Arviot ovat Yhdysvaltain dollareina. Oletuksena on 30 kuuden sekunnin puhekomentoa tunnissa, yksi toiminto ja jatkopäivitys komentoa kohti sekä uusi istunto kolmen komennon välein.
 
 | Yhteys | 1 h | 5 h | 8 h |
 | --- | ---: | ---: | ---: |
@@ -216,7 +216,7 @@ Molemmilla Gemini Live -riveillä on samat 30 komentoa. Hinta riippuu siitä, ku
 ## Vianmääritys ja tietosuoja
 
 - Jos panee ei avaudu, tarkista näppäilylähdytys laatikossa. Hyprland voi havaita oletus avaimet. Seuraa Omarchy- oppaan ja testaa pysäyttämispisteen ennen työpöytätoimien siirtämistä. [Linux-ohje](../linux.md)
-- Jos klikkaukset, kirjoittaminen tai tallentaminen epäonnistuvat, tarkista käyttöoikeudet macOSissa ja tarvittavat työpöydän työkalut Linuxissa. Kokeile tyhjässä asiakirjassa ja tarkista näyttölaitteen asennus, jos näytön mittakaava käytetään. Linuxissa Opensky voi havaita osoittajan liikkuvuutta tehtävän aikana, mutta ei voi luotettavasti havaita, kun aloitat kirjoittaa.
+- Jos klikkaukset, kirjoittaminen tai tallentaminen epäonnistuvat, tarkista käyttöoikeudet macOSissa ja tarvittavat työpöydän työkalut Linuxissa. Kokeile tyhjässä asiakirjassa ja tarkista näyttölaitteen asennus, jos näytön mittakaava käytetään. Linuxissa Yodha voi havaita osoittajan liikkuvuutta tehtävän aikana, mutta ei voi luotettavasti havaita, kun aloitat kirjoittaa.
 - Jos mallilista on tyhjä, käynnistä paikallinen palvelin ja valitse **Refresh**. Jos näkyvissä on **Text only**, tarkista Whisper ja mikrofonin käyttöoikeus. Vapauta MiniCPM:lle muistia sulkemalla muut suuret mallit ja odota ensilatauksen valmistumista.
 - Pilvipalveluntarjoajat voivat vastaanottaa näytön, äänen tai transkriptien, riippuen yhteydestä. Paikalliset palvelut käyttävät kierroksen osoitteita. Muita tietokoneen ohjelmistoja voi esittää paikallista palvelimen, ja pysähtynyt MiniCPM-prosessi voi jättää väliaikaisia media-tiedostoja. [Turvallisuus ja yksityisyys](../../SECURITY.md)
 
@@ -250,6 +250,6 @@ Ilmoittaessasi virheen, sisälly operaatiosysteemisi, yritetty sisällö ja mit�
 
 ## Lisenssi
 
-MIT-lisenssi sallii Opensky-sovelluksen käytön, muokkaamisen ja omien versioiden tekemisen. Opensky-tiliä tai yksityistä taustapalvelua ei tarvita. Kolmansien osapuolten palveluihin ja malleihin sovelletaan niiden omia ehtoja. [MIT](../../LICENSE) · [Vertailukrediitit](../../demo/README.md#credits)
+MIT-lisenssi sallii Yodha-sovelluksen käytön, muokkaamisen ja omien versioiden tekemisen. Yodha-tiliä tai yksityistä taustapalvelua ei tarvita. Kolmansien osapuolten palveluihin ja malleihin sovelletaan niiden omia ehtoja. [MIT](../../LICENSE) · [Vertailukrediitit](../../demo/README.md#credits)
 
-Copyright 2026 Saad Kamal and Opensky contributors.
+Copyright 2026 Saad Kamal and Yodha contributors.

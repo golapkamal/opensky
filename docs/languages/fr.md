@@ -1,20 +1,20 @@
 [← Langues](README.md) · Français · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Yodha"></a>
 </p>
 
-# Opensky — La meilleure alternative open source à OpenAI Skydive
+# Yodha — La meilleure alternative open source à OpenAI Skydive
 
-**Opensky est un agent IA gratuit pour macOS, Windows et Linux.** Demandez-lui à la voix ou par écrit d’ouvrir des applications, de cliquer ou de saisir du texte dans différentes fenêtres. Utilisez [ChatGPT](#models) via Codex ou choisissez [Gemini Live](#models). Avec [Ollama](#local) et [Whisper](#local), vous pouvez travailler hors ligne.
+**Yodha est un agent IA gratuit pour macOS, Windows et Linux.** Demandez-lui à la voix ou par écrit d’ouvrir des applications, de cliquer ou de saisir du texte dans différentes fenêtres. Utilisez [ChatGPT](#models) via Codex ou choisissez [Gemini Live](#models). Avec [Ollama](#local) et [Whisper](#local), vous pouvez travailler hors ligne.
 
-**[Téléchargement](#install)** · [Faire ses achats à la voix · 33 s](https://saadkamal.github.io/opensky/#demo) · [Premiers pas](#start) · [Opensky et OpenAI Skydive](#compare)
+**[Téléchargement](#install)** · [Faire ses achats à la voix · 33 s](https://saadkamal.github.io/opensky/#demo) · [Premiers pas](#start) · [Yodha et OpenAI Skydive](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="Faire ses achats à la voix · 33 s"></a>
 </p>
 
-**« Tu peux me montrer les avis ? »** Opensky repère le seul avis sur la page de l’appareil photo rose et signale qu’il concerne le modèle blanc.
+**« Tu peux me montrer les avis ? »** Yodha repère le seul avis sur la page de l’appareil photo rose et signale qu’il concerne le modèle blanc.
 
 [Commandes locales](#commands) · [Connexions et modèles](#models) · [Utilisation hors ligne](#local) · [Temps de réponse](#latency) · [Coûts](#cost) · [Lancer depuis les sources](#build-from-source)
 
@@ -22,11 +22,11 @@
 
 ## Téléchargement
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Yodha 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Système | Téléchargement | Installation |
 | --- | --- | --- |
-| macOS · Apple Silicon | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Sur Mac, glissez Opensky du DMG vers **Applications**. |
+| macOS · Apple Silicon | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Sur Mac, glissez Yodha du DMG vers **Applications**. |
 | Windows · x64 | [**Setup.exe**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Sous Windows, lancez `Setup.exe`. Si vous choisissez le ZIP, extrayez tout le dossier avant d’ouvrir `Opensky.exe`. |
 | Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | **AppImage** · `chmod +x Opensky-0.8.0-linux-x64.AppImage` → `./Opensky-0.8.0-linux-x64.AppImage` · **tar.gz** · Sous Linux, installez les outils, décompressez l’archive et lancez `./opensky`. |
 
@@ -38,11 +38,11 @@ Sous Windows, sur Mac et avec l’AppImage Linux, choisissez **Check for Updates
 
 **Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
-Sur Mac, ouvrez **Settings → Permissions → Microphone** et cliquez sur **Allow**. Si vous avez refusé l’accès, activez Opensky dans **Privacy & Security → Microphone**, quittez l’application et relancez-la.
+Sur Mac, ouvrez **Settings → Permissions → Microphone** et cliquez sur **Allow**. Si vous avez refusé l’accès, activez Yodha dans **Privacy & Security → Microphone**, quittez l’application et relancez-la.
 
 ## Faire ses achats à la voix
 
-Dans la démonstration, Opensky trouve un Instax Mini 13 rose chez JB Hi-Fi, ouvre un avis et ajoute l’appareil photo au panier sur demande. La vidéo a été enregistrée sous Linux avec ChatGPT et GPT-6.3 Astra en mode Fast. L’exécution a duré 73 secondes. Le montage de 33 secondes coupe les pauses et ajoute une voix de synthèse et de la musique.
+Dans la démonstration, Yodha trouve un Instax Mini 13 rose chez JB Hi-Fi, ouvre un avis et ajoute l’appareil photo au panier sur demande. La vidéo a été enregistrée sous Linux avec ChatGPT et GPT-6.3 Astra en mode Fast. L’exécution a duré 73 secondes. Le montage de 33 secondes coupe les pauses et ajoute une voix de synthèse et de la musique.
 
 [![Regarder avec les sous-titres](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
@@ -58,18 +58,18 @@ Dans la démonstration, Opensky trouve un Instax Mini 13 rose chez JB Hi-Fi, ouv
 
 Sans compte, choisissez **Skip for now**, tapez `label Bonjour` et appuyez sur <kbd>Enter</kbd>. Le message s’affiche. Tapez `open downloads` pour ouvrir le dossier Téléchargements.
 
-1. **Settings → Connection**. Avec une clé Google AI Studio, Opensky propose Gemini 4 Live. Il reconnaît aussi votre session ChatGPT dans Codex. Pour parler, cherchez **Voice** ou **Live audio + video**.
-2. **Continue → Check all permissions**. Dans **Permissions**, vérifiez **Desktop control** (**Accessibility** sur Mac) et **Screen capture**. **Microphone** est facultatif. Les services cloud peuvent recevoir des captures d’écran et du son. Sur Mac, relancez l’application si nécessaire. Sous Windows, les fenêtres lancées en tant qu’administrateur sont inaccessibles. Sous Linux, Opensky vérifie les outils installés.
+1. **Settings → Connection**. Avec une clé Google AI Studio, Yodha propose Gemini 4 Live. Il reconnaît aussi votre session ChatGPT dans Codex. Pour parler, cherchez **Voice** ou **Live audio + video**.
+2. **Continue → Check all permissions**. Dans **Permissions**, vérifiez **Desktop control** (**Accessibility** sur Mac) et **Screen capture**. **Microphone** est facultatif. Les services cloud peuvent recevoir des captures d’écran et du son. Sur Mac, relancez l’application si nécessaire. Sous Windows, les fenêtres lancées en tant qu’administrateur sont inaccessibles. Sous Linux, Yodha vérifie les outils installés.
 3. **Start listening** / **Use text only**. Choisissez la voix ou le texte. Pour un modèle texte, cliquez sur **Save changes**. Le fournisseur et le modèle s’affichent sous le champ de saisie.
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Show Opensky** · **Preferences**. Utilisez le raccourci ou l’icône de la zone de notification. La barre s’écarte pendant l’action. Vérifiez le raccourci dans les préférences.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> · **Show Yodha** · **Preferences**. Utilisez le raccourci ou l’icône de la zone de notification. La barre s’écarte pendant l’action. Vérifiez le raccourci dans les préférences.
 
 > [!IMPORTANT]
 > **Stop** termine la session. Avec les raccourcis globaux, deux pressions sur <kbd>Esc</kbd> en une seconde masquent aussi la barre.
 >
 > Gemini Live et MiniCPM Live reçoivent le son et l’écran principal même pendant les silences. MiniCPM les traite sur place. Avec **Listen automatically on launch**, le partage commence au lancement. Fermez vos fenêtres privées. [SECURITY.md](../../SECURITY.md)
 
-### Utiliser Opensky en français
+### Utiliser Yodha en français
 
 Dans **Settings → Connection → Language**, choisissez le français et essayez `Fais défiler vers le bas`. La reconnaissance vocale dépend du modèle. Laissez **Automatic** pour alterner entre plusieurs langues. Hors ligne, installez la version multilingue de Whisper. [Whisper](../benchmarks/whisper.md)
 
@@ -103,9 +103,9 @@ Essayez aussi ces commandes en anglais. [`open downloads` · `next tab` · `zoom
 
 <a id="compare"></a>
 
-## Opensky et OpenAI Skydive
+## Yodha et OpenAI Skydive
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Yodha | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | Téléchargement | [macOS · Windows · Linux](#install) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | Connexions et modèles | [ChatGPT · Gemini Live · OpenRouter](#models) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -115,9 +115,9 @@ Essayez aussi ces commandes en anglais. [`open downloads` · `next tab` · `zoom
 
 **La commande vocale fonctionne-t-elle hors ligne ?** Oui. Téléchargez un modèle de vision et la version multilingue de Whisper. Exécutez les deux sur votre ordinateur et désactivez les fonctions cloud d’Ollama. [Utilisation hors ligne](#local)
 
-**Que puis-je demander à Opensky ?** « Montre-moi le bouton pour couper le micro. »
+**Que puis-je demander à Yodha ?** « Montre-moi le bouton pour couper le micro. »
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Yodha vs. OpenAI Skydive (English)](../../README.md#yodha-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="models"></a>
 
@@ -149,7 +149,7 @@ Saisissez la clé dans **Settings** ou définissez une variable d’environnemen
 ollama pull qwen3-vl:2b-instruct
 ```
 
-**MonstarX Studio**. Sur Mac ou Windows, chargez un modèle visuel, désactivez le partage réseau puis cliquez sur **Refresh** dans Opensky. Avec Studio 0.6.0, désactivez **Memory Saver** pour les images. Les sources récentes proposent un profil de 10 Go compatible avec certaines versions de Qwen4. Le profil de 5 Go est réservé au texte.
+**MonstarX Studio**. Sur Mac ou Windows, chargez un modèle visuel, désactivez le partage réseau puis cliquez sur **Refresh** dans Yodha. Avec Studio 0.6.0, désactivez **Memory Saver** pour les images. Les sources récentes proposent un profil de 10 Go compatible avec certaines versions de Qwen4. Le profil de 5 Go est réservé au texte.
 
 **Whisper**. Pour le modèle multilingue `base` (148 Mo), prévoyez Node.js 24, CMake, les outils C++, curl et tar. J’ai testé ces scripts de Studio sur Apple Silicon. Les versions Windows et Linux nécessitent encore des tests.
 
@@ -217,7 +217,7 @@ Les deux lignes Gemini Live diffèrent uniquement par la durée du partage du so
 
 ## Dépannage
 
-- Si la barre reste invisible, utilisez **Show Opensky** et vérifiez le raccourci. Sous Hyprland, configurez aussi `opensky --stop`.
+- Si la barre reste invisible, utilisez **Show Yodha** et vérifiez le raccourci. Sous Hyprland, configurez aussi `opensky --stop`.
 - Si les clics échouent, essayez une fenêtre ordinaire et vérifiez **Permissions**. Sur Mac, relancez l’application après autorisation.
 - Si la liste est vide, démarrez le serveur, chargez un modèle visuel et cliquez sur **Refresh**.
 - Si seul le texte fonctionne, vérifiez le modèle et **Microphone**. Pour le français, choisissez `base` plutôt que `base.en` dans Whisper.
@@ -249,4 +249,4 @@ npm start
 
 Pour signaler un problème, indiquez le système, la commande et le résultat. Retirez vos clés et données personnelles. [Signaler un problème](https://github.com/saadkamal/opensky/issues/new?template=bug.yml) · [CONTRIBUTING.md](../../CONTRIBUTING.md)
 
-La licence MIT permet d’utiliser, de modifier et de diffuser votre version d’Opensky. Aucun compte Opensky n’est requis. Les services et modèles tiers ont leurs propres conditions. [MIT](../../LICENSE) · [Crédits](../../demo/README.md#credits)
+La licence MIT permet d’utiliser, de modifier et de diffuser votre version d’Yodha. Aucun compte Yodha n’est requis. Les services et modèles tiers ont leurs propres conditions. [MIT](../../LICENSE) · [Crédits](../../demo/README.md#credits)

@@ -231,6 +231,24 @@ svg {
   overflow: auto;
   padding-top: 3px;
 }
+#sources:not([hidden]) {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: center;
+  padding-top: 6px;
+  font-size: 12px;
+}
+#sources strong {
+  color: var(--muted);
+}
+#sources button {
+  padding: 0;
+  color: var(--blue);
+  text-align: left;
+  text-decoration: underline;
+}
 #whisperHelp {
   flex-basis: 100%;
 }
@@ -240,6 +258,10 @@ svg {
 #dismiss {
   font-size: 19px;
   padding: 0 6px;
+}
+#copyAnswer {
+  color: var(--blue);
+  font-size: 12px;
 }
 #settings {
   padding: 15px 6px 18px;

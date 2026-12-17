@@ -87,6 +87,7 @@ const {
   reviewCount,
 } = require("./controls/review");
 const { paste } = require("./paste");
+const { copyReply } = require("./copy-reply");
 const { portalDisplay, portalSource } = require("./gnome");
 const { Login, LOGIN_FLAG } = require("./login");
 const {
@@ -176,6 +177,11 @@ let bar,
   idleTimer,
   clearMarks,
   stopActiveWatch;
+ipcMain.handle("copyReply", (event, text) => {
+  if (!bar || bar.isDestroyed() || event.sender !== bar.webContents)
+    throw Error("Cannot copy this response.");
+  return copyReply(text, (reply) => clipboard.writeText(reply));
+});
 let config = {},
   configPath,
   shortcut,
@@ -292,11 +298,24 @@ const updates = new Updates({
   busy: () => busy || voice,
   beforeRestart: () => stop(),
   progress: (text) => {
-    tray?.setToolTip(text || (voice ? listeningTip() : "Opensky"));
+    tray?.setToolTip(text || (voice ? listeningTip() : "Yodha"));
     ui("updateProgress", text);
   },
 });
 setupHandler("checkUpdates", () => updates.check());
+setupHandler("openSource", async (_, raw) => {
+  if (typeof raw !== "string" || raw.length > 2048)
+    throw Error("Unsupported source link.");
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw Error("Unsupported source link.");
+  }
+  if (url.protocol !== "https:" || url.username || url.password)
+    throw Error("Unsupported source link.");
+  return shell.openExternal(url.href);
+});
 // Like update checks, pointer tolerance is available without a provider.
 setupHandler("pointerMode", (_, mode) => {
   if (mode !== pointerMode(mode)) throw Error("Unknown pointer tolerance.");
@@ -351,6 +370,7 @@ function settings() {
     startAtLoginError: loginStatus.error,
     startedAtLogin,
     autoListen: !!config.autoListen,
+    wakePhrase: config.wakePhrase === true,
     localVoice: !!config.localVoice,
     onboarded: !!config.onboarded,
     platform: process.platform,
@@ -535,17 +555,17 @@ function stop(message = "") {
   closeLabelWorker();
   voice = busy = false;
   visibility?.restore();
-  tray?.setToolTip("Opensky");
+  tray?.setToolTip("Yodha");
   globalShortcut.unregister("Escape");
   ui("reset");
   status(message);
 }
 function listeningTip() {
   return liveModels[provider()] || provider() === "minicpm"
-    ? tr("Opensky · Sharing screen and microphone")
-    : tr("Opensky · Listening");
+    ? tr("Yodha · Sharing screen and microphone")
+    : tr("Yodha · Listening");
 }
-function finish(message) {
+function finish(message, details = {}) {
   if (guard.unverifiedClick)
     message = tr(
       "No visible change near the click. Check the result before continuing.",
@@ -554,10 +574,12 @@ function finish(message) {
     message = tr("No visible change. Check the result before continuing.");
   guard.reset(numbers.active);
   visibility?.restore();
-  tray?.setToolTip(voice ? listeningTip() : "Opensky");
+  tray?.setToolTip(voice ? listeningTip() : "Yodha");
   disarm();
   busy = false;
   status(message);
+  ui("sources", details.sources || []);
+  if (!details.audioOutput) ui("speak", message);
   ui("busy", false);
   if (!voice) {
     if (!numbers.active) globalShortcut.unregister("Escape");
@@ -765,8 +787,12 @@ async function execute(steps, localOnly, resolveStep) {
     }
     // Bind each key step before review. An earlier click may legitimately
     // select a window, but approval must never transfer to another one.
+    if (a === "close_window" && !driver.closeWindow)
+      throw Error("Closing windows this way is only supported on Windows.");
     const target =
-      a === "type" || a === "press" ? await keyboardTarget(signal) : null;
+      a === "type" || a === "press" || a === "close_window"
+        ? await keyboardTarget(signal)
+        : null;
     const checkKeys = async () => {
       if (
         target &&
@@ -908,6 +934,15 @@ async function execute(steps, localOnly, resolveStep) {
         if (sendEscape && token === epoch && (busy || voice)) watchEscape();
       }
     }
+    if (a === "close_window") {
+      await checkKeys();
+      driver.closeWindow(target);
+      if (!localOnly) {
+        await delay(config.slow ? 250 : 55);
+        await verify();
+      }
+      break;
+    }
     if (a === "type" && driver.gnome && !(await driver.typable(s.text)))
       // Terminals paste from the selection, other apps from the clipboard.
       await paste(s.text, {
@@ -993,7 +1028,7 @@ function connect() {
   let settled;
   function prepare() {
     if (!reviewing() && visibility.park()) {
-      tray.setToolTip(voice ? listeningTip() : tr("Opensky · Working"));
+      tray.setToolTip(voice ? listeningTip() : tr("Yodha · Working"));
       settled = delay(55);
     }
   }
@@ -1008,7 +1043,13 @@ function connect() {
     audioEnabled: !!config.routerAudio,
     localVoice: mode === "chatgpt" && !!config.localVoice,
     language: languageCode(config.language),
-    preferences: [languageInstructions(config.language), config.preferences]
+    preferences: [
+      languageInstructions(config.language),
+      mode === "gemini" && config.wakePhrase
+        ? "Wake phrase enabled: Respond to spoken requests only when the utterance begins with 'Hi Yodha'. If the phrase is said by itself, reply 'I'm here. What can I do?' Continue the request following the phrase without requiring it again. Ignore other speech and never take action until addressed with this phrase."
+        : "",
+      config.preferences,
+    ]
       .filter(Boolean)
       .join("\n"),
     cancel,
@@ -1027,6 +1068,8 @@ function connect() {
     act: (steps, localOnly) =>
       act(steps, !!localOnly && !steps.some((s) => needsReview(s))),
     done: finish,
+    outputAudio: (chunk) => ui("audioOutput", chunk),
+    cancelOutputAudio: () => ui("audioCancel"),
     preview: () => visibility?.restore(),
     error: (message) => {
       stop(message);
@@ -1297,7 +1340,7 @@ async function waylandCommand(event, input) {
       else mark(step);
     } else {
       if (previous?.error) throw previous.error;
-      if (!previous) throw Error("Focus a window before opening Opensky.");
+      if (!previous) throw Error("Focus a window before opening Yodha.");
       await wayland.send(step, previous, guard.signal, () => {
         if (!bar.isFocused() || !previous)
           throw Error("Paused · The target changed. Ask again.");
@@ -1568,10 +1611,10 @@ else
         .createFromPath(path.join(__dirname, "../assets/tray.png"))
         .resize({ width: 18, height: 18 }),
     );
-    tray.setToolTip("Opensky");
+    tray.setToolTip("Yodha");
     tray.setContextMenu(
       Menu.buildFromTemplate([
-        { label: tr("Show Opensky"), click: show },
+        { label: tr("Show Yodha"), click: show },
         { label: tr("Stop"), click: () => stop() },
         {
           label: tr("Check for Updates…"),
@@ -1579,7 +1622,7 @@ else
           click: () => updates.check(),
         },
         { type: "separator" },
-        { label: tr("Quit Opensky"), click: () => app.quit() },
+        { label: tr("Quit Yodha"), click: () => app.quit() },
       ]),
     );
     tray.on("click", show);

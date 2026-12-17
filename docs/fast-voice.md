@@ -1,6 +1,6 @@
 # How I got a page to scroll in 266 ms
 
-When I say “scroll down”, my computer already knows which window has focus. Sending a picture of it to a model adds a round trip. I let Whisper start transcribing the command during the pause at the end of my sentence. By the time Opensky decides I’ve stopped speaking, the words are usually ready.
+When I say “scroll down”, my computer already knows which window has focus. Sending a picture of it to a model adds a round trip. I let Whisper start transcribing the command during the pause at the end of my sentence. By the time Yodha decides I’ve stopped speaking, the words are usually ready.
 
 **266 ms** was the median time from the last voiced audio block to the first changed pixels in my test window. I had ChatGPT connected and GPT-6.1 Terra selected. **Whisper alone took 267 ms.** Neither set of scrolls called a vision model. I wouldn't buy an API key to speed up a scroll.
 
@@ -8,7 +8,7 @@ When I say “scroll down”, my computer already knows which window has focus. 
 
 ## Choose a setup
 
-[Opensky 0.8.0](../README.md#download) includes the setup guide and local speech with ChatGPT. If you have an older version, choose **Check for Updates** in the tray.
+[Yodha 0.8.0](../README.md#download) includes the setup guide and local speech with ChatGPT. If you have an older version, choose **Check for Updates** in the tray.
 
 Open **Settings → Connection → Help me choose**. Pick a goal, review the suggested model, then choose **Review setup**. You can change the model before saving. The guide checks connection details without using your camera, microphone or desktop. It won’t install a model or enable automatic listening.
 
@@ -25,7 +25,7 @@ In my [changing-screen test](latency.md), Gemini 4 Live took a median **1.31 sec
 
 ### I have a ChatGPT subscription and want quick commands
 
-1. [Sign in to Codex with ChatGPT](https://developers.openai.com/codex/auth/) or choose **ChatGPT subscription · Codex → Sign in** in Opensky.
+1. [Sign in to Codex with ChatGPT](https://developers.openai.com/codex/auth/) or choose **ChatGPT subscription · Codex → Sign in** in Yodha.
 2. [Start Whisper](#start-whisper) and leave it running. In the guide choose **Quick commands with my ChatGPT plan** and check for **Whisper ready**.
 3. Review **Use local Whisper for voice** and the suggested model. I used [GPT-6.1 Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra). If it’s missing, use a vision model in your account’s list. Whisper provides the transcript, so the model can work without audio input.
 4. Choose your spoken language, save, then allow microphone and desktop access. With a long page open, try “scroll down” and “a little more”. For a visual request try “what does this warning mean?”
@@ -49,17 +49,17 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-Setup builds whisper.cpp and downloads the multilingual `base` weights (148 MB). The default address is `127.0.0.1:8178`. If your server uses another port, set `OPENSKY_WHISPER_PORT` for Opensky too. If you see **Text only**, check the server and your language, then click **Refresh**. [More local setup help](local.md#add-voice-with-whisper)
+Setup builds whisper.cpp and downloads the multilingual `base` weights (148 MB). The default address is `127.0.0.1:8178`. If your server uses another port, set `OPENSKY_WHISPER_PORT` for Yodha too. If you see **Text only**, check the server and your language, then click **Refresh**. [More local setup help](local.md#add-voice-with-whisper)
 
 ## What happens during the pause?
 
-![Two routes through Opensky. Local speech recognition starts during the pause and either runs a built-in action or asks a model. Gemini Live streams audio and samples the screen while acting.](voice-paths.svg)
+![Two routes through Yodha. Local speech recognition starts during the pause and either runs a built-in action or asks a model. Gemini Live streams audio and samples the screen while acting.](voice-paths.svg)
 
 The [speech detector](../app/speech.js) works in 20 ms blocks. On the local speech path it needs 13 quiet blocks to end a command. Six blocks in, it can start Whisper. That gives transcription **140 ms** to run while the detector waits for the rest of the pause.
 
-If you keep talking, Opensky discards that early attempt. It tries at most twice per utterance, only on clips up to three seconds long. Stop cancels pending work. Once the pause ends, a [recognized command](commands.md) goes straight to the desktop controller. Anything else takes the model route. Whisper can still mishear a command, so stay at the keyboard.
+If you keep talking, Yodha discards that early attempt. It tries at most twice per utterance, only on clips up to three seconds long. Stop cancels pending work. Once the pause ends, a [recognized command](commands.md) goes straight to the desktop controller. Anything else takes the model route. Whisper can still mishear a command, so stay at the keyboard.
 
-[OpenAI’s Skydive](https://openai.com/index/meet-skydive/) streams voice and screen video while it acts. In Opensky, [Gemini Live](../app/gemini.js) comes closest. The microphone stays live, background samples go out about once a second when the screen changes, and tool feedback can include a fresh image. The [ChatGPT route](../app/codex.js) uses a screenshot when the model needs one. A change between samples can cost time. The local scrolling shortcut avoids that wait entirely.
+[OpenAI’s Skydive](https://openai.com/index/meet-skydive/) streams voice and screen video while it acts. In Yodha, [Gemini Live](../app/gemini.js) comes closest. The microphone stays live, background samples go out about once a second when the screen changes, and tool feedback can include a fresh image. The [ChatGPT route](../app/codex.js) uses a screenshot when the model needs one. A change between samples can cost time. The local scrolling shortcut avoids that wait entirely.
 
 ## How I measured it
 
@@ -80,9 +80,9 @@ Both medians fall in my **200–300 ms** target range for a familiar voice short
 
 ## Run the test
 
-To inspect the published data without a microphone, model, key or network connection, run `npm run results` from the Opensky checkout.
+To inspect the published data without a microphone, model, key or network connection, run `npm run results` from the Yodha checkout.
 
-For a fresh run, [start Whisper](#start-whisper), then in a second terminal use the [Opensky source checkout](../README.md#build-from-source).
+For a fresh run, [start Whisper](#start-whisper), then in a second terminal use the [Yodha source checkout](../README.md#build-from-source).
 
 ```sh
 npm ci

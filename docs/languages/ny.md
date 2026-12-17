@@ -1,20 +1,20 @@
 [← Zilankhulo](README.md) · Chichewa · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Yodha"></a>
 </p>
 
-# Opensky — Pulogalamu yabwino kwambiri ya khodi yotseguka yolowa m’malo mwa OpenAI Skydive
+# Yodha — Pulogalamu yabwino kwambiri ya khodi yotseguka yolowa m’malo mwa OpenAI Skydive
 
-**Opensky ndi wothandizira wa AI waulere pa macOS, Windows ndi Linux.** Muuzeni ndi mawu kapena pomulembera kuti atsegule mapulogalamu, adine mabatani ndi kulemba m’mawindo osiyanasiyana. Gwiritsani ntchito [ChatGPT](#connections) kudzera mu Codex kapena sankhani [Gemini Live](#connections). Popanda intaneti, gwiritsani ntchito [Ollama](#local) ndi [Whisper](#local).
+**Yodha ndi wothandizira wa AI waulere pa macOS, Windows ndi Linux.** Muuzeni ndi mawu kapena pomulembera kuti atsegule mapulogalamu, adine mabatani ndi kulemba m’mawindo osiyanasiyana. Gwiritsani ntchito [ChatGPT](#connections) kudzera mu Codex kapena sankhani [Gemini Live](#connections). Popanda intaneti, gwiritsani ntchito [Ollama](#local) ndi [Whisper](#local).
 
-**[Tsitsani pulogalamu](#download)** · [Kugula polankhula · 33 s](https://saadkamal.github.io/opensky/#demo) · [Kuyamba kugwiritsa ntchito](#quick-start) · [Kuyerekezera Opensky ndi OpenAI Skydive](#compare)
+**[Tsitsani pulogalamu](#download)** · [Kugula polankhula · 33 s](https://saadkamal.github.io/opensky/#demo) · [Kuyamba kugwiritsa ntchito](#quick-start) · [Kuyerekezera Yodha ndi OpenAI Skydive](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="Kugula polankhula · 33 s"></a>
 </p>
 
-**“Ungandionetse zimene ogula ananena?”** Opensky yazindikira kuti ndemanga imodzi yokha pa tsamba la kamera yapinki ikunena za kamera yoyera.
+**“Ungandionetse zimene ogula ananena?”** Yodha yazindikira kuti ndemanga imodzi yokha pa tsamba la kamera yapinki ikunena za kamera yoyera.
 
 [Malamulo a m’kompyuta](#commands) · [Sankhani kulumikiza](#connections) · [Mitundu yoyenda m’kompyuta](#local) · [Liwiro la mayankho](#latency) · [Mtengo](#costs) · [Mangani ndi khodi](#build-from-source)
 
@@ -22,11 +22,11 @@
 
 ## Tsitsani pulogalamu
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Yodha 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Makina | Tsitsani pulogalamu | Kuyika |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Tsegulani DMG ndi kukokera Opensky ku **Applications**. |
+| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Tsegulani DMG ndi kukokera Yodha ku **Applications**. |
 | Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Yambitsani `Setup.exe`. Pa ZIP, tulutsani chikwatu chonse ndi kutsegula `Opensky.exe`. |
 | Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Ikani [zida za pa desiki](../linux.md), tulutsani mafayilo ndi kuyambitsa `./opensky`. Kuti muyambitse AppImage (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
 
@@ -43,10 +43,10 @@ Onani zosintha mu **Settings → Preferences → Check for Updates** kapena pa t
 ## Kuyamba kugwiritsa ntchito
 
 1. Poyesa popanda akaunti, sankhani **Skip for now**. Lembani `label Moni` ndipo dinani <kbd>Enter</kbd>. “Moni” ioneka pa sikirini. Lembani `open downloads` kuti mutsegule foda ya Downloads.
-2. Kuti mulankhule kapena kufunsa za chophimba, tsegulani **Settings → Connection** ndipo sankhani **Voice** kapena **Live audio + video**. Ndi kiyi ya Google AI Studio, Gemini 4 Live imabwera poyamba. Opensky ikhoza kupeza kulowa kwa ChatGPT mu Codex. Dinani **Continue → Check all permissions**. Pa Mac lolani **Accessibility** ndi **Screen Recording**, kenako tsegulaninso mukafunsidwa. Lolani **Microphone** pa mawu. Windows siyilamulira mawindo okhala ndi ufulu wa woyang’anira. Linux imayang’ana zida.
-3. Sankhani **Start listening** kapena **Use text only**. Pa mtundu wolemba, dinani **Save changes**. Wopereka ndi mtundu amaoneka pansi pa malo olembera. Tsegulani bala ndi <kbd>Ctrl</kbd> + <kbd>Space</kbd> kapena **Show Opensky** pa thireyi. Bala imabisika pogwira ntchito. Yang’anani **Preferences** ngati pali vuto ndi njira yachidule.
+2. Kuti mulankhule kapena kufunsa za chophimba, tsegulani **Settings → Connection** ndipo sankhani **Voice** kapena **Live audio + video**. Ndi kiyi ya Google AI Studio, Gemini 4 Live imabwera poyamba. Yodha ikhoza kupeza kulowa kwa ChatGPT mu Codex. Dinani **Continue → Check all permissions**. Pa Mac lolani **Accessibility** ndi **Screen Recording**, kenako tsegulaninso mukafunsidwa. Lolani **Microphone** pa mawu. Windows siyilamulira mawindo okhala ndi ufulu wa woyang’anira. Linux imayang’ana zida.
+3. Sankhani **Start listening** kapena **Use text only**. Pa mtundu wolemba, dinani **Save changes**. Wopereka ndi mtundu amaoneka pansi pa malo olembera. Tsegulani bala ndi <kbd>Ctrl</kbd> + <kbd>Space</kbd> kapena **Show Yodha** pa thireyi. Bala imabisika pogwira ntchito. Yang’anani **Preferences** ngati pali vuto ndi njira yachidule.
 
-Pa Mac, sankhani **Settings → Permissions → Microphone → Allow**. Ngati chilolezo chakanidwa, lolani Opensky mu **Privacy & Security → Microphone** ya macOS, tulukani mu pulogalamuyi ndi kuitsegulanso.
+Pa Mac, sankhani **Settings → Permissions → Microphone → Allow**. Ngati chilolezo chakanidwa, lolani Yodha mu **Privacy & Security → Microphone** ya macOS, tulukani mu pulogalamuyi ndi kuitsegulanso.
 
 ### Gwiritsani ntchito chilankhulo chanu
 
@@ -75,7 +75,7 @@ Dinani **Stop** pa bala kapena pa thireyi kutha kugawana musanalembe. <kbd>Esc</
 
 ## Kugula polankhula
 
-Mu vidiyo Opensky inapeza Instax Mini 13 yapinki ku JB Hi-Fi, inatsegula ndemanga, kenako inaika kamera m’ngolo itapemphedwa. Mayeso pa Linux ndi GPT-6.3 Astra mu **Fast** anatenga masekondi 73. Nthawi yodikirira inadulidwa, ndipo mawu ofotokozera ndi nyimbo zinawonjezedwa.
+Mu vidiyo Yodha inapeza Instax Mini 13 yapinki ku JB Hi-Fi, inatsegula ndemanga, kenako inaika kamera m’ngolo itapemphedwa. Mayeso pa Linux ndi GPT-6.3 Astra mu **Fast** anatenga masekondi 73. Nthawi yodikirira inadulidwa, ndipo mawu ofotokozera ndi nyimbo zinawonjezedwa.
 
 [![Kugula polankhula · 33 s](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
@@ -85,7 +85,7 @@ Mu vidiyo Opensky inapeza Instax Mini 13 yapinki ku JB Hi-Fi, inatsegula ndemang
 
 [**3:40 · 2048 → LibreOffice → Excalidraw → chithunzi chatsopano cha pa desiki**](https://saadkamal.github.io/opensky/#stargazing)
 
-### Mawindo a Opensky
+### Mawindo a Yodha
 
 | Lamulo | Voice |
 | --- | --- |
@@ -97,9 +97,9 @@ Mu vidiyo Opensky inapeza Instax Mini 13 yapinki ku JB Hi-Fi, inatsegula ndemang
 
 <a id="compare"></a>
 
-## Kuyerekezera Opensky ndi OpenAI Skydive
+## Kuyerekezera Yodha ndi OpenAI Skydive
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Yodha | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | Tsitsani pulogalamu | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | Sankhani kulumikiza | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -109,9 +109,9 @@ Mu vidiyo Opensky inapeza Instax Mini 13 yapinki ku JB Hi-Fi, inatsegula ndemang
 
 **Kodi ndingalamule ndi mawu popanda intaneti?** Inde. Tsitsani modeli yomvetsa zithunzi ndi Whisper ya zilankhulo zambiri. Yendetsani zonse ziwiri pa kompyuta yanu ndipo zimitsani ntchito za cloud za Ollama. [Mitundu yoyenda m’kompyuta](#local)
 
-**Kodi ndingapemphe Opensky kuchita chiyani?** “Ndionetse batani lozimitsira maikolofoni.”
+**Kodi ndingapemphe Yodha kuchita chiyani?** “Ndionetse batani lozimitsira maikolofoni.”
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Yodha vs. OpenAI Skydive (English)](../../README.md#yodha-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -173,13 +173,13 @@ Pa M3 Max ya 48 GB, Whisper yokonzeka inapempha kusuntha pa 369 ms kuchokera ku 
 | Qwen3-VL 4B · Ollama | 2.33 s | 7/7 |
 | Qwen3-VL 8B · Ollama | 4.94 s | 7/7 |
 
-[Opensky](https://saadkamal.github.io/opensky/inside-opensky/) · [Gemini Live](../latency.md) · [Whisper](../benchmarks/whisper.md) · [CSV / JSON](../benchmarks/)
+[Yodha](https://saadkamal.github.io/opensky/inside-opensky/) · [Gemini Live](../latency.md) · [Whisper](../benchmarks/whisper.md) · [CSV / JSON](../benchmarks/)
 
 <a id="costs"></a>
 
 ## Mtengo
 
-Opensky ndi yaulere. Malamulo ndi mitundu ya m’kompyuta zilibe mtengo wa API. ChatGPT imagwiritsa ntchito gawo la Codex. Kuyerekezera kwa USD kuli ndi malamulo 30 a masekondi 6 mu ola, chochita ndi kutsatira pa lamulo, ndi gawo latsopano pa malamulo atatu. Mizere ya Gemini Live imasiyana ndi nthawi yogawana.
+Yodha ndi yaulere. Malamulo ndi mitundu ya m’kompyuta zilibe mtengo wa API. ChatGPT imagwiritsa ntchito gawo la Codex. Kuyerekezera kwa USD kuli ndi malamulo 30 a masekondi 6 mu ola, chochita ndi kutsatira pa lamulo, ndi gawo latsopano pa malamulo atatu. Mizere ya Gemini Live imasiyana ndi nthawi yogawana.
 
 | Kulumikiza | 1 h | 5 h | 8 h |
 | --- | --- | --- | --- |
@@ -217,4 +217,4 @@ Yendetsani `npm run check` poyesa popanda intaneti, `npm run smoke` poyesa choph
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md) · [`app/commands.js`](../../app/commands.js) · [`app/main.js`](../../app/main.js) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml) · [MIT](../../LICENSE) · [Demo](../../demo/README.md#credits)
 
-Opensky ndi ntchito yodziyimira yokha yokhala ndi layisensi ya MIT. Mungagwiritse ntchito, kusintha kapena kupanga kope lanu. Akaunti ya Opensky kapena seva yachinsinsi sifunika. Mitundu ndi mautumiki ena ali ndi malamulo awo. Ufulu wa olemba 2026 Saad Kamal ndi othandizira Opensky.
+Yodha ndi ntchito yodziyimira yokha yokhala ndi layisensi ya MIT. Mungagwiritse ntchito, kusintha kapena kupanga kope lanu. Akaunti ya Yodha kapena seva yachinsinsi sifunika. Mitundu ndi mautumiki ena ali ndi malamulo awo. Ufulu wa olemba 2026 Saad Kamal ndi othandizira Yodha.

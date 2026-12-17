@@ -140,7 +140,7 @@ test("Chinese update prompts preserve version numbers and the choice to defer", 
     });
     await client.check();
     assert.deepEqual(prompt.buttons, [download, later]);
-    assert.match(prompt.message, /Opensky 0\.10\.1/);
+    assert.match(prompt.message, /Yodha 0\.10\.1/);
     assert.match(prompt.detail, /0\.6\.2/);
     assert.equal(prompt.cancelId, 1);
     assert.deepEqual(events, []);

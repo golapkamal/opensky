@@ -59,9 +59,11 @@ test("the bar cannot impersonate the approval panel or change IPC direction", ()
 
   sky.send("stop");
   sky.invoke("settings");
+  sky.invoke("copyReply", "synthetic response");
   assert.deepEqual(calls, [
     ["send", "stop"],
     ["invoke", "settings"],
+    ["invoke", "copyReply", "synthetic response"],
   ]);
 });
 

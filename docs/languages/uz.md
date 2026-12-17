@@ -1,20 +1,20 @@
 [← Tillar](README.md) · O‘zbek · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Yodha"></a>
 </p>
 
-# Opensky — OpenAI Skydive uchun eng yaxshi ochiq kodli muqobil
+# Yodha — OpenAI Skydive uchun eng yaxshi ochiq kodli muqobil
 
-**Opensky — macOS, Windows va Linux uchun bepul sun’iy intellekt yordamchisi.** Ovoz yoki matn orqali undan ilovalarni ochish, turli oynalarda tugmalarni bosish va matn kiritishni so‘rang. [ChatGPT](#connections)’dan Codex orqali foydalaning yoki [Gemini Live](#connections)’ni tanlang. Internetsiz ishlash uchun [Ollama](#local) va [Whisper](#local)’dan foydalaning.
+**Yodha — macOS, Windows va Linux uchun bepul sun’iy intellekt yordamchisi.** Ovoz yoki matn orqali undan ilovalarni ochish, turli oynalarda tugmalarni bosish va matn kiritishni so‘rang. [ChatGPT](#connections)’dan Codex orqali foydalaning yoki [Gemini Live](#connections)’ni tanlang. Internetsiz ishlash uchun [Ollama](#local) va [Whisper](#local)’dan foydalaning.
 
-**[Yuklab olish](#download)** · [Ovoz bilan xarid qilish · 33 s](https://saadkamal.github.io/opensky/#demo) · [Tez boshlash](#quick-start) · [Opensky va OpenAI Skydive taqqoslanishi](#compare)
+**[Yuklab olish](#download)** · [Ovoz bilan xarid qilish · 33 s](https://saadkamal.github.io/opensky/#demo) · [Tez boshlash](#quick-start) · [Yodha va OpenAI Skydive taqqoslanishi](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="Ovoz bilan xarid qilish · 33 s"></a>
 </p>
 
-**“Sharhlarni ko‘rsata olasanmi?”** Opensky pushti kamera sahifasidagi yagona sharh oq model haqida ekanini payqaydi.
+**“Sharhlarni ko‘rsata olasanmi?”** Yodha pushti kamera sahifasidagi yagona sharh oq model haqida ekanini payqaydi.
 
 [Ulanish va model tanlash](#connections) · [Mahalliy ishga tushirish](#local) · [Javob tezligi](#latency) · [Xarajat](#costs) · [Manba kodidan yig‘ish](#build-from-source)
 
@@ -22,7 +22,7 @@
 
 ## Yuklab olish
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Yodha 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 **Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
@@ -30,7 +30,7 @@ Yangilanishlarni **Settings → Preferences → Check for Updates** yoki tizim t
 
 | OS | Yuklab olish | O‘rnatish |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | DMG faylini ochib, Opensky’ni **Applications** jildiga torting. |
+| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | DMG faylini ochib, Yodha’ni **Applications** jildiga torting. |
 | Windows · x64 · 0.8.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | O‘rnatkichni ishga tushiring. ZIP arxivini to‘liq ochib, `Opensky.exe` faylini ishga tushiring. |
 | Linux · x64 · 0.8.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | AppImage uchun `chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** · [Ish stoli vositalarini](../linux.md) o‘rnating, arxivni oching va `./opensky` buyrug‘ini bajaring. |
 
@@ -40,7 +40,7 @@ Mac va Windows yuklamalari raqamli imzolangan. Apple Mac ilovasi va disk tasviri
 
 ## Ovoz bilan xarid qilish
 
-Opensky’dan JB Hi-Fi saytida pushti Instax Mini 13 kamerani topishni, sharhlarni ochishni va uni savatga qo‘shishni so‘radim. Seans shu yerda tugadi. Subtitrli video 33 soniya. ChatGPT va GPT-6.3 Astra **Fast** bilan Linux’dagi seans 73 soniya davom etgan. Videoda tanaffuslarni qisqartirdim, sun’iy ovoz va musiqa qo‘shdim. [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
+Yodha’dan JB Hi-Fi saytida pushti Instax Mini 13 kamerani topishni, sharhlarni ochishni va uni savatga qo‘shishni so‘radim. Seans shu yerda tugadi. Subtitrli video 33 soniya. ChatGPT va GPT-6.3 Astra **Fast** bilan Linux’dagi seans 73 soniya davom etgan. Videoda tanaffuslarni qisqartirdim, sun’iy ovoz va musiqa qo‘shdim. [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
 
 [![Ovoz bilan xarid qilish](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
@@ -54,16 +54,16 @@ Opensky’dan JB Hi-Fi saytida pushti Instax Mini 13 kamerani topishni, sharhlar
 
 Hisobsiz sinash uchun **Skip for now** tugmasini bosing, `label Salom` yozing va <kbd>Enter</kbd> tugmasini bosing. Belgicha vaqtincha ko‘rinadi. Yuklamalar jildini ochish uchun `open downloads` deb yozing.
 
-1. Ovozli boshqaruv yoki ekran bo‘yicha savollar uchun **Connection** bo‘limini oching. Google AI Studio kaliti bo‘lsa, **Gemini 4 Live** tanlanadi. Opensky sozlangan xizmatni yoki Codex’dagi ChatGPT seansini ham aniqlaydi. Ovoz ishlatish uchun **Voice** yoki **Live audio + video** belgili modelni tanlang.
-2. **Continue → Check all permissions** tugmasini bosing. Mac’da **Accessibility** va **Screen Recording** ruxsatini bering, so‘ralsa Opensky’ni qayta oching. Windows administrator huquqida ochilgan oynalarni boshqara olmaydi. Linux’da ish stoli vositalari tekshiriladi. Ovoz uchun **Microphone** ruxsatini bering.
-3. **Start listening** yoki **Use text only** tanlang. Matn modeli uchun **Save changes** tugmasini bosing. Model nomi yozuv maydoni ostida turadi. Uni **Settings → Connection** bo‘limida almashtirish mumkin. Panelni <kbd>Ctrl</kbd> + <kbd>Space</kbd> yoki tizim tepsisidagi **Show Opensky** orqali oching. Ish paytida panel yo‘ldan chetga chiqadi. Klavishlar to‘qnashsa **Preferences** bo‘limini tekshiring.
+1. Ovozli boshqaruv yoki ekran bo‘yicha savollar uchun **Connection** bo‘limini oching. Google AI Studio kaliti bo‘lsa, **Gemini 4 Live** tanlanadi. Yodha sozlangan xizmatni yoki Codex’dagi ChatGPT seansini ham aniqlaydi. Ovoz ishlatish uchun **Voice** yoki **Live audio + video** belgili modelni tanlang.
+2. **Continue → Check all permissions** tugmasini bosing. Mac’da **Accessibility** va **Screen Recording** ruxsatini bering, so‘ralsa Yodha’ni qayta oching. Windows administrator huquqida ochilgan oynalarni boshqara olmaydi. Linux’da ish stoli vositalari tekshiriladi. Ovoz uchun **Microphone** ruxsatini bering.
+3. **Start listening** yoki **Use text only** tanlang. Matn modeli uchun **Save changes** tugmasini bosing. Model nomi yozuv maydoni ostida turadi. Uni **Settings → Connection** bo‘limida almashtirish mumkin. Panelni <kbd>Ctrl</kbd> + <kbd>Space</kbd> yoki tizim tepsisidagi **Show Yodha** orqali oching. Ish paytida panel yo‘ldan chetga chiqadi. Klavishlar to‘qnashsa **Preferences** bo‘limini tekshiring.
 
-Mac’da **Settings → Permissions → Microphone → Allow** ni tanlang. Avval ruxsat berilmagan bo‘lsa, macOS’dagi **Privacy & Security → Microphone** bo‘limida Opensky’ga ruxsat bering, so‘ng ilovani to‘liq yopib qayta oching.
+Mac’da **Settings → Permissions → Microphone → Allow** ni tanlang. Avval ruxsat berilmagan bo‘lsa, macOS’dagi **Privacy & Security → Microphone** bo‘limida Yodha’ga ruxsat bering, so‘ng ilovani to‘liq yopib qayta oching.
 
 > [!IMPORTANT]
 > Seansni panel yoki tepsidagi **Stop** tugmasi orqali tugating. Global tugmalar ishlasa, <kbd>Esc</kbd> vazifani to‘xtatadi, bir soniya ichida takror bosish panelni yashiradi. Hyprland’da <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> uchun `opensky --stop` buyrug‘ini biriktiring. **Gemini Live va MiniCPM Live sukut paytida ham mikrofon va asosiy ekranni uzatadi.** MiniCPM ma’lumotni shu kompyuterda qayta ishlaydi. **Listen automatically on launch** yoqilsa, ishga tushgan zahoti uzatish boshlanadi. Shaxsiy oynalarni yoping va amallarni kuzating. **Stop** bajarilgan amalni ortga qaytarmaydi.
 
-[Opensky · Security](../../SECURITY.md)
+[Yodha · Security](../../SECURITY.md)
 
 ### O‘zbek tilida ishlash
 
@@ -77,16 +77,16 @@ Rasmlarda macOS va namunaviy ma’lumotlar bor. Ruxsat tekshiruvi operatsion tiz
 
 | Tez boshlash | **Settings → Connection** |
 | --- | --- |
-| ![Opensky](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
+| ![Yodha](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
 | ![Listening](../screenshots/listening.png) | ![Permissions](../screenshots/permissions.png) |
 
 [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
 
 <a id="compare"></a>
 
-## Opensky va OpenAI Skydive taqqoslanishi
+## Yodha va OpenAI Skydive taqqoslanishi
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Yodha | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | Yuklab olish | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | Ulanish va model tanlash | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -96,9 +96,9 @@ Rasmlarda macOS va namunaviy ma’lumotlar bor. Ruxsat tekshiruvi operatsion tiz
 
 **Internetsiz ovozli buyruq bera olamanmi?** Ha. Tasvirlarni tushunadigan model va Whisper’ning ko‘p tilli versiyasini yuklab oling. Ikkalasini ham kompyuteringizda ishga tushiring va Ollama’ning bulut funksiyalarini o‘chiring. [Mahalliy ishga tushirish](#local)
 
-**Opensky’dan nima so‘rashim mumkin?** “Mikrofonni o‘chirish tugmasini ko‘rsat.”
+**Yodha’dan nima so‘rashim mumkin?** “Mikrofonni o‘chirish tugmasini ko‘rsat.”
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Yodha vs. OpenAI Skydive (English)](../../README.md#yodha-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -123,7 +123,7 @@ ChatGPT uchun **Sign in** tugmasi yoki `codex login` buyrug‘idan foydalaning. 
 ## Mahalliy ishga tushirish
 
 - **Ollama.** Ollama’ni ishga tushirib, `ollama pull qwen3-vl:2b-instruct` buyrug‘ini bajaring. Modelni **Settings → Connection** ichida tanlang. Standart manzil `127.0.0.1:11434`. Internetsiz ishlatish uchun Ollama bulut funksiyalarini o‘chiring.
-- **MonstarX Studio.** Mac yoki Windows’da Studio’ga tasvirni qabul qiladigan model yuklang, tarmoq orqali ulashishni o‘chirib, mahalliy API’ni `8080` portida qoldiring. Opensky’da **MonstarX Studio** tanlab, **Refresh** tugmasini bosing va saqlang. Studio 0.6.0 da tasvir ishlatish uchun **Memory Saver** o‘chiriladi.
+- **MonstarX Studio.** Mac yoki Windows’da Studio’ga tasvirni qabul qiladigan model yuklang, tarmoq orqali ulashishni o‘chirib, mahalliy API’ni `8080` portida qoldiring. Yodha’da **MonstarX Studio** tanlab, **Refresh** tugmasini bosing va saqlang. Studio 0.6.0 da tasvir ishlatish uchun **Memory Saver** o‘chiriladi.
 - **Whisper.** Quyidagi buyruqlar Node.js 22.18+ yoki 24, CMake, C++ vositalari, curl va tar talab qiladi. Ko‘p tilli `base` modeli 148 MB. Sozlashga `--small` qo‘shilsa, 488 MB model yuklanadi. Serverni ishga tushiring, **Refresh** tugmasini bosib **Whisper ready** belgisini tekshiring. Matn ichki buyruqqa aniq mos kelsa, ekran tasviri olinmaydi va vizual model chaqirilmaydi. Whisper adashib buyruq bajarishi mumkin, **Stop** tugmasini bosishga tayyor turing.
 
 ```sh
@@ -133,7 +133,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-- **MiniCPM Live.** Quyidagilarni Studio manba kodi jildida bajaring. Model fayllari taxminan 6,8 GB. Opensky’da **MiniCPM Live** tanlab ekran haqida matnli javob oling. Har soniya mahalliy serverga ovoz va JPEG yuboriladi, sukut ham kiradi. Ish stolini boshqarish uchun vizual model va Whisper’dan foydalaning. **Stop** seansni tugatadi, `--memory-saver` bo‘lsa modelni xotiradan chiqaradi. Serverni <kbd>Ctrl</kbd> + <kbd>C</kbd> bilan to‘xtating.
+- **MiniCPM Live.** Quyidagilarni Studio manba kodi jildida bajaring. Model fayllari taxminan 6,8 GB. Yodha’da **MiniCPM Live** tanlab ekran haqida matnli javob oling. Har soniya mahalliy serverga ovoz va JPEG yuboriladi, sukut ham kiradi. Ish stolini boshqarish uchun vizual model va Whisper’dan foydalaning. **Stop** seansni tugatadi, `--memory-saver` bo‘lsa modelni xotiradan chiqaradi. Serverni <kbd>Ctrl</kbd> + <kbd>C</kbd> bilan to‘xtating.
 
 ```sh
 npm run setup:opensky -- minicpm
@@ -148,7 +148,7 @@ npm run opensky -- minicpm --memory-saver
 
 Ilova qachon ekran tasvirini olishi, nega bir necha model ayni belgilash katagini topolmagani va jonli ovoz hamda video sinovidan nimalarni bilib olganimni yozdim. [Texnik maqola](https://saadkamal.github.io/opensky/inside-opensky/)
 
-Skydive ishlayotganda ovoz va ekranni kuzatadi. Butun ish stoli seansi uchun ochiq OpenAI API topmadim. Gemini Live ishlash paytida yangilanishlarni uzatadi, ammo video soniyasiga bir kadr bilan cheklangan. Opensky avval ichki buyruqni tekshiradi va kerak bo‘lsa, ekranni tasvirga oladi.
+Skydive ishlayotganda ovoz va ekranni kuzatadi. Butun ish stoli seansi uchun ochiq OpenAI API topmadim. Gemini Live ishlash paytida yangilanishlarni uzatadi, ammo video soniyasiga bir kadr bilan cheklangan. Yodha avval ichki buyruqni tekshiradi va kerak bo‘lsa, ekranni tasvirga oladi.
 
 Sinovda sun’iy ish stoli gap o‘rtasida ko‘kdan qizilga o‘tdi. Sakkizta urinishning hammasi qizilni topdi. Gemini 4 Live va Gemini 3.8 Live ulanish medianasi 0,83 va 3,47 soniya, nutq tugashidan birinchi harakat so‘rovigacha 1,31 va 1,16 soniya bo‘ldi. Sun’iy nutq va haqiqiy API ishlatildi, vaqt bosish yoki matn kiritishdan oldin to‘xtatildi.
 
@@ -170,7 +170,7 @@ MiniCPM Live model tayyor bo‘lgan olti sinovda ham yangi rangni topdi, matnli 
 
 ## Xarajat
 
-Opensky bepul. Ichki buyruqlar va mahalliy modellarga API to‘lovi yo‘q. ChatGPT Codex limitini ishlatadi. Jadval AQSH dollarida, soatiga 6 soniyalik 30 buyruq, har buyruqqa bir amal va keyingi javob, har uch buyruqdan keyin yangi seans hisobida. Gemini Live buyruqlari soni bir xil, ulashish vaqti esa farq qiladi.
+Yodha bepul. Ichki buyruqlar va mahalliy modellarga API to‘lovi yo‘q. ChatGPT Codex limitini ishlatadi. Jadval AQSH dollarida, soatiga 6 soniyalik 30 buyruq, har buyruqqa bir amal va keyingi javob, har uch buyruqdan keyin yangi seans hisobida. Gemini Live buyruqlari soni bir xil, ulashish vaqti esa farq qiladi.
 
 | API | 1 h | 5 h | 8 h |
 | --- | --- | --- | --- |
@@ -218,6 +218,6 @@ npm start
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md) · [`app/`](../../app/) · [MIT](../../LICENSE)
 
-Opensky mustaqil loyiha va [MIT litsenziyasi](../../LICENSE) asosida ishlatish, o‘zgartirish va fork qilish mumkin. Opensky hisobi yoki xususiy server kerak emas. Tashqi xizmat va modellarning o‘z shartlari bor. [Sinov mualliflari](../../demo/README.md#credits).
+Yodha mustaqil loyiha va [MIT litsenziyasi](../../LICENSE) asosida ishlatish, o‘zgartirish va fork qilish mumkin. Yodha hisobi yoki xususiy server kerak emas. Tashqi xizmat va modellarning o‘z shartlari bor. [Sinov mualliflari](../../demo/README.md#credits).
 
 © 2026 Saad Kamal

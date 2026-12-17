@@ -1,20 +1,20 @@
 [← Kalbos](README.md) · lietuvių · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Yodha"></a>
 </p>
 
-# Opensky — Geriausia atvirojo kodo alternatyva „OpenAI Skydive“
+# Yodha — Geriausia atvirojo kodo alternatyva „OpenAI Skydive“
 
-**„Opensky“ – nemokamas DI pagalbininkas, skirtas „macOS“, „Windows“ ir „Linux“.** Balsu arba raštu paprašykite atidaryti programas, spustelėti mygtukus ar įvesti tekstą skirtinguose languose. Naudokite „[ChatGPT](#connections)“ per „Codex“ arba rinkitės „[Gemini Live](#connections)“. Be interneto galite dirbti su „[Ollama](#local)“ ir „[Whisper](#local)“.
+**„Yodha“ – nemokamas DI pagalbininkas, skirtas „macOS“, „Windows“ ir „Linux“.** Balsu arba raštu paprašykite atidaryti programas, spustelėti mygtukus ar įvesti tekstą skirtinguose languose. Naudokite „[ChatGPT](#connections)“ per „Codex“ arba rinkitės „[Gemini Live](#connections)“. Be interneto galite dirbti su „[Ollama](#local)“ ir „[Whisper](#local)“.
 
-**[Atsisiuntimas ir diegimas](#download)** · [Demonstracija · 33 s](https://saadkamal.github.io/opensky/#demo) · [Pirmasis paleidimas](#quick-start) · [„Opensky“ ir „OpenAI Skydive“ palyginimas](#compare)
+**[Atsisiuntimas ir diegimas](#download)** · [Demonstracija · 33 s](https://saadkamal.github.io/opensky/#demo) · [Pirmasis paleidimas](#quick-start) · [„Yodha“ ir „OpenAI Skydive“ palyginimas](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="Demonstracija · 33 s"></a>
 </p>
 
-**„Ar gali parodyti atsiliepimus?”** „Opensky“ pastebi, kad vienintelis atsiliepimas rožinio fotoaparato puslapyje yra apie baltą modelį.
+**„Ar gali parodyti atsiliepimus?”** „Yodha“ pastebi, kad vienintelis atsiliepimas rožinio fotoaparato puslapyje yra apie baltą modelį.
 
 [Ryšio pasirinkimas](#connections) · [Vietiniai modeliai](#local) · [Delsa ir architektūra](#latency) · [Išlaidos](#costs) · [Kompiliavimas iš pirminio kodo](#build-from-source)
 
@@ -22,11 +22,11 @@
 
 ## Atsisiuntimas ir diegimas
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Kompiliavimas iš pirminio kodo](#build-from-source)
+[Yodha 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Kompiliavimas iš pirminio kodo](#build-from-source)
 
 | Platforma | Atsisiųsti | Įstatymas |
 | --- | --- | --- |
-| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | „Mac“ kompiuteryje atverkite DMG failą ir nuvilkite „Opensky“ į aplanką **Applications**. |
+| macOS · Apple Silicon | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | „Mac“ kompiuteryje atverkite DMG failą ir nuvilkite „Yodha“ į aplanką **Applications**. |
 | Windows · x64 | [Setup.exe](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | „Windows“ sistemoje paleiskite `Setup.exe`. Jei norite naudoti nešiojamą ZIP adresą, ištraukite visą laptą ir paleiskite `Opensky.exe`. |
 | Linux · x64 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | **AppImage** — `chmod +x Opensky-0.8.0-linux-x64.AppImage` → `./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** — „Linux“ sistemoje įdiekite reikiamus įrankius, išpakuokite archyvą ir paleiskite `./opensky`. [Linux vadovas](../linux.md) |
 
@@ -40,9 +40,9 @@ Naujinių ieškokite per **Settings → Preferences → Check for Updates** arba
 
 ## Demonstracija
 
-[!["Opensky" prekyba balsais "Linux"](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
+[!["Yodha" prekyba balsais "Linux"](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
-Demonstracijoje „Opensky“ randa rožinį „Instax Mini 13“ parduotuvėje „JB Hi-Fi“, atveria apžvalgą ir paprašytas įdeda fotoaparatą į krepšelį. Įrašas padarytas „Linux“ sistemoje su „ChatGPT“ ir „GPT-6.3 Astra“ režimu **Fast**. Vykdymas truko 73 sekundes. 33 sekundžių klipe iškirptos pauzės, pridėtas sintetinis balsas ir muzika. [Žiūrėti su subtitrais](https://saadkamal.github.io/opensky/#demo) · [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
+Demonstracijoje „Yodha“ randa rožinį „Instax Mini 13“ parduotuvėje „JB Hi-Fi“, atveria apžvalgą ir paprašytas įdeda fotoaparatą į krepšelį. Įrašas padarytas „Linux“ sistemoje su „ChatGPT“ ir „GPT-6.3 Astra“ režimu **Fast**. Vykdymas truko 73 sekundes. 33 sekundžių klipe iškirptos pauzės, pridėtas sintetinis balsas ir muzika. [Žiūrėti su subtitrais](https://saadkamal.github.io/opensky/#demo) · [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
 
 [![Antroji demonstracija · 3:40 · 2048 → LibreOffice → Excalidraw → darbalaukio fonas](../demo/stargazing-preview.jpg)](https://saadkamal.github.io/opensky/#stargazing)
 
@@ -54,16 +54,16 @@ Demonstracijoje „Opensky“ randa rožinį „Instax Mini 13“ parduotuvėje 
 
 Jei norite išbandyti be paskyros, pasirinkite **Skip for now**, įrašykite `label Labas` ir paspauskite <kbd>Enter</kbd>. Ekrane trumpam pasirodys pasisveikinimas. Įveskite `open downloads`, kad atvertumėte atsisiuntimų aplanką.
 
-1. **Connection** — Pasirinkite teikėją ir modelį per pirminę sąranką arba skiltyje **Settings**. „Opensky“ gali aptikti esamą teikėją arba „ChatGPT“ prisijungimą per „Codex“. Nesant nustatymų, pirmiausia siūlomas „Gemini 4 Live“. Jei norite kalbėti, ieškokite **Voice** arba **Live audio + video**.
-2. **Continue → Check all permissions** — „Mac“ kompiuteryje suteikite **Accessibility** ir **Screen Recording** leidimus. Jei sistema prašo, atverkite „Opensky“ iš naujo. Kalbai leiskite naudoti **Microphone**. „Windows“ sistemoje programa nevaldo langų su padidintomis teisėmis. „Linux“ sistemoje ji tikrina įrankius.
+1. **Connection** — Pasirinkite teikėją ir modelį per pirminę sąranką arba skiltyje **Settings**. „Yodha“ gali aptikti esamą teikėją arba „ChatGPT“ prisijungimą per „Codex“. Nesant nustatymų, pirmiausia siūlomas „Gemini 4 Live“. Jei norite kalbėti, ieškokite **Voice** arba **Live audio + video**.
+2. **Continue → Check all permissions** — „Mac“ kompiuteryje suteikite **Accessibility** ir **Screen Recording** leidimus. Jei sistema prašo, atverkite „Yodha“ iš naujo. Kalbai leiskite naudoti **Microphone**. „Windows“ sistemoje programa nevaldo langų su padidintomis teisėmis. „Linux“ sistemoje ji tikrina įrankius.
 3. **Start listening** / **Use text only** — Pasirinkite balsą arba tekstą. Tekstinio modelio nustatymus išsaugokite mygtuku **Save changes**. Teikėjas ir modelis rodomi po įvesties laukeliu ir keičiami skiltyje **Settings → Connection**.
 
-„Mac“ kompiuteryje pasirinkite **Settings → Permissions → Microphone → Allow**. Jei anksčiau nesuteikėte prieigos, leiskite naudoti mikrofoną per „macOS“ nuostatas **Privacy & Security → Microphone**. Visiškai užverkite „Opensky“ ir paleiskite iš naujo.
+„Mac“ kompiuteryje pasirinkite **Settings → Permissions → Microphone → Allow**. Jei anksčiau nesuteikėte prieigos, leiskite naudoti mikrofoną per „macOS“ nuostatas **Privacy & Security → Microphone**. Visiškai užverkite „Yodha“ ir paleiskite iš naujo.
 
-<kbd>Ctrl</kbd> + <kbd>Space</kbd> / **Show Opensky** — Juostą atverkite klavišų deriniu arba sistemos dėklo meniu. Kol „Opensky“ dirba, juosta pasitraukia. Jei derinį naudoja kita programa, pakeiskite jį skiltyje **Preferences**.
+<kbd>Ctrl</kbd> + <kbd>Space</kbd> / **Show Yodha** — Juostą atverkite klavišų deriniu arba sistemos dėklo meniu. Kol „Yodha“ dirba, juosta pasitraukia. Jei derinį naudoja kita programa, pakeiskite jį skiltyje **Preferences**.
 
 > [!IMPORTANT]
-> **Stop** — Užbaikite seansą iš juostos arba sistemos dėklo meniu. „Gemini Live“ ir „MiniCPM Live“ perduoda mikrofono garsą ir pagrindinio ekrano vaizdą net tylos metu. „MiniCPM“ srautą apdoroja vietoje. **Listen automatically on launch** — Įjungus šį nustatymą bendrinimas prasideda vos paleidus „Opensky“. Užverkite langus su privačiais duomenimis ir stebėkite veiksmus. [Privatumas ir duomenų srautai](../../SECURITY.md)
+> **Stop** — Užbaikite seansą iš juostos arba sistemos dėklo meniu. „Gemini Live“ ir „MiniCPM Live“ perduoda mikrofono garsą ir pagrindinio ekrano vaizdą net tylos metu. „MiniCPM“ srautą apdoroja vietoje. **Listen automatically on launch** — Įjungus šį nustatymą bendrinimas prasideda vos paleidus „Yodha“. Užverkite langus su privačiais duomenimis ir stebėkite veiksmus. [Privatumas ir duomenų srautai](../../SECURITY.md)
 
 <kbd>Esc</kbd> — Paspaudę kartą sustabdysite vykdomą užduotį, o paspaudę dar kartą per sekundę paslėpsite juostą. „Omarchy“ naudokite vadove pateiktas slankiojo lango taisykles ir derinius. <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>O</kbd> / <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd> · `opensky --stop` · [Hyprland](../../packaging/omarchy/opensky.lua)
 
@@ -91,9 +91,9 @@ Jei norite išbandyti be paskyros, pasirinkite **Skip for now**, įrašykite `la
 Ilgesni prašymai priklauso nuo modelio. Naudokite daugiakalbį "Whisper", kai jis palaiko kalbą. Šlapimas gali klaidingai išgirsti kalbą ir pripažintas įsakymas gali veikti iš karto, todėl likite ant klaviatūros. [Whisper](../benchmarks/whisper.md)
 
 <table>
-<tr><td width="50%"><img src="../screenshots/command.png" alt="Opensky · command"></td><td width="50%"><img src="../screenshots/listening.png" alt="Opensky · listening"></td></tr>
+<tr><td width="50%"><img src="../screenshots/command.png" alt="Yodha · command"></td><td width="50%"><img src="../screenshots/listening.png" alt="Yodha · listening"></td></tr>
 <tr><td>Įrašykite prašymą</td><td>Paklausyk garsiai.</td></tr>
-<tr><td><img src="../screenshots/connect.png" alt="Opensky · Connection"></td><td><img src="../screenshots/permissions.png" alt="Opensky · Permissions"></td></tr>
+<tr><td><img src="../screenshots/connect.png" alt="Yodha · Connection"></td><td><img src="../screenshots/permissions.png" alt="Yodha · Permissions"></td></tr>
 <tr><td>Pasirinkite ryšį ir modelį</td><td>Patikrinkite kompiuterio ir mikrofono leidimus</td></tr>
 </table>
 
@@ -101,9 +101,9 @@ Ilgesni prašymai priklauso nuo modelio. Naudokite daugiakalbį "Whisper", kai j
 
 <a id="compare"></a>
 
-## „Opensky“ ir „OpenAI Skydive“ palyginimas
+## „Yodha“ ir „OpenAI Skydive“ palyginimas
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Yodha | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | Atsisiuntimas ir diegimas | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | Ryšio pasirinkimas | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -113,9 +113,9 @@ Ilgesni prašymai priklauso nuo modelio. Naudokite daugiakalbį "Whisper", kai j
 
 **Ar galiu valdyti balsu be interneto?** Taip. Atsisiųskite vaizdus suprantantį modelį ir daugiakalbę „Whisper“ versiją. Abu paleiskite savo kompiuteryje ir išjunkite „Ollama“ debesijos funkcijas. [Vietiniai modeliai](#local)
 
-**Ko galiu paprašyti „Opensky“?** „Parodyk mikrofono nutildymo mygtuką.”
+**Ko galiu paprašyti „Yodha“?** „Parodyk mikrofono nutildymo mygtuką.”
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Yodha vs. OpenAI Skydive (English)](../../README.md#yodha-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -135,7 +135,7 @@ Ilgesni prašymai priklauso nuo modelio. Naudokite daugiakalbį "Whisper", kai j
 | MonstarX Studio | Naudojasi šio kompiuterio "Studio" programoje įkrovtu matymo modeliu. [Whisper](../local.md#add-voice-with-whisper) · [MonstarX Studio](https://github.com/saadkamal/monstarx-studio) |
 | MiniCPM Live | Mikrofono garsą ir ekrano vaizdą apdoroja kompiuteryje. Atsako tekstu be antro modelio ar API rakto. [MiniCPM Live](../local.md#minicpm-live) |
 
-- **ChatGPT** — Opensky tvarko Kodeksą tarp prašymų. Pagal remiamus modelius, tokius kaip GPT-6.3 Astra, greitesnės nustatymas trumpina pauzę, kuria baigiasi įsakymas, nuo 360 iki 260 ms ir gali naudoti daugiau jūsų leidimo. Jei frazų intervalai ilgesni, naudokite standartinius "Codex" nustatymus. Nesėkmingas prašymas nekeičia į mokamą API sąskaitą. **Fast** · **Ultrafast** · **Use Codex settings**
+- **ChatGPT** — Yodha tvarko Kodeksą tarp prašymų. Pagal remiamus modelius, tokius kaip GPT-6.3 Astra, greitesnės nustatymas trumpina pauzę, kuria baigiasi įsakymas, nuo 360 iki 260 ms ir gali naudoti daugiau jūsų leidimo. Jei frazų intervalai ilgesni, naudokite standartinius "Codex" nustatymus. Nesėkmingas prašymas nekeičia į mokamą API sąskaitą. **Fast** · **Ultrafast** · **Use Codex settings**
 - **Gemini Live** — Pradėk dalintis su mikrofono valdikliu. Sustojimas baigia abu srautus. Teksto režimas siunčia nuotraukas, o atsakymai rodomi lentelėje.
 - **OpenAI Realtime** — Pasirinkite arba įveskite modelio ID. Išsaugotas modelis turi pirmenybę už aplinkos kintamąjį. `OPENSKY_MODEL`
 - **Vercel AI Gateway** — Skiltyje **Settings → Connection** įklijuokite API raktą ir pasirinkite modelį, palaikantį vaizdus ir įrankių iškvietimą. Kalbai paleiskite „Whisper“ ir spustelėkite **Refresh**. Garsas lieka kompiuteryje. Kai prireikia modelio, „Vercel“ ir pasirinktas teikėjas gauna išrašą ir ekrano kopijas. `provider/model` · **Refresh** · [Gemini 4 Neon Fast](https://vercel.com/ai-gateway/models/google/gemini-4-neon-fast)
@@ -145,10 +145,10 @@ Ilgesni prašymai priklauso nuo modelio. Naudokite daugiakalbį "Whisper", kai j
 
 ## Vietiniai modeliai
 
-Pirmiausia atsisiųsk modelį. Vietinės paslaugos veikia atskirai nuo "Opensky" ir gali veikti be interneto ar API mokesčių po įrengimo. Opensky prisijungia prie vietinės mašinos ir nekelia prie debesų teikėjo, jei vietinis serveris nepavyksta. [Visiškas vietinis įrengimo vadovas](../local.md)
+Pirmiausia atsisiųsk modelį. Vietinės paslaugos veikia atskirai nuo "Yodha" ir gali veikti be interneto ar API mokesčių po įrengimo. Yodha prisijungia prie vietinės mašinos ir nekelia prie debesų teikėjo, jei vietinis serveris nepavyksta. [Visiškas vietinis įrengimo vadovas](../local.md)
 
 - **Ollama** — Paleiskite „Ollama“ ir išjunkite debesijos funkcijas. Atsisiųskite modelį, palaikantį vaizdus, pasirinkite jį skiltyje **Settings → Connection → Ollama** ir išsaugokite. `ollama pull qwen3-vl:2b-instruct` · `127.0.0.1:11434`
-- **MonstarX Studio** — „Mac“ arba „Windows“ kompiuteryje įkelkite į „MonstarX Studio“ vaizdus palaikantį modelį, pavyzdžiui, 4 bitų „Qwen4 35B-A3B“. Tinklo bendrinimą palikite išjungtą. Pakeitę modelį, „Opensky“ spustelėkite **Refresh**. „Studio“ 0.6.0 versijoje vaizdams reikia išjungti **Memory Saver**. `127.0.0.1:8080`
+- **MonstarX Studio** — „Mac“ arba „Windows“ kompiuteryje įkelkite į „MonstarX Studio“ vaizdus palaikantį modelį, pavyzdžiui, 4 bitų „Qwen4 35B-A3B“. Tinklo bendrinimą palikite išjungtą. Pakeitę modelį, „Yodha“ spustelėkite **Refresh**. „Studio“ 0.6.0 versijoje vaizdams reikia išjungti **Memory Saver**. `127.0.0.1:8080`
 - **Whisper** — Toliau pateiktos komandos sukompiliuoja whisper.cpp ir atsisiunčia daugiakalbį `base` modelį (148 MB). Modelis `small` užima 488 MB. Reikia Node.js 22.18 arba naujesnės versijos, CMake, C++ įrankių, curl ir tar. Serveris išbandytas „Apple Silicon“. Pagalbinius serverius dar reikia išbandyti „Windows“ ir „Linux“ sistemose. `127.0.0.1:8178`
 
 ```sh
@@ -171,7 +171,7 @@ npm run opensky -- minicpm --memory-saver
 
 ## Delsa ir architektūra
 
-Opensky tiesiogiai tvarko pripažintus vietinius komandus. Kitiems prašymams jis užfiksuoja ekraną, kai pasirinktam ryšiui reikalingas vaizdas. Inžinerijos straipsnyje paaiškinamas ekrano nuotraukos sprendimas, kodėl keli modeliai, kaip atrodė, praleido tą pačią patikrinimo dėžutę ir kaip buvo atliekami gyvi garso ir vaizdo bandymai. [Viduje Opensky](https://saadkamal.github.io/opensky/inside-opensky/)
+Yodha tiesiogiai tvarko pripažintus vietinius komandus. Kitiems prašymams jis užfiksuoja ekraną, kai pasirinktam ryšiui reikalingas vaizdas. Inžinerijos straipsnyje paaiškinamas ekrano nuotraukos sprendimas, kodėl keli modeliai, kaip atrodė, praleido tą pačią patikrinimo dėžutę ir kaip buvo atliekami gyvi garso ir vaizdo bandymai. [Viduje Yodha](https://saadkamal.github.io/opensky/inside-opensky/)
 
 Imituojamo darbalaukio fonas įpusėjus balso įrašui pasikeitė iš mėlyno į raudoną. „Gemini Live“ visus aštuonis kartus atsakė „raudona“, po keturis kartus kiekvienam modeliui. Lentelėje pateikiamos tikrų API užklausų su sintetiniu balsu laiko medianos. Prisijungiama kartą per seansą. Antras laikas skaičiuojamas nuo balso pabaigos iki pirmos veiksmo užklausos, prieš spustelėjant ar spaudžiant klavišą.
 
@@ -184,7 +184,7 @@ Imituojamo darbalaukio fonas įpusėjus balso įrašui pasikeitė iš mėlyno į
 
 Naudojant jau įkeltą „Whisper“ ir M3 Max su 48 GB atminties, slinkimas nuo balso pabaigos iki veiksmo užklausos užtruko 369 ms, o kartojant 309 ms. Ekrano kopijų nereikėjo. Atvėrus juostą „Apple Silicon“ kompiuteryje, 20 `label` bandymų mediana iki žymos atnaujinimo buvo 7,7 ms, 95-asis procentilis 10,1 ms. Ekrano atnaujinimas į laiką neįtrauktas.
 
-Žemiau pateikiami tyrimai paprašė regėjimo modelių nukreipti į septynias valdymo priemones. Laikas prasideda nuo nuotraukos atmintyje ir baigiasi po to, kai Opensky patikrins siūlomą ženklą. Į rezultatus įtraukti ir nesėkmingi bandymai.
+Žemiau pateikiami tyrimai paprašė regėjimo modelių nukreipti į septynias valdymo priemones. Laikas prasideda nuo nuotraukos atmintyje ir baigiasi po to, kai Yodha patikrins siūlomą ženklą. Į rezultatus įtraukti ir nesėkmingi bandymai.
 
 | Žvilgsnio modelis | Medianas sekundėse | Žymais į tikslą |
 | --- | ---: | ---: |
@@ -200,7 +200,7 @@ Kitame bandyme įkeltas „MiniCPM Live“ visus šešis kartus atpažino naują
 
 ## Išlaidos
 
-„Opensky“ nemokamas. Integruotos komandos ir vietiniai modeliai neturi API mokesčių. „ChatGPT“ naudoja „Codex“ kvotą. Skaičiuojant JAV doleriais daroma prielaida, kad per valandą vykdoma 30 šešių sekundžių balso komandų, kiekvienai tenka vienas veiksmas ir tolesnė užklausa, o naujas seansas pradedamas kas tris komandas.
+„Yodha“ nemokamas. Integruotos komandos ir vietiniai modeliai neturi API mokesčių. „ChatGPT“ naudoja „Codex“ kvotą. Skaičiuojant JAV doleriais daroma prielaida, kad per valandą vykdoma 30 šešių sekundžių balso komandų, kiekvienai tenka vienas veiksmas ir tolesnė užklausa, o naujas seansas pradedamas kas tris komandas.
 
 | Susisiekimas | 1 h | 5 h | 8 h |
 | --- | ---: | ---: | ---: |
@@ -216,7 +216,7 @@ Abiejose „Gemini Live“ eilutėse skaičiuojamos tos pačios 30 komandų. Kai
 ## Problemų sprendimas ir privatumas
 
 - Jei juostelė nėra atidaroma, naudokite juostelės meniu, kad patikrintumėte klaviatūros perjungimą. Hyprlandas gali užfiksuoti privalomus raktus. Sekite Omarchy vadovą ir išbandykite sustabdymo perjungimą prieš deleguojant darbotvarkinius veiksmus. [Linux vadovas](../linux.md)
-- Jei klikai, spausdinimas ar užfiksuoti nepavyksta, patikrinkite leidimus "macOS" ir reikiamus "Linux" darbotvarkinio įrankius. Bandykite prieš tuščią dokumentą ir patikrinkite nuorodų nukreipimą, jei naudojate ekraną. Linux sistemoje Opensky gali pastebėti žymės judėjimą užduočių metu, tačiau negali patikimai pastebėti, kai pradedate rašyti.
+- Jei klikai, spausdinimas ar užfiksuoti nepavyksta, patikrinkite leidimus "macOS" ir reikiamus "Linux" darbotvarkinio įrankius. Bandykite prieš tuščią dokumentą ir patikrinkite nuorodų nukreipimą, jei naudojate ekraną. Linux sistemoje Yodha gali pastebėti žymės judėjimą užduočių metu, tačiau negali patikimai pastebėti, kai pradedate rašyti.
 - Jei modelių sąrašas tuščias, paleiskite vietinį serverį ir spustelėkite **Refresh**. Jei matote **Text only**, patikrinkite „Whisper“ ir mikrofono leidimą. Jei naudojate „MiniCPM“, atlaisvinkite kitų didelių modelių atmintį ir palaukite, kol jis bus įkeltas.
 - Mėnulio paslaugų teikėjai gali gauti ekrano nuotraukas, garso ar transkripcijas, priklausomai nuo ryšio. Vietinės tarnybos naudoja "loopback" adresus. Kitos kompiuterio programinės įrangos gali paversti vietinį serverį, o sustabdytas MiniCPM procesas gali palikti laikinus žiniasklaidos failus. [Saugumas ir privatumas](../../SECURITY.md)
 
@@ -250,6 +250,6 @@ Kai pranešate apie klaidą, įtraukite savo operacinę sistemą, bandytą įved
 
 ## Licencija
 
-MIT licencija leidžia naudoti, keisti ir kurti savo „Opensky“ versijas. „Opensky“ paskyros ar privataus serverio nereikia. Trečiųjų šalių paslaugoms ir modeliams taikomos jų sąlygos. [MIT](../../LICENSE) · [Bendrosios vertės kreditai](../../demo/README.md#credits)
+MIT licencija leidžia naudoti, keisti ir kurti savo „Yodha“ versijas. „Yodha“ paskyros ar privataus serverio nereikia. Trečiųjų šalių paslaugoms ir modeliams taikomos jų sąlygos. [MIT](../../LICENSE) · [Bendrosios vertės kreditai](../../demo/README.md#credits)
 
-Copyright 2026 Saad Kamal and Opensky contributors.
+Copyright 2026 Saad Kamal and Yodha contributors.

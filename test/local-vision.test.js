@@ -258,7 +258,11 @@ test("LocalVision stops after a second rejected batch without acting", async () 
   );
   await client.ask("open youtube");
   assert.deepEqual(acted, []);
-  assert.deepEqual(errors, ["Unsupported app"]);
+  assert.equal(errors.length, 1);
+  assert.match(
+    errors[0],
+    /^Unsupported app\. Yodha can open built-in apps and folders/,
+  );
 });
 
 test("LocalVision keeps a cancelled turn silent and translates timeouts", async () => {

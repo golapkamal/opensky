@@ -177,6 +177,7 @@ function saveConfig(config, prefs, storage, env = process.env) {
     preferences: prefs.preferences.slice(0, 3000),
     onboarded: true,
     autoListen: !!prefs.autoListen,
+    wakePhrase: id === "gemini" && prefs.wakePhrase === true,
   };
   if (connectionChanged) next.reviewMode = "all";
   if (id === "custom") {

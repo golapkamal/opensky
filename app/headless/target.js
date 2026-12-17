@@ -117,7 +117,7 @@ async function bindTarget(steps, screen, { signal, review = true } = {}) {
           );
         if (answered === window)
           throw Error(
-            "Paused · This would type into the terminal running Opensky. Nothing was sent.",
+            "Paused · This would type into the terminal running Yodha. Nothing was sent.",
           );
       }
       for (let waited = false; ; waited = true) {

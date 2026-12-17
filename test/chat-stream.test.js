@@ -262,6 +262,7 @@ for (const Provider of [OpenRouter, Vercel]) {
       const first = streaming(),
         next = streaming();
       const requests = [],
+        headers = [],
         actions = [],
         previews = [],
         answers = [];
@@ -281,7 +282,9 @@ for (const Provider of [OpenRouter, Vercel]) {
           done: (text) => answers.push(text),
           error: assert.fail,
         },
-        async (_, { body }) => {
+        async (_, options) => {
+          headers.push(options.headers);
+          const { body } = options;
           requests.push(JSON.parse(body));
           return requests.length === 1 ? first.response : next.response;
         },
@@ -314,6 +317,7 @@ for (const Provider of [OpenRouter, Vercel]) {
       assert.equal(next.cancelled, 1);
       assert.deepEqual(answers, ["All done"]);
       assert.equal(actions.length, 1);
+      if (Provider === OpenRouter) assert.equal(headers[0]["X-Title"], "Yodha");
     },
   );
 }

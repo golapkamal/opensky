@@ -293,3 +293,68 @@ test("Windows retries transient stick drift once and requires an exact final cur
     assert.deepEqual(moves, Array(attempts).fill(point(-1000, 600)));
   }
 });
+
+// Electron rounds both ways between DIPs and pixels. At a fractional display
+// scale a cursor on the exact pixel we chose can read back one DIP away.
+function fractionalDisplay(scale = 1.5) {
+  let cursor = point(0, 0);
+  return {
+    moves: [],
+    drift: point(0, 0),
+    dipToScreenPoint({ x, y }) {
+      return point(Math.floor(x * scale), Math.floor(y * scale));
+    },
+    screenToDipPoint({ x, y }) {
+      return point(Math.floor(x / scale), Math.floor(y / scale));
+    },
+    getCursorScreenPoint() {
+      return this.screenToDipPoint(cursor);
+    },
+    move(p) {
+      this.moves.push(p);
+      cursor = point(p.x + this.drift.x, p.y + this.drift.y);
+    },
+  };
+}
+
+test("Windows accepts a cursor on the exact pixel it chose at a fractional display scale", () => {
+  for (const scale of [1.25, 1.5, 1.75]) {
+    const screen = fractionalDisplay(scale);
+    let checked = 0;
+    for (let x = 1; x < 60; x++)
+      for (const y of [7, 301, 719]) {
+        const target = point(x, y);
+        // The pixel we move to must read back differently from the target for
+        // this to be the case the fix is about.
+        const back = screen.screenToDipPoint(screen.dipToScreenPoint(target));
+        if (back.x === x && back.y === y) continue;
+        checked++;
+        assert.doesNotThrow(() =>
+          alignWindowsPointer(
+            target,
+            point(x + 1, y),
+            screen,
+            (p) => screen.move(p),
+            "standard",
+          ),
+        );
+      }
+    assert.ok(checked > 0, "scale " + scale + " never rounded");
+  }
+});
+
+test("Windows still pauses when the cursor lands on a different pixel", () => {
+  const screen = fractionalDisplay(1.5);
+  screen.drift = point(3, 0);
+  assert.throws(
+    () =>
+      alignWindowsPointer(
+        point(3, 7),
+        point(3, 6),
+        screen,
+        (p) => screen.move(p),
+        "standard",
+      ),
+    /off target/,
+  );
+});

@@ -14,8 +14,10 @@ const { endpoint } = require("../app/local-services");
 test("allow only named folders and apps, including polite spoken requests", () => {
   for (const [input, name] of [
     ["Hey Opensky, can you open Chrome?", "chrome"],
+    ["Hey Yodha, can you open Chrome?", "chrome"],
     ["Hey, Open Sky, can you open Chrome?", "chrome"],
     ["Opensky, please open my Downloads folder.", "downloads"],
+    ["Yodha, please open my Downloads folder.", "downloads"],
     ["Open the desktop", "desktop"],
     ["Open my documents", "documents"],
     ["Could you open pictures, please?", "pictures"],
@@ -131,7 +133,14 @@ test("Chinese arrow commands send one key only for an exact request", () => {
 });
 
 test("model shortcuts are checked before any step in the batch runs", () => {
-  for (const text of ["f5", "shift", "alt+", "a+b", "ctrl+--help", "__proto__"])
+  for (const text of [
+    "f13",
+    "shift",
+    "alt+",
+    "a+b",
+    "ctrl+--help",
+    "__proto__",
+  ])
     assert.throws(
       () =>
         validate([
@@ -192,7 +201,7 @@ test("normalizeShortcut keeps every component, leaving empty ones invalid", () =
     ["a+b", "a+b"],
   ])
     assert.equal(normalizeShortcut(value), normalized, value);
-  for (const text of ["f5", "shift", "ctrl+--help", "__proto__", "plus"])
+  for (const text of ["f13", "shift", "ctrl+--help", "__proto__", "plus"])
     assert.throws(
       () => validate([{ action: "press", text }]),
       /Unsupported shortcut/,
@@ -222,7 +231,7 @@ test("press commands accept key aliases and stay strict about non-chords", () =>
     validate([step]);
     chord(step.text);
   }
-  for (const input of ["press enter then click", "press shift", "press f5"])
+  for (const input of ["press enter then click", "press shift", "press f13"])
     assert.equal(local(input), undefined, input);
 });
 test("malformed plus spellings are rejected by local, validate and batches", () => {
@@ -495,4 +504,16 @@ test("open still rejects web addresses and anything unlisted", () => {
       /Unsupported app/,
       text,
     );
+});
+
+test("unsupported app errors suggest safe built-in alternatives", () => {
+  assert.throws(
+    () => validate([{ action: "open", text: "an unknown app" }]),
+    (error) => {
+      assert.match(error.message, /Unsupported app/);
+      assert.match(error.message, /browser, Chrome, calculator, Settings/);
+      assert.doesNotMatch(error.message, /unknown app/);
+      return true;
+    },
+  );
 });

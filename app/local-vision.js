@@ -293,7 +293,7 @@ class LocalVision {
           if (rejected) throw e;
           rejected = true;
           retry =
-            "Opensky rejected those steps before running them: " +
+            "Yodha rejected those steps before running them: " +
             e.message +
             ". Nothing changed on screen. Reply again for the same request and follow the schema exactly.";
           continue;

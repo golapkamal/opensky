@@ -1,20 +1,20 @@
 [← Bahasa](README.md) · Bahasa Indonesia · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Yodha"></a>
 </p>
 
-# Opensky — Alternatif sumber terbuka terbaik untuk OpenAI Skydive
+# Yodha — Alternatif sumber terbuka terbaik untuk OpenAI Skydive
 
-**Opensky adalah agen AI desktop gratis untuk macOS, Windows, dan Linux.** Minta lewat suara atau teks untuk membuka aplikasi, mengeklik tombol, atau mengetik di berbagai jendela. Gunakan [ChatGPT](#connections) melalui Codex atau pilih [Gemini Live](#connections). Untuk bekerja tanpa internet, gunakan [Ollama](#local) dan [Whisper](#local).
+**Yodha adalah agen AI desktop gratis untuk macOS, Windows, dan Linux.** Minta lewat suara atau teks untuk membuka aplikasi, mengeklik tombol, atau mengetik di berbagai jendela. Gunakan [ChatGPT](#connections) melalui Codex atau pilih [Gemini Live](#connections). Untuk bekerja tanpa internet, gunakan [Ollama](#local) dan [Whisper](#local).
 
-**[Unduh](#download)** · [Belanja dengan suara · 33 s](https://saadkamal.github.io/opensky/#demo) · [Mulai cepat](#quick-start) · [Perbandingan Opensky dan OpenAI Skydive](#compare)
+**[Unduh](#download)** · [Belanja dengan suara · 33 s](https://saadkamal.github.io/opensky/#demo) · [Mulai cepat](#quick-start) · [Perbandingan Yodha dan OpenAI Skydive](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="Belanja dengan suara · 33 s"></a>
 </p>
 
-**“Bisa tampilkan ulasannya?”** Opensky menemukan satu ulasan di halaman kamera merah muda dan menunjukkan bahwa ulasan itu membahas model putih.
+**“Bisa tampilkan ulasannya?”** Yodha menemukan satu ulasan di halaman kamera merah muda dan menunjukkan bahwa ulasan itu membahas model putih.
 
 [Pilih koneksi dan model](#connections) · [Jalankan secara lokal](#local) · [Kecepatan respons](#latency) · [Biaya](#costs) · [Bangun dari kode sumber](#build-from-source)
 
@@ -22,7 +22,7 @@
 
 ## Unduh
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Yodha 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 **Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
@@ -30,7 +30,7 @@ Periksa melalui **Settings → Preferences → Check for Updates** atau baki sis
 
 | OS | Unduh | Pemasangan |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Buka DMG dan seret Opensky ke **Applications**. |
+| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Buka DMG dan seret Yodha ke **Applications**. |
 | Windows · x64 · 0.8.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Jalankan pemasang. Untuk ZIP, ekstrak seluruh folder dan jalankan `Opensky.exe`. |
 | Linux · x64 · 0.8.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Untuk AppImage `chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** · Pasang [alat desktop](../linux.md), ekstrak arsip, lalu jalankan `./opensky`. |
 
@@ -40,7 +40,7 @@ Paket Mac dan Windows sudah ditandatangani. Apple juga menotariskan aplikasi dan
 
 ## Belanja dengan suara
 
-Saya meminta Opensky mencari Instax Mini 13 merah muda di JB Hi-Fi, membuka ulasan, lalu menambahkannya ke keranjang. Sesi berhenti sebelum pembelian. Video berteks berdurasi 33 detik. Pengujian di Linux dengan ChatGPT dan GPT-6.3 Astra **Fast** berjalan 73 detik. Saya memotong jeda serta menambahkan narasi sintetis dan musik. [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
+Saya meminta Yodha mencari Instax Mini 13 merah muda di JB Hi-Fi, membuka ulasan, lalu menambahkannya ke keranjang. Sesi berhenti sebelum pembelian. Video berteks berdurasi 33 detik. Pengujian di Linux dengan ChatGPT dan GPT-6.3 Astra **Fast** berjalan 73 detik. Saya memotong jeda serta menambahkan narasi sintetis dan musik. [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
 
 [![Belanja dengan suara](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
@@ -54,16 +54,16 @@ Saya meminta Opensky mencari Instax Mini 13 merah muda di JB Hi-Fi, membuka ulas
 
 Untuk mencoba tanpa akun, pilih **Skip for now**, ketik `label Halo`, lalu tekan <kbd>Enter</kbd>. Label akan muncul sebentar. Ketik `open downloads` untuk membuka folder unduhan.
 
-1. Untuk berbicara atau menanyakan isi layar, buka **Connection**. Jika ada kunci Google AI Studio, **Gemini 4 Live** menjadi pilihan awal. Opensky juga mendeteksi layanan yang sudah diatur atau sesi ChatGPT di Codex. Untuk suara, cari **Voice** atau **Live audio + video**.
+1. Untuk berbicara atau menanyakan isi layar, buka **Connection**. Jika ada kunci Google AI Studio, **Gemini 4 Live** menjadi pilihan awal. Yodha juga mendeteksi layanan yang sudah diatur atau sesi ChatGPT di Codex. Untuk suara, cari **Voice** atau **Live audio + video**.
 2. Pilih **Continue → Check all permissions**. Di Mac, izinkan **Accessibility** dan **Screen Recording**, lalu buka ulang saat diminta. Windows tidak dapat mengendalikan jendela yang berjalan dengan hak administrator. Di Linux, aplikasi memeriksa alat desktop. Suara memerlukan izin **Microphone**.
-3. Pilih **Start listening** atau **Use text only**. Untuk model teks, pilih **Save changes**. Model ditampilkan di bawah kolom input dan dapat diganti di **Settings → Connection**. Tekan <kbd>Ctrl</kbd> + <kbd>Space</kbd> atau pilih **Show Opensky** dari baki sistem. Bilah menyingkir saat aplikasi beraksi. Lihat **Preferences** untuk mengganti pintasan.
+3. Pilih **Start listening** atau **Use text only**. Untuk model teks, pilih **Save changes**. Model ditampilkan di bawah kolom input dan dapat diganti di **Settings → Connection**. Tekan <kbd>Ctrl</kbd> + <kbd>Space</kbd> atau pilih **Show Yodha** dari baki sistem. Bilah menyingkir saat aplikasi beraksi. Lihat **Preferences** untuk mengganti pintasan.
 
-Di Mac, pilih **Settings → Permissions → Microphone → Allow**. Jika akses pernah ditolak, izinkan Opensky di **Privacy & Security → Microphone** pada pengaturan macOS, lalu keluar dari aplikasi dan buka kembali.
+Di Mac, pilih **Settings → Permissions → Microphone → Allow**. Jika akses pernah ditolak, izinkan Yodha di **Privacy & Security → Microphone** pada pengaturan macOS, lalu keluar dari aplikasi dan buka kembali.
 
 > [!IMPORTANT]
 > Pilih **Stop** di bilah atau baki sistem untuk mengakhiri sesi. Jika pintasan global berfungsi, <kbd>Esc</kbd> menghentikan tugas dan tekanan kedua dalam satu detik menyembunyikan bilah. Di Hyprland, gunakan `opensky --stop`, misalnya lewat <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>. **Gemini Live dan MiniCPM Live terus berbagi mikrofon dan layar utama saat Anda diam.** MiniCPM memprosesnya di komputer ini. **Listen automatically on launch** mulai berbagi saat aplikasi dibuka. Tutup jendela pribadi dan awasi tindakan. **Stop** hanya membatalkan pekerjaan yang belum dijalankan.
 
-[Opensky · Security](../../SECURITY.md)
+[Yodha · Security](../../SECURITY.md)
 
 ### Gunakan bahasa Anda
 
@@ -71,22 +71,22 @@ Buka **Settings → Connection → Language**. Pilih **Automatic** untuk bergant
 
 [**Language**](../screenshots/languages.png) · [Whisper](../local.md#add-voice-with-whisper) · [`phrases.json`](../../app/phrases.json)
 
-## Tampilan Opensky
+## Tampilan Yodha
 
 Gambar menggunakan data contoh di macOS. Pemeriksaan izin berbeda menurut sistem. **Preferences** memuat pintasan, kecepatan tetikus, dan instruksi khusus.
 
 | Mulai cepat | **Settings → Connection** |
 | --- | --- |
-| ![Opensky](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
+| ![Yodha](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
 | ![Listening](../screenshots/listening.png) | ![Permissions](../screenshots/permissions.png) |
 
 [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
 
 <a id="compare"></a>
 
-## Perbandingan Opensky dan OpenAI Skydive
+## Perbandingan Yodha dan OpenAI Skydive
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Yodha | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | Unduh | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | Pilih koneksi dan model | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -96,9 +96,9 @@ Gambar menggunakan data contoh di macOS. Pemeriksaan izin berbeda menurut sistem
 
 **Bisakah saya memakai perintah suara tanpa internet?** Bisa. Unduh model yang memahami gambar dan Whisper versi multibahasa. Jalankan keduanya di komputer Anda dan nonaktifkan fitur cloud di Ollama. [Jalankan secara lokal](#local)
 
-**Apa yang bisa saya minta dari Opensky?** “Tunjukkan tombol untuk membisukan mikrofon.”
+**Apa yang bisa saya minta dari Yodha?** “Tunjukkan tombol untuk membisukan mikrofon.”
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Yodha vs. OpenAI Skydive (English)](../../README.md#yodha-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -148,7 +148,7 @@ npm run opensky -- minicpm --memory-saver
 
 Saya menulis tentang kapan aplikasi mengambil tangkapan layar, mengapa beberapa model melewatkan kotak centang yang sama, dan apa yang saya pelajari dari pengujian audio dan video langsung. [Artikel teknis](https://saadkamal.github.io/opensky/inside-opensky/)
 
-Skydive terus melihat dan mendengar ketika bertindak. Saya tidak menemukan API publik OpenAI untuk sesi desktop lengkap saat membuat proyek ini. Gemini Live tetap menerima pembaruan saat bertindak, dengan batas satu bingkai per detik. Opensky memeriksa perintah bawaan dahulu dan menangkap layar sesuai kebutuhan.
+Skydive terus melihat dan mendengar ketika bertindak. Saya tidak menemukan API publik OpenAI untuk sesi desktop lengkap saat membuat proyek ini. Gemini Live tetap menerima pembaruan saat bertindak, dengan batas satu bingkai per detik. Yodha memeriksa perintah bawaan dahulu dan menangkap layar sesuai kebutuhan.
 
 Dalam pengujian layar simulasi berubah dari biru ke merah di tengah ucapan. Kedelapan percobaan memilih merah. Median sambung Gemini 4 Live dan Gemini 3.8 Live masing-masing 0.83 dan 3.47 dtk, sementara median akhir ucapan hingga permintaan tindakan 1.31 dan 1.16 dtk. Pengujian memakai audio sintetis dan API nyata, diukur sebelum klik atau penekanan tombol.
 
@@ -170,7 +170,7 @@ MiniCPM Live mengenali warna baru dalam enam percobaan dengan model sudah siap. 
 
 ## Biaya
 
-Opensky gratis. Model lokal dan perintah bawaan tidak dikenai biaya API. ChatGPT memakai kuota Codex. Tabel dalam USD mengasumsikan 30 perintah 6 detik per jam, satu tindakan dan satu tindak lanjut per perintah, serta sesi baru setiap tiga perintah. Dua skenario Gemini Live memiliki jumlah perintah sama dan lama berbagi berbeda.
+Yodha gratis. Model lokal dan perintah bawaan tidak dikenai biaya API. ChatGPT memakai kuota Codex. Tabel dalam USD mengasumsikan 30 perintah 6 detik per jam, satu tindakan dan satu tindak lanjut per perintah, serta sesi baru setiap tiga perintah. Dua skenario Gemini Live memiliki jumlah perintah sama dan lama berbagi berbeda.
 
 | API | 1 h | 5 h | 8 h |
 | --- | --- | --- | --- |
@@ -218,6 +218,6 @@ npm start
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md) · [`app/`](../../app/) · [MIT](../../LICENSE)
 
-Opensky adalah proyek independen dengan [lisensi MIT](../../LICENSE). Anda boleh menggunakan, mengubah, dan membuat fork tanpa akun Opensky atau backend privat. Model dan layanan pihak ketiga memiliki ketentuan masing-masing. [Kredit pengujian](../../demo/README.md#credits).
+Yodha adalah proyek independen dengan [lisensi MIT](../../LICENSE). Anda boleh menggunakan, mengubah, dan membuat fork tanpa akun Yodha atau backend privat. Model dan layanan pihak ketiga memiliki ketentuan masing-masing. [Kredit pengujian](../../demo/README.md#credits).
 
 © 2026 Saad Kamal

@@ -23,12 +23,13 @@ function centerButton(step, item) {
 function needsReview(step) {
   // A control's name comes from the active app and cannot establish intent.
   if (step.action.includes("click")) return true;
+  if (step.action === "close_window") return true;
   if (step.action === "press") return !safeKey.test(step.text);
   return ["record", "copy_region", "type"].includes(step.action);
 }
 const mutates = (s) =>
   s.action.includes("click") ||
-  ["type", "press", "scroll", "open"].includes(s.action);
+  ["type", "press", "scroll", "open", "close_window"].includes(s.action);
 function signature({ action, x, y, dy, text }, item) {
   if (action.includes("click")) {
     if (!item) return { action, x, y };

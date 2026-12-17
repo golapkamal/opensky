@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
 const { setImmediate: tick } = require("node:timers/promises");
 const Live = require("../app/realtime");
+const { tool, validate } = require("../app/commands");
 
 class Socket extends EventEmitter {
   readyState = 0;
@@ -41,6 +42,27 @@ function setup(overrides = {}) {
   );
   return { client, ws: client.ws, errors, done, acted };
 }
+
+test("Yodha has a reviewed, terminal close-window action", () => {
+  assert.match(Live.instructions, /You are Yodha/);
+  assert.match(Live.instructions, /reviewed close_window action/);
+  assert.deepEqual(validate([{ action: "close_window" }]), [
+    { action: "close_window" },
+  ]);
+  assert(
+    tool.parameters.properties.steps.items.properties.action.enum.includes(
+      "close_window",
+    ),
+  );
+  assert.throws(
+    () =>
+      validate([
+        { action: "close_window" },
+        { action: "press", text: "enter" },
+      ]),
+    /final action/,
+  );
+});
 
 test("malformed WebSocket JSON calls error callback instead of throwing uncaught SyntaxError", () => {
   const { ws, errors } = setup();

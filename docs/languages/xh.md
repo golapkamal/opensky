@@ -1,20 +1,20 @@
 [← Iilwimi](README.md) · isiXhosa · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Yodha"></a>
 </p>
 
-# Opensky — Eyona nkqubo ivulelekileyo inokuthatha indawo ye-OpenAI Skydive
+# Yodha — Eyona nkqubo ivulelekileyo inokuthatha indawo ye-OpenAI Skydive
 
-**IOpensky ngumncedisi we-AI wasimahla we-macOS, Windows ne-Linux.** Mcele ngelizwi okanye ngokubhala ukuba avule ii-app, acofe amaqhosha aze achwetheze kwiifestile ezahlukeneyo. Sebenzisa i[ChatGPT](#connections) ngeCodex okanye ukhethe i[Gemini Live](#connections). Ukuba awunayo i-intanethi, sebenzisa i[Ollama](#local) ne[Whisper](#local).
+**IYodha ngumncedisi we-AI wasimahla we-macOS, Windows ne-Linux.** Mcele ngelizwi okanye ngokubhala ukuba avule ii-app, acofe amaqhosha aze achwetheze kwiifestile ezahlukeneyo. Sebenzisa i[ChatGPT](#connections) ngeCodex okanye ukhethe i[Gemini Live](#connections). Ukuba awunayo i-intanethi, sebenzisa i[Ollama](#local) ne[Whisper](#local).
 
-**[Khuphela](#download)** · [Thenga ngelizwi · 33 s](https://saadkamal.github.io/opensky/#demo) · [Qalisa ukusebenzisa](#quick-start) · [Umahluko phakathi kweOpensky neOpenAI Skydive](#compare)
+**[Khuphela](#download)** · [Thenga ngelizwi · 33 s](https://saadkamal.github.io/opensky/#demo) · [Qalisa ukusebenzisa](#quick-start) · [Umahluko phakathi kweYodha neOpenAI Skydive](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="Thenga ngelizwi · 33 s"></a>
 </p>
 
-**“Ungandibonisa izimvo zabathengi?”** I-Opensky iphawula ukuba ekuphela koluvo olukwiphepha lekhamera epinki lumalunga nekhamera emhlophe.
+**“Ungandibonisa izimvo zabathengi?”** I-Yodha iphawula ukuba ekuphela koluvo olukwiphepha lekhamera epinki lumalunga nekhamera emhlophe.
 
 [Imiyalelo yasekhompyutheni](#commands) · [Khetha uqhagamshelwano](#connections) · [Iimodeli zasekhompyutheni](#local) · [Isantya sokuphendula](#latency) · [Iindleko](#costs) · [Yakha ngekhowudi yemvelaphi](#build-from-source)
 
@@ -22,11 +22,11 @@
 
 ## Khuphela
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Yodha 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 | Inkqubo | Khuphela | Ufakelo |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Vula i-DMG, utsalele i-Opensky kwifolda ethi **Applications**. |
+| macOS · Apple Silicon · 0.8.0 | [**DMG**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Vula i-DMG, utsalele i-Yodha kwifolda ethi **Applications**. |
 | Windows · x64 · 0.8.0 | [**EXE**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Qalisa i-`Setup.exe`. Ukuba ukhethe i-ZIP, khupha yonke ifolda uze uvule i-`Opensky.exe`. |
 | Linux · x64 · 0.8.0 | [**AppImage**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [**tar.gz**](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Faka [izixhobo zedesktop](../linux.md), khupha iifayile uze usebenzise `./opensky`. Ukuqalisa i-AppImage (`chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`). |
 
@@ -43,10 +43,10 @@ Jonga uhlaziyo ku-**Settings → Preferences → Check for Updates** okanye kwit
 ## Qalisa ukusebenzisa
 
 1. Ukuze uzame ngaphandle kweakhawunti, khetha u-**Skip for now**. Chwetheza `label Molo` uze ucofe u-<kbd>Enter</kbd>. Kuza kuvela u“Molo” esikrinini. Chwetheza `open downloads` ukuze uvule ifolda yeDownloads.
-2. Vula **Settings → Connection** ngelizwi okanye imibuzo ngesikrini. Khetha imodeli ene-**Voice** okanye **Live audio + video**. I-Gemini 4 Live lukhetho lokuqala ngeqhosha leGoogle AI Studio. I-Opensky inokufumana uqhagamshelo olusele lukhona okanye iChatGPT ngeCodex. Khetha **Continue → Check all permissions**. KwiMac vumela **Accessibility** ne-**Screen Recording** uze uvule kwakhona xa uceliwe. Vumela **Microphone** ngelizwi. I-Windows ayilawuli iifestile ezinamalungelo omlawuli. I-Linux ijonga izixhobo zedesktop.
-3. Khetha **Start listening** okanye **Use text only**. Kwimodeli yombhalo khetha **Save changes**. Umboneleli nemodeli zibonakala ngaphantsi kwendawo yokungenisa. Vula ibha ngo-<kbd>Ctrl</kbd> + <kbd>Space</kbd> okanye **Show Opensky** kwitreyi. Ibha iyazifihla xa isebenza. Jonga **Preferences** xa indlela emfutshane ingasebenzi.
+2. Vula **Settings → Connection** ngelizwi okanye imibuzo ngesikrini. Khetha imodeli ene-**Voice** okanye **Live audio + video**. I-Gemini 4 Live lukhetho lokuqala ngeqhosha leGoogle AI Studio. I-Yodha inokufumana uqhagamshelo olusele lukhona okanye iChatGPT ngeCodex. Khetha **Continue → Check all permissions**. KwiMac vumela **Accessibility** ne-**Screen Recording** uze uvule kwakhona xa uceliwe. Vumela **Microphone** ngelizwi. I-Windows ayilawuli iifestile ezinamalungelo omlawuli. I-Linux ijonga izixhobo zedesktop.
+3. Khetha **Start listening** okanye **Use text only**. Kwimodeli yombhalo khetha **Save changes**. Umboneleli nemodeli zibonakala ngaphantsi kwendawo yokungenisa. Vula ibha ngo-<kbd>Ctrl</kbd> + <kbd>Space</kbd> okanye **Show Yodha** kwitreyi. Ibha iyazifihla xa isebenza. Jonga **Preferences** xa indlela emfutshane ingasebenzi.
 
-Kwi-Mac khetha **Settings → Permissions → Microphone → Allow**. Ukuba imvume yaliwe, vumela i-Opensky ku-**Privacy & Security → Microphone** kwi-macOS, uvale inkqubo ngokupheleleyo uze uyivule kwakhona.
+Kwi-Mac khetha **Settings → Permissions → Microphone → Allow**. Ukuba imvume yaliwe, vumela i-Yodha ku-**Privacy & Security → Microphone** kwi-macOS, uvale inkqubo ngokupheleleyo uze uyivule kwakhona.
 
 ### Sebenzisa ulwimi lwakho
 
@@ -75,7 +75,7 @@ Cofa **Stop** ebharini okanye kwitreyi ukuvala umsinga ngaphambi kokuchwetheza u
 
 ## Thenga ngelizwi
 
-Kumboniso iOpensky yafumana i-Instax Mini 13 epinki kwi-JB Hi-Fi, yavula uphononongo, yafaka ikhamera kwibhaskithi xa iceliwe. Umsebenzi weLinux nge-GPT-6.3 Astra ne-**Fast** uthathe imizuzwana engama-73. Ukulinda kusikiwe, kongezwa ilizwi nomculo.
+Kumboniso iYodha yafumana i-Instax Mini 13 epinki kwi-JB Hi-Fi, yavula uphononongo, yafaka ikhamera kwibhaskithi xa iceliwe. Umsebenzi weLinux nge-GPT-6.3 Astra ne-**Fast** uthathe imizuzwana engama-73. Ukulinda kusikiwe, kongezwa ilizwi nomculo.
 
 [![Thenga ngelizwi · 33 s](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
@@ -85,7 +85,7 @@ Kumboniso iOpensky yafumana i-Instax Mini 13 epinki kwi-JB Hi-Fi, yavula uphonon
 
 [**3:40 · 2048 → LibreOffice → Excalidraw → umfanekiso omtsha wedesktop**](https://saadkamal.github.io/opensky/#stargazing)
 
-### Iifestile zeOpensky
+### Iifestile zeYodha
 
 | Umyalelo | Voice |
 | --- | --- |
@@ -97,9 +97,9 @@ Kumboniso iOpensky yafumana i-Instax Mini 13 epinki kwi-JB Hi-Fi, yavula uphonon
 
 <a id="compare"></a>
 
-## Umahluko phakathi kweOpensky neOpenAI Skydive
+## Umahluko phakathi kweYodha neOpenAI Skydive
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Yodha | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | Khuphela | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | Khetha uqhagamshelwano | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -109,9 +109,9 @@ Kumboniso iOpensky yafumana i-Instax Mini 13 epinki kwi-JB Hi-Fi, yavula uphonon
 
 **Ndingasebenzisa ilizwi ngaphandle kweintanethi?** Ewe. Khuphela imodeli eqonda imifanekiso neWhisper exhasa iilwimi ezininzi. Zisebenzise zombini kwikhompyutha yakho uze ucime iinkonzo zelifu zeOllama. [Iimodeli zasekhompyutheni](#local)
 
-**Ndingacela ntoni kwiOpensky?** “Ndibonise iqhosha lokuthulisa imayikrofoni.”
+**Ndingacela ntoni kwiYodha?** “Ndibonise iqhosha lokuthulisa imayikrofoni.”
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Yodha vs. OpenAI Skydive (English)](../../README.md#yodha-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -173,13 +173,13 @@ KwiM3 Max ene-48 GB, iWhisper esele ilungile icele ukuskrola emva kwe-369 ms uku
 | Qwen3-VL 4B · Ollama | 2.33 s | 7/7 |
 | Qwen3-VL 8B · Ollama | 4.94 s | 7/7 |
 
-[Opensky](https://saadkamal.github.io/opensky/inside-opensky/) · [Gemini Live](../latency.md) · [Whisper](../benchmarks/whisper.md) · [CSV / JSON](../benchmarks/)
+[Yodha](https://saadkamal.github.io/opensky/inside-opensky/) · [Gemini Live](../latency.md) · [Whisper](../benchmarks/whisper.md) · [CSV / JSON](../benchmarks/)
 
 <a id="costs"></a>
 
 ## Iindleko
 
-I-Opensky isimahla. Imiyalelo neemodeli zasekhompyutheni azinantlawulo ye-API. IChatGPT isebenzisa isabelo seCodex. Uqikelelo lwe-USD lusebenzisa imiyalelo engama-30 yemizuzwana emithandathu ngeyure, inyathelo nokulandelela ngomyalelo, neseshoni entsha emva kwemiyalelo emithathu. Imiqolo emibini yeGemini Live yahluke ngexesha lokwabelana.
+I-Yodha isimahla. Imiyalelo neemodeli zasekhompyutheni azinantlawulo ye-API. IChatGPT isebenzisa isabelo seCodex. Uqikelelo lwe-USD lusebenzisa imiyalelo engama-30 yemizuzwana emithandathu ngeyure, inyathelo nokulandelela ngomyalelo, neseshoni entsha emva kwemiyalelo emithathu. Imiqolo emibini yeGemini Live yahluke ngexesha lokwabelana.
 
 | Uqhagamshelwano | 1 h | 5 h | 8 h |
 | --- | --- | --- | --- |
@@ -217,4 +217,4 @@ Sebenzisa `npm run check` kwifomathi neemvavanyo zangaphandle kwe-intanethi, `np
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md) · [`app/commands.js`](../../app/commands.js) · [`app/main.js`](../../app/main.js) · [GitHub Issues](https://github.com/saadkamal/opensky/issues/new?template=bug.yml) · [MIT](../../LICENSE) · [Demo](../../demo/README.md#credits)
 
-I-Opensky yiprojekthi ezimeleyo enelayisenisi ye-MIT. Ungayisebenzisa, uyitshintshe, wenze ikopi yakho. Akukho akhawunti yeOpensky okanye iseva yabucala efunekayo. Iinkonzo zangaphandle zinemigaqo yazo. Ilungelo lokushicilela 2026 Saad Kamal nabaxhasi beOpensky.
+I-Yodha yiprojekthi ezimeleyo enelayisenisi ye-MIT. Ungayisebenzisa, uyitshintshe, wenze ikopi yakho. Akukho akhawunti yeYodha okanye iseva yabucala efunekayo. Iinkonzo zangaphandle zinemigaqo yazo. Ilungelo lokushicilela 2026 Saad Kamal nabaxhasi beYodha.

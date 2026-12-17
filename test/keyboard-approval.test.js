@@ -9,7 +9,14 @@ const { linux } = require("../app/linux");
 // Run the real batch dispatcher and Guard on a desktop with two windows.
 // The screen image is identical when only the keyboard focus changes.
 function desktop(platform) {
-  const state = { focus: "editor", frame: 1, keys: [], approvals: [], x: 500 };
+  const state = {
+    focus: "editor",
+    frame: 1,
+    keys: [],
+    approvals: [],
+    closed: [],
+    x: 500,
+  };
   const driver = {
     typing: () => false,
     move() {},
@@ -20,7 +27,16 @@ function desktop(platform) {
     press: (key) => state.keys.push([state.focus, key]),
     type: (text) => state.keys.push([state.focus, text]),
     ...(platform === "win32"
-      ? { active: () => state.focus }
+      ? {
+          active: () => state.focus,
+          closeWindow: (target) => {
+            if (target !== state.focus)
+              throw Error("Paused · The target changed. Ask again.");
+            state.closed.push(target);
+            state.focus = "desktop";
+            state.frame++;
+          },
+        }
       : { keyboardTarget: async () => state.focus }),
   };
   const ipcMain = new EventEmitter();
@@ -76,6 +92,7 @@ function desktop(platform) {
 const click = { action: "click", x: 500, y: 500 };
 const type = { action: "type", text: "hello" };
 const press = { action: "press", text: "enter" };
+const closeWindow = { action: "close_window" };
 for (const platform of ["win32", "linux"]) {
   for (const step of [type, press]) {
     test(
@@ -104,6 +121,7 @@ for (const platform of ["win32", "linux"]) {
       },
     );
   }
+
   test(platform + " rejects missing or lost keyboard focus", async () => {
     for (const before of [true, false]) {
       const desk = desktop(platform);
@@ -129,6 +147,35 @@ for (const platform of ["win32", "linux"]) {
     },
   );
 }
+
+test("Windows sends a reviewed normal close request to the exact foreground window", async () => {
+  const desk = desktop("win32");
+  await desk.act([closeWindow]);
+  assert.deepEqual(desk.approvals, ["close_window"]);
+  assert.deepEqual(desk.closed, ["editor"]);
+  assert.deepEqual(desk.keys, []);
+  assert.equal(desk.focus, "desktop");
+});
+
+test("Windows does not close a window if focus changes during review", async () => {
+  const desk = desktop("win32");
+  desk.onReview = () => (desk.focus = "chat");
+  await assert.rejects(desk.act([closeWindow]), /target changed/);
+  assert.deepEqual(desk.approvals, ["close_window"]);
+  assert.deepEqual(desk.closed, []);
+});
+
+test("closing a window is terminal and unavailable outside Windows", async () => {
+  const windows = desktop("win32");
+  await assert.rejects(windows.act([closeWindow, type]), /final action/);
+  assert.deepEqual(windows.closed, []);
+  const linuxDesk = desktop("linux");
+  await assert.rejects(
+    linuxDesk.act([closeWindow]),
+    /only supported on Windows/,
+  );
+  assert.deepEqual(linuxDesk.keys, []);
+});
 
 test("Stop interrupts an X11 shortcut and releases its keys before the batch ends", async () => {
   const desk = desktop("linux");

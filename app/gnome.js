@@ -26,6 +26,8 @@ const symbols = {
   alt: 0xffe9,
   meta: 0xffeb,
 };
+// F1 to F12 are consecutive keysyms starting at 0xffbe.
+for (let n = 1; n <= 12; n++) symbols["f" + n] = 0xffbe + n - 1;
 
 function isGnomeWayland(env) {
   return Boolean(

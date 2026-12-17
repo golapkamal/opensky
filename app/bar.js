@@ -24,6 +24,9 @@ let voice = false,
   busy = false,
   stream,
   context,
+  outputContext,
+  outputTime = 0,
+  outputSources = new Set(),
   audioTimer,
   recorder,
   display,
@@ -102,9 +105,12 @@ function status(text, whisperHelp = false) {
   // Stop clears the status before displaying a startup error. Only a new
   // message or request should supersede that error.
   if (text) clearTimeout(startErrorTimer);
+  $("copyAnswer").textContent = tr("Copy response");
+  $("copyAnswer").setAttribute("aria-label", tr("Copy response"));
   whisperAttempt++;
   $("whisperHelp").hidden = !whisperHelp;
   $("whisperCheck").disabled = false;
+  showSources([]);
   const answer = $("answer");
   const { scrollTop, scrollHeight, clientHeight, textContent } = answer;
   const atBottom = scrollHeight - clientHeight - scrollTop <= 1;
@@ -122,6 +128,114 @@ function status(text, whisperHelp = false) {
       ? scrollTop
       : answer.scrollHeight;
 }
+function showSources(items) {
+  const section = $("sources");
+  section.replaceChildren();
+  const valid = [];
+  for (const item of Array.isArray(items) ? items.slice(0, 5) : []) {
+    if (!item || typeof item.url !== "string") continue;
+    try {
+      const url = new URL(item.url);
+      if (url.protocol !== "https:" || url.username || url.password) continue;
+      valid.push({
+        title:
+          typeof item.title === "string" && item.title.trim()
+            ? item.title.trim().slice(0, 160)
+            : url.hostname,
+        url: url.href,
+      });
+    } catch {
+      continue;
+    }
+  }
+  if (!valid.length) {
+    section.hidden = true;
+    return;
+  }
+  const heading = document.createElement("strong");
+  heading.textContent = tr("Sources");
+  section.append(heading);
+  for (const source of valid) {
+    const link = document.createElement("button");
+    link.type = "button";
+    link.textContent = source.title;
+    link.addEventListener("click", () => {
+      sky.invoke("openSource", source.url).catch(fail);
+    });
+    section.append(link);
+  }
+  section.hidden = false;
+}
+function speak(text) {
+  const spokenText = String(text || "").trim();
+  if (
+    !spokenText ||
+    spokenText === "Done" ||
+    spokenText === tr("Done") ||
+    spokenText.startsWith("Listening") ||
+    spokenText.startsWith("Paused")
+  )
+    return;
+  const synthesis = window.speechSynthesis;
+  if (!synthesis || typeof SpeechSynthesisUtterance !== "function") return;
+  synthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(spokenText);
+  if (input.lang) utterance.lang = input.lang;
+  synthesis.speak(utterance);
+}
+function cancelOutputAudio() {
+  for (const source of outputSources) {
+    source.onended = null;
+    source.stop();
+    source.disconnect();
+  }
+  outputSources.clear();
+  outputTime = 0;
+}
+function warmOutputAudio() {
+  try {
+    if (!outputContext) outputContext = new AudioContext();
+    if (outputContext.state !== "running") outputContext.resume().catch(fail);
+  } catch (error) {
+    fail(error);
+  }
+}
+function playOutputAudio(chunk) {
+  const match = /^audio\/pcm(?:;rate=(\d+))?$/i.exec(chunk?.mimeType || "");
+  const rate = Number(match?.[1] || 24000);
+  if (
+    !match ||
+    !Number.isSafeInteger(rate) ||
+    rate < 8000 ||
+    rate > 96000 ||
+    typeof chunk.data !== "string"
+  )
+    throw Error("Unsupported Gemini Live audio format.");
+  const encoded = window.atob(chunk.data);
+  if (!encoded.length || encoded.length % 2)
+    throw Error("Invalid Gemini Live audio chunk.");
+  const bytes = new Uint8Array(encoded.length);
+  for (let i = 0; i < encoded.length; i++) bytes[i] = encoded.charCodeAt(i);
+  const view = new DataView(bytes.buffer);
+  const audio = outputContext || new AudioContext();
+  outputContext = audio;
+  if (audio.state !== "running") audio.resume().catch(fail);
+  const buffer = audio.createBuffer(1, bytes.length / 2, rate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++)
+    samples[i] = view.getInt16(i * 2, true) / 32768;
+  const source = audio.createBufferSource();
+  source.buffer = buffer;
+  source.connect(audio.destination);
+  source.onended = () => {
+    outputSources.delete(source);
+    source.disconnect();
+  };
+  const start = Math.max(audio.currentTime, outputTime);
+  source.start(start);
+  outputTime = start + buffer.duration;
+  outputSources.add(source);
+}
 function fail(e) {
   status(
     tr(e.message.replace(/^Error invoking remote method '[^']+': Error: /, "")),
@@ -133,6 +247,15 @@ input.oninput = () => {
     sky.send("warm");
 };
 $("dismiss").onclick = () => status("");
+$("copyAnswer").onclick = async () => {
+  try {
+    await sky.invoke("copyReply", $("answer").textContent);
+    $("copyAnswer").textContent = tr("Copied");
+    $("copyAnswer").setAttribute("aria-label", tr("Copied"));
+  } catch (error) {
+    fail(error);
+  }
+};
 $("whisperGuide").onclick = async () => {
   const attempt = whisperAttempt;
   try {
@@ -169,6 +292,10 @@ function releaseDisplay() {
 }
 function reset() {
   release();
+  window.speechSynthesis?.cancel();
+  cancelOutputAudio();
+  outputContext?.close();
+  outputContext = null;
   clearTimeout(audioTimer);
   context?.close();
   context = null;
@@ -176,6 +303,7 @@ function reset() {
   stream = null;
   voice = audioReady = busy = false;
   $("approval").hidden = true;
+  showSources([]);
   preview("");
   refresh();
 }
@@ -239,6 +367,7 @@ $("command").onsubmit = async (e) => {
   e.preventDefault();
   if (!$("settings").hidden) return;
   if (input.value.trim()) {
+    warmOutputAudio();
     clearTimeout(startErrorTimer);
     preview("");
     sky.send("command", input.value);
@@ -253,6 +382,7 @@ $("command").onsubmit = async (e) => {
 let starting;
 async function beginVoice(automatic = false) {
   if (starting === version) return;
+  warmOutputAudio();
   clearTimeout(startErrorTimer);
   const requested = (starting = version);
   try {
@@ -282,23 +412,40 @@ document.onkeydown = (e) => {
 function capture() {
   if (opening) return opening;
   const v = displayVersion;
-  opening = (async () => {
-    const s = await navigator.mediaDevices.getDisplayMedia({
-      video: { frameRate: 24 },
-      audio: false,
-    });
-    if (v !== displayVersion) {
-      s.getTracks().forEach((t) => t.stop());
-      throw Error("Cancelled");
+  const attempt = (async () => {
+    let s;
+    try {
+      s = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: 24 },
+        audio: false,
+      });
+      if (v !== displayVersion) throw Error("Cancelled");
+      display = s;
+      s.getVideoTracks()[0].onended = () => {
+        if (s === display) sky.send("stop");
+      };
+      video.srcObject = s;
+      await video.play();
+      // Stop can arrive while the video is starting. Don't hand a released
+      // capture to the request that is waiting for a frame.
+      if (v !== displayVersion) throw Error("Cancelled");
+    } catch (error) {
+      // A failed or cancelled capture must not keep sharing the screen.
+      s?.getTracks().forEach((t) => t.stop());
+      if (s && s === display) {
+        display = null;
+        video.srcObject = null;
+      }
+      throw error;
     }
-    display = s;
-    s.getVideoTracks()[0].onended = () => {
-      if (s === display) sky.send("stop");
-    };
-    video.srcObject = s;
-    await video.play();
   })();
-  return opening;
+  opening = attempt;
+  // Forget a failed attempt so the next request can try again. Stop may
+  // already have started a newer capture; leave that one alone.
+  attempt.catch(() => {
+    if (opening === attempt) opening = null;
+  });
+  return attempt;
 }
 const frameCanvas = document.createElement("canvas");
 async function media(kind, arg, fresh = false) {
@@ -378,6 +525,9 @@ sky.on("ui", async (name, data) => {
     case "status":
       status(data);
       break;
+    case "sources":
+      showSources(data);
+      break;
     case "whisperUnavailable":
       status(data, true);
       break;
@@ -391,6 +541,20 @@ sky.on("ui", async (name, data) => {
       break;
     case "reset":
       reset();
+      break;
+    case "speak":
+      speak(data);
+      break;
+    case "audioOutput":
+      try {
+        playOutputAudio(data);
+      } catch (error) {
+        cancelOutputAudio();
+        fail(error);
+      }
+      break;
+    case "audioCancel":
+      cancelOutputAudio();
       break;
     case "release":
       release();

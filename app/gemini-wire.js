@@ -3,15 +3,55 @@
 const { tool } = require("./commands");
 const { instructions } = require("./realtime");
 
+const speechLanguages = {
+  de: "de-DE",
+  en: "en-US",
+  es: "es-US",
+  fr: "fr-FR",
+  hi: "hi-IN",
+  pt: "pt-BR",
+  ar: "ar-XA",
+  id: "id-ID",
+  it: "it-IT",
+  ja: "ja-JP",
+  tr: "tr-TR",
+  vi: "vi-VN",
+  bn: "bn-IN",
+  gu: "gu-IN",
+  kn: "kn-IN",
+  ml: "ml-IN",
+  mr: "mr-IN",
+  ta: "ta-IN",
+  te: "te-IN",
+  nl: "nl-NL",
+  ko: "ko-KR",
+  zh: "cmn-CN",
+  pl: "pl-PL",
+  ru: "ru-RU",
+  th: "th-TH",
+};
+const speechLanguageCodes = new Set([
+  ...Object.values(speechLanguages),
+  "en-AU",
+  "en-GB",
+  "en-IN",
+  "es-ES",
+  "fr-CA",
+]);
 function prompt(preferences) {
   return (
     instructions +
-    "\nYou receive a live desktop view. Wait for a spoken or typed request. Never act on a screen change alone. Call desktop immediately without narration. Wait for its result and the new screen before the next batch. For a single action, call the tool once. Do not repeat a scroll, keypress, click or label while the interface is updating. After success reply with one short sentence.\nUser preferences: " +
+    "\nYou receive a live desktop view. Wait for a spoken or typed request. Never act on a screen change alone. If Google Search is available, use it when the user asks to search or needs current information; cite retrieved sources and never claim a search you did not perform. Call desktop immediately without narration. Wait for its result and the new screen before the next batch. For a single action, call the tool once. Do not repeat a scroll, keypress, click or label while the interface is updating. After success reply with one short sentence.\nUser preferences: " +
     (preferences || "")
   );
 }
 
-function google(key, model, preferences) {
+function google(key, model, preferences, language) {
+  const languageCode =
+    language === "auto"
+      ? undefined
+      : speechLanguages[language] ||
+        (speechLanguageCodes.has(language) ? language : null);
   return {
     url:
       "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent?key=" +
@@ -20,7 +60,10 @@ function google(key, model, preferences) {
     setup: (handle) => ({
       setup: {
         model: "models/" + model,
-        generationConfig: { responseModalities: ["AUDIO"] },
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          ...(languageCode ? { speechConfig: { languageCode } } : {}),
+        },
         systemInstruction: { parts: [{ text: prompt(preferences) }] },
         inputAudioTranscription: {},
         outputAudioTranscription: {},
@@ -30,6 +73,7 @@ function google(key, model, preferences) {
         contextWindowCompression: { slidingWindow: {} },
         sessionResumption: handle ? { handle } : {},
         tools: [
+          { googleSearch: {} },
           {
             functionDeclarations: [
               {
@@ -75,6 +119,40 @@ function google(key, model, preferences) {
     },
     read(e) {
       const content = e.serverContent;
+      const sources = (content?.groundingMetadata?.groundingChunks || [])
+        .slice(0, 20)
+        .map((chunk) => chunk?.web)
+        .filter((web) => web && typeof web.uri === "string")
+        .map((web) => {
+          try {
+            const url = new URL(web.uri);
+            if (url.protocol !== "https:" || url.username || url.password)
+              return null;
+            return {
+              title:
+                typeof web.title === "string" && web.title.trim()
+                  ? web.title.trim().slice(0, 160)
+                  : url.hostname,
+              url: url.href,
+            };
+          } catch {
+            return null;
+          }
+        })
+        .filter(Boolean)
+        .filter(
+          (source, index, list) =>
+            list.findIndex((other) => other.url === source.url) === index,
+        )
+        .slice(0, 5);
+      const audio = (content?.modelTurn?.parts || [])
+        .map((part) => part?.inlineData)
+        .filter(
+          (part) =>
+            typeof part?.data === "string" &&
+            /^audio\/pcm(?:;rate=\d+)?$/i.test(part.mimeType || ""),
+        )
+        .map(({ mimeType, data }) => ({ mimeType, data }));
       return {
         ready: !!e.setupComplete,
         resume: e.sessionResumptionUpdate,
@@ -87,6 +165,8 @@ function google(key, model, preferences) {
         interrupted: content?.interrupted,
         cancelled: e.toolCallCancellation?.ids,
         delta: content?.outputTranscription?.text,
+        audio,
+        sources,
         calls: e.toolCall?.functionCalls,
         done:
           content?.turnComplete && content.interactionStatus !== "IN_PROGRESS",
@@ -105,7 +185,7 @@ function router(key, model, preferences) {
     url:
       "wss://openrouter.ai/api/alpha/realtime?model=" +
       encodeURIComponent(model),
-    headers: { Authorization: "Bearer " + key, "X-Title": "Opensky" },
+    headers: { Authorization: "Bearer " + key, "X-Title": "Yodha" },
     rate: 24000,
     setup: () => ({
       type: "session.update",

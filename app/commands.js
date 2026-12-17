@@ -18,8 +18,13 @@ const programs = {
   textedit: ["TextEdit", "notepad.exe"],
   notepad: ["TextEdit", "notepad.exe"],
 };
-const appNames = [...Object.keys(programs), ...folders];
-if (process.platform === "win32") appNames.push(...windowsApps);
+const appNames = [
+  ...new Set([
+    ...Object.keys(programs),
+    ...folders,
+    ...(process.platform === "win32" ? windowsApps : []),
+  ]),
+];
 // Names models often use for the same programs.
 const aliases = {
   safari: "browser",
@@ -50,7 +55,7 @@ function appName(text) {
 }
 // Every desktop driver accepts these chords.
 const chordPattern =
-  "(?:(?:primary|ctrl|alt|shift|meta)\\s*\\+\\s*){0,4}(?:[a-z0-9,./=[\\]-]|space|enter|tab|escape|backspace|delete|home|end|left|right|up|down|pageup|pagedown)";
+  "(?:(?:primary|ctrl|alt|shift|meta)\\s*\\+\\s*){0,4}(?:[a-z0-9,./=[\\]-]|space|enter|tab|escape|backspace|delete|home|end|left|right|up|down|pageup|pagedown|f1[0-2]|f[1-9])";
 const chordOnly = new RegExp("^" + chordPattern + "$", "i");
 // Models and people spell the same keys many ways. Map every alias onto a
 // canonical chord the drivers and chordPattern already accept.
@@ -125,7 +130,7 @@ function normalizeShortcut(value) {
 // Workflows also accept these prefixes but their values are case-sensitive.
 function withoutCommandPrefix(input) {
   return input
-    .replace(/^(?:hey,?\s+)?open\s*sky,?\s+/i, "")
+    .replace(/^(?:hey,?\s+)?(?:open\s*sky|yodha),?\s+/i, "")
     .replace(/^(?:please,?\s+)?(?:can|could)\s+you\s+/i, "")
     .replace(/^please,?\s+/i, "");
 }
@@ -226,6 +231,7 @@ class LocalCommands {
 }
 const actions = [
   "open",
+  "close_window",
   "move",
   "click",
   "double_click",
@@ -286,8 +292,10 @@ const tool = {
 function validate(steps) {
   if (!Array.isArray(steps) || !steps.length || steps.length > maxSteps)
     throw Error(`Expected 1–${maxSteps} actions`);
-  for (const s of steps) {
+  for (const [index, s] of steps.entries()) {
     if (!s || !actions.includes(s.action)) throw Error("Unsupported action");
+    if (s.action === "close_window" && index !== steps.length - 1)
+      throw Error("Close window must be the final action in its batch.");
     const { action: a, x, y, w, h } = s;
     if (
       ["open", "type", "press", "label"].includes(a) &&
@@ -296,7 +304,10 @@ function validate(steps) {
       throw Error("Invalid text");
     if (a === "open") {
       const name = appName(s.text);
-      if (!appNames.includes(name)) throw Error("Unsupported app");
+      if (!appNames.includes(name))
+        throw Error(
+          "Unsupported app. Yodha can open built-in apps and folders such as browser, Chrome, calculator, Settings, or Downloads.",
+        );
       s.text = name;
     }
     if (a === "press") {

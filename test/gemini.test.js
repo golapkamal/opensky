@@ -45,7 +45,10 @@ function setup(t, provider = "gemini", options = {}) {
   const actions = [],
     answers = [],
     errors = [],
-    status = [];
+    status = [],
+    audioOutput = [],
+    audioCancels = [],
+    completions = [];
   let cancelled = 0;
   const bot = new Gemini(
     provider === "gemini" ? "google-test" : "sk-or-test",
@@ -59,7 +62,12 @@ function setup(t, provider = "gemini", options = {}) {
         cancelled++;
       },
       status: (s) => status.push(s),
-      done: (s) => answers.push(s),
+      done: (s, details) => {
+        answers.push(s);
+        completions.push(details);
+      },
+      outputAudio: (chunk) => audioOutput.push(chunk),
+      cancelOutputAudio: () => audioCancels.push(true),
       error: (s) => errors.push(s),
       act: async (steps) => {
         actions.push(steps);
@@ -70,7 +78,17 @@ function setup(t, provider = "gemini", options = {}) {
     Socket,
   );
   t.after(() => bot.close());
-  return { bot, actions, answers, errors, status, cancelled: () => cancelled };
+  return {
+    bot,
+    actions,
+    answers,
+    errors,
+    status,
+    audioOutput,
+    audioCancels,
+    completions,
+    cancelled: () => cancelled,
+  };
 }
 async function start(bot) {
   const ready = bot.voiceReady();
@@ -94,11 +112,14 @@ test("Google setup blocks media until handshake and typed input starts no backgr
   assert.equal(new URL(ws.url).hostname, "generativelanguage.googleapis.com");
   const config = ws.sent[0].setup;
   assert.equal(config.model, "models/gemini-4-live");
+  assert.equal(config.generationConfig.speechConfig, undefined);
+  assert.deepEqual(config.tools[0], { googleSearch: {} });
   assert.equal(
-    config.tools[0].functionDeclarations[0].behavior,
+    config.tools[1].functionDeclarations[0].behavior,
     "NON_BLOCKING",
   );
   assert.match(config.systemInstruction.parts[0].text, /test preferences/);
+  assert.match(config.systemInstruction.parts[0].text, /Google Search/);
   assert.deepEqual(config.contextWindowCompression, { slidingWindow: {} });
   ws.message({ setupComplete: {} });
   await asking;
@@ -114,6 +135,82 @@ test("Google setup blocks media until handshake and typed input starts no backgr
     },
   });
   assert.deepEqual(answers, ["Blue."]);
+});
+test("Google Live streams native audio for immediate playback and marks the final reply", async (t) => {
+  const { bot, audioOutput, answers, completions } = setup(t, "gemini", {
+    language: "hi",
+  });
+  const ws = await start(bot);
+  assert.equal(
+    ws.sent[0].setup.generationConfig.speechConfig.languageCode,
+    "hi-IN",
+  );
+  await bot.ask("नमस्ते");
+  ws.message({
+    serverContent: {
+      modelTurn: {
+        parts: [
+          { text: "नमस्ते." },
+          {
+            inlineData: {
+              mimeType: "audio/pcm;rate=24000",
+              data: "AAD/fw==",
+            },
+          },
+          {
+            inlineData: { mimeType: "image/jpeg", data: "not-audio" },
+          },
+        ],
+      },
+      outputTranscription: { text: "नमस्ते." },
+      groundingMetadata: {
+        groundingChunks: [
+          {
+            web: { title: "Google result", uri: "https://example.com/result" },
+          },
+          { web: { title: "Duplicate", uri: "https://example.com/result" } },
+          { web: { title: "Unsafe", uri: "javascript:alert(1)" } },
+        ],
+      },
+    },
+  });
+  await flush();
+  assert.deepEqual(audioOutput, [
+    { mimeType: "audio/pcm;rate=24000", data: "AAD/fw==" },
+  ]);
+  ws.message({ serverContent: { turnComplete: true } });
+  assert.deepEqual(answers, ["नमस्ते."]);
+  assert.deepEqual(completions, [
+    {
+      audioOutput: true,
+      sources: [{ title: "Google result", url: "https://example.com/result" }],
+    },
+  ]);
+});
+test("Google Live cancels streamed audio when the user interrupts", async (t) => {
+  const { bot, audioOutput, audioCancels } = setup(t);
+  const ws = await start(bot);
+  await bot.ask("What color?");
+  assert.equal(audioCancels.length, 1);
+  ws.message({
+    serverContent: {
+      modelTurn: {
+        parts: [
+          {
+            inlineData: {
+              mimeType: "audio/pcm;rate=24000",
+              data: "AAD/fw==",
+            },
+          },
+        ],
+      },
+    },
+  });
+  await flush();
+  assert.equal(audioOutput.length, 1);
+  ws.message({ serverContent: { interrupted: true } });
+  await flush();
+  assert.equal(audioCancels.length, 2);
 });
 test("Gemini pairs controls with the typed turn and final tool image", async (t) => {
   const frames = [blue, red],
@@ -281,6 +378,7 @@ test("OpenRouter uses a bearer key, 24 kHz and one tool reply per completed call
   assert.equal(new URL(ws.url).hostname, "openrouter.ai");
   assert(!ws.url.includes("sk-or-"));
   assert.equal(ws.headers.Authorization, "Bearer sk-or-test");
+  assert.equal(ws.headers["X-Title"], "Yodha");
   assert.equal(ws.sent[0].session.audio.input.format.rate, 24000);
   bot.audio(Buffer.alloc(960));
   await flush();
@@ -464,6 +562,44 @@ test("Gemini Live retries a reset before the socket opens, without replaying inp
   assert.deepEqual(first.sent, []);
   assert.equal(bot.ws.sent.length, 1);
   assert.ok(bot.ws.sent[0].setup);
+});
+test("Gemini Live retries a transient close before setup completes", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { bot, errors } = setup(t);
+  const ready = bot.voiceReady();
+  const first = bot.ws;
+  const secondSocket = Promise.withResolvers();
+  bot.Socket = class extends Socket {
+    constructor(...args) {
+      super(...args);
+      secondSocket.resolve(this);
+    }
+  };
+  first.open();
+  first.close();
+  t.mock.timers.tick(400);
+  const second = await secondSocket.promise;
+  assert.notEqual(second, first);
+  second.open();
+  second.message({ setupComplete: {} });
+  await ready;
+  assert.equal(bot.ready, true);
+  assert.deepEqual(errors, []);
+  assert.equal(first.sent.length, 1);
+  assert.ok(first.sent[0].setup);
+  assert.equal(first.sent[0].setup.model, "models/gemini-4-live");
+  assert.equal(second.sent.length, 1);
+  assert.ok(second.sent[0].setup);
+  assert.equal(second.sent[0].setup.model, "models/gemini-4-live");
+});
+test("Gemini Live does not retry a close after setup completes", async (t) => {
+  const { bot, errors } = setup(t);
+  const socket = await start(bot);
+  socket.close();
+  assert.deepEqual(errors, [
+    "Gemini Live disconnected. Start again to reconnect.",
+  ]);
+  assert.equal(bot.ws, null);
 });
 for (const reason of ["ECONNRESET", "503"]) {
   test(`typed Gemini request keeps its original deadline after ${reason}`, async (t) => {
@@ -771,11 +907,14 @@ test("OpenRouter uses its existing key and Google uses a separate key", () => {
     provider: "gemini",
     model: defaults.gemini,
     key: "google-secret",
+    wakePhrase: true,
   };
   const both = saveConfig(r, g, storage, {});
   assert.equal(readKey("openrouter", both, storage, {}), prefs.key);
   assert.equal(readKey("routerlive", both, storage, {}), prefs.key);
   assert.equal(readKey("gemini", both, storage, {}), g.key);
+  assert.equal(both.wakePhrase, true);
+  assert.equal(r.wakePhrase, false);
   assert.equal(
     readKey("gemini", both, storage, { GEMINI_API_KEY: "direct" }),
     "direct",
@@ -793,6 +932,8 @@ test("OpenRouter uses its existing key and Google uses a separate key", () => {
     () => saveConfig(r, { ...g, model: prefs.model }, storage, {}),
     /model/,
   );
+  const switched = saveConfig(both, prefs, storage, {});
+  assert.equal(switched.wakePhrase, false);
 });
 
 test("Gemini streams an answer to the bar before waiting for the audio turn to end", async (t) => {

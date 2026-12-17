@@ -9,6 +9,7 @@ const { liveModels } = require("./providers");
 
 const jpeg = "data:image/jpeg;base64,";
 const frameInterval = 1000;
+const retryableCloseCodes = new Set([1000, 1001, 1006, 1011, 1012, 1013, 1014]);
 
 // Before the socket opens, a transport error says nothing about the API key.
 // Match only known codes. The error text can contain a credential or URL.
@@ -119,6 +120,7 @@ class Gemini {
       key,
       this.model,
       this.preferences,
+      this.language,
     );
     this.rate = this.wire.rate;
     this.seen = new Set();
@@ -216,13 +218,16 @@ class Gemini {
             "Gemini Live refused the connection (" + res.statusCode + ").",
         );
       });
-      ws.on("close", (code) =>
+      ws.on("close", (code) => {
+        if (!current()) return;
+        if (!this.ready && retry && retryableCloseCodes.has(code))
+          return retryHandshake();
         fail(
           code === 1008 || code === 1007
             ? "Check your API key and access to " + this.model + "."
             : "Gemini Live disconnected. Start again to reconnect.",
-        ),
-      );
+        );
+      });
       ws.on("message", (data) => {
         if (!current()) return;
         let event;
@@ -283,10 +288,13 @@ class Gemini {
     }
   }
   begin() {
+    this.cancelOutputAudio?.();
     this.turn?.controller.abort();
     const turn = (this.turn = {
       rounds: 0,
       reply: "",
+      audioOutput: false,
+      sources: [],
       controller: new AbortController(),
     });
     this.loud = 0;
@@ -392,6 +400,19 @@ class Gemini {
     const turn = this.turn;
     // Never let a frame, a greeting or a late response initiate desktop input.
     if (!turn || turn.preparing) return;
+    for (const source of e.sources || []) {
+      if (
+        source &&
+        typeof source.title === "string" &&
+        typeof source.url === "string" &&
+        !turn.sources.some((item) => item.url === source.url)
+      )
+        turn.sources.push(source);
+    }
+    for (const chunk of e.audio || []) {
+      turn.audioOutput = true;
+      this.outputAudio?.(chunk);
+    }
     if (e.transcript && this.streaming) {
       // Google streams input transcription in fragments; OpenRouter sends it whole.
       turn.heard = this.direct
@@ -421,7 +442,10 @@ class Gemini {
       turn.controller.abort();
       this.turn = null;
       clearTimeout(this.timer);
-      this.done(turn.reply.trim() || "Done");
+      this.done(turn.reply.trim() || "Done", {
+        audioOutput: turn.audioOutput,
+        sources: turn.sources,
+      });
       this.renewIfIdle();
     }
   }
@@ -470,7 +494,9 @@ class Gemini {
     if (repeat && turn.skipped) {
       this.turn = null;
       clearTimeout(this.timer);
-      this.done("Paused a repeated action. Ask to continue.");
+      this.done("Paused a repeated action. Ask to continue.", {
+        audioOutput: turn.audioOutput,
+      });
       this.renewIfIdle();
       return;
     }
@@ -517,7 +543,9 @@ class Gemini {
         this.turn = null;
         turn.controller.abort();
         clearTimeout(this.timer);
-        this.done(turn.target ? "Marked · " + turn.target : "Done");
+        this.done(turn.target ? "Marked · " + turn.target : "Done", {
+          audioOutput: turn.audioOutput,
+        });
         this.renewIfIdle();
         return;
       }
@@ -536,6 +564,7 @@ class Gemini {
     }
   }
   barge() {
+    this.cancelOutputAudio?.();
     if (!this.turn) return;
     this.turn.controller.abort();
     this.turn = null;
@@ -544,6 +573,7 @@ class Gemini {
     this.done("Listening…");
   }
   interrupt() {
+    this.cancelOutputAudio?.();
     this.turn?.controller.abort();
     this.cancel();
     if (this.turn || this.speaking) {
@@ -568,6 +598,7 @@ class Gemini {
     this.finishConnect = null;
   }
   close() {
+    this.cancelOutputAudio?.();
     this.turn?.controller.abort();
     this.closed = true;
     this.turn = null;

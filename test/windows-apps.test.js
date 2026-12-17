@@ -2,7 +2,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
 const { local, validate, tool } = require("../app/commands");
-const { openWindowsApp } = require("../app/windows-apps");
+const { openWindowsApp, windowsApps } = require("../app/windows-apps");
 
 test("only Windows advertises and accepts these installed apps", () => {
   const names =
@@ -30,6 +30,20 @@ test("only Windows advertises and accepts these installed apps", () => {
       assert.deepEqual(validate(proposed), [step]);
     else assert.throws(() => validate(proposed), /Unsupported app/);
   }
+});
+
+test("Google Chrome is recognized everywhere and uses the Windows app launcher", () => {
+  const step = { action: "open", text: "chrome" };
+  const names =
+    tool.parameters.properties.steps.items.properties.text.description
+      .split(": ")[1]
+      .split(", ");
+  assert.deepEqual(local("Open up Google Chrome", "en", "win32"), step);
+  assert.deepEqual(validate([{ action: "open", text: "Google Chrome" }]), [
+    step,
+  ]);
+  assert.ok(windowsApps.includes("chrome"));
+  assert.equal(names.filter((name) => name === "chrome").length, 1);
 });
 
 test("paths, extra arguments and Store IDs cannot become launch commands", async () => {
@@ -91,6 +105,20 @@ test("Edge, Office and VS Code use fixed executable paths with no arguments", as
       exists: (path) => path === file,
       run: launch(file),
     });
+});
+
+test("Chrome launches from standard system and per-user install paths", async () => {
+  for (const file of [
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+    "D:\\Profile\\Google\\Chrome\\Application\\chrome.exe",
+  ]) {
+    await openWindowsApp("chrome", {
+      env,
+      exists: (path) => path === file,
+      run: launch(file),
+    });
+  }
 });
 
 test("Store apps require registration and launch only by their fixed identifier", async () => {

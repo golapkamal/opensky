@@ -86,6 +86,7 @@ function approve(
       right_click: "Right-click",
       record: "Record screen",
       copy_region: "Copy screenshot",
+      close_window: "Close active window",
       press: "Press keys",
       type: "Type text",
     }[step.action],

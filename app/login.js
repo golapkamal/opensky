@@ -139,7 +139,7 @@ class Login {
       const entry = this.entry();
       if (enabled && entry?.foreign)
         throw Error(
-          "An autostart entry Opensky did not create is in the way. Move or remove " +
+          "An autostart entry Yodha did not create is in the way. Move or remove " +
             this.file +
             " to use this setting.",
         );
@@ -150,7 +150,7 @@ class Login {
           [
             "[Desktop Entry]",
             "Type=Application",
-            "Name=Opensky",
+            "Name=Yodha",
             "Comment=Control your desktop by voice or text",
             "Exec=" +
               entryValue(
@@ -174,8 +174,8 @@ class Login {
     if (this.enabled() !== enabled)
       throw Error(
         enabled
-          ? "Opensky could not enable start at login."
-          : "Opensky could not disable start at login.",
+          ? "Yodha could not enable start at login."
+          : "Yodha could not disable start at login.",
       );
   }
 }

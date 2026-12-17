@@ -1,20 +1,20 @@
 [← Mga wika](README.md) · Filipino · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Yodha"></a>
 </p>
 
-# Opensky — Ang pinakamahusay na open-source na alternatibo sa OpenAI Skydive
+# Yodha — Ang pinakamahusay na open-source na alternatibo sa OpenAI Skydive
 
-**Ang Opensky ay libreng AI assistant para sa macOS, Windows at Linux.** Sabihin o i-type kung aling app ang bubuksan, saan magki-click at ano ang ita-type sa iba’t ibang window. Gamitin ang [ChatGPT](#connections) sa pamamagitan ng Codex o piliin ang [Gemini Live](#connections). Para magamit ito offline, piliin ang [Ollama](#local) at [Whisper](#local).
+**Ang Yodha ay libreng AI assistant para sa macOS, Windows at Linux.** Sabihin o i-type kung aling app ang bubuksan, saan magki-click at ano ang ita-type sa iba’t ibang window. Gamitin ang [ChatGPT](#connections) sa pamamagitan ng Codex o piliin ang [Gemini Live](#connections). Para magamit ito offline, piliin ang [Ollama](#local) at [Whisper](#local).
 
-**[I-download](#download)** · [Pamimili gamit ang boses · 33 s](https://saadkamal.github.io/opensky/#demo) · [Pagsisimula](#quick-start) · [Paghahambing ng Opensky at OpenAI Skydive](#compare)
+**[I-download](#download)** · [Pamimili gamit ang boses · 33 s](https://saadkamal.github.io/opensky/#demo) · [Pagsisimula](#quick-start) · [Paghahambing ng Yodha at OpenAI Skydive](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="Pamimili gamit ang boses · 33 s"></a>
 </p>
 
-**“Puwede mo bang ipakita ang mga review?”** Napansin ng Opensky na ang nag-iisang review sa pahina ng pink na camera ay para sa puting modelo.
+**“Puwede mo bang ipakita ang mga review?”** Napansin ng Yodha na ang nag-iisang review sa pahina ng pink na camera ay para sa puting modelo.
 
 [Piliin ang koneksyon at modelo](#connections) · [Patakbuhin sa sariling computer](#local) · [Bilis ng pagtugon](#latency) · [Gastos](#costs) · [I-build mula sa source](#build-from-source)
 
@@ -22,7 +22,7 @@
 
 ## I-download
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Yodha 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
 **Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
@@ -30,7 +30,7 @@ Gamitin ang **Settings → Preferences → Check for Updates** o ang system tray
 
 | OS | I-download | Pag-install |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Buksan ang DMG at i-drag ang Opensky sa **Applications**. |
+| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | Buksan ang DMG at i-drag ang Yodha sa **Applications**. |
 | Windows · x64 · 0.8.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | Patakbuhin ang installer. Kung ZIP ang gamit, i-extract ang buong folder at buksan ang `Opensky.exe`. |
 | Linux · x64 · 0.8.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | Para sa AppImage `chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** · I-install ang [desktop tools](../linux.md), i-extract ang archive at patakbuhin ang `./opensky`. |
 
@@ -40,7 +40,7 @@ May digital signature ang mga download para sa Mac at Windows. Na-notaryo rin ng
 
 ## Pamimili gamit ang boses
 
-Hiniling ko sa Opensky na hanapin ang pink na Instax Mini 13 sa JB Hi-Fi, buksan ang mga review, at ilagay ang camera sa cart bago huminto. May caption ang 33 segundong video. Tumagal ng 73 segundo ang aktuwal na gawain sa Linux gamit ang ChatGPT at GPT-6.3 Astra **Fast**. Pinaikli ko ang mga paghihintay at nilagyan ng sintetikong voiceover at musika. [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
+Hiniling ko sa Yodha na hanapin ang pink na Instax Mini 13 sa JB Hi-Fi, buksan ang mga review, at ilagay ang camera sa cart bago huminto. May caption ang 33 segundong video. Tumagal ng 73 segundo ang aktuwal na gawain sa Linux gamit ang ChatGPT at GPT-6.3 Astra **Fast**. Pinaikli ko ang mga paghihintay at nilagyan ng sintetikong voiceover at musika. [MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
 
 [![Pamimili gamit ang boses](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
@@ -56,14 +56,14 @@ Subukan nang walang account. Piliin ang **Skip for now**, i-type ang `label Kumu
 
 1. Para magsalita o magtanong tungkol sa screen, buksan ang **Connection**. Kung may Google AI Studio key, unang gagamitin ang **Gemini 4 Live**. Matutukoy rin ang provider na na-configure na o ang ChatGPT login sa Codex. Para sa boses, hanapin ang modelong may **Voice** o **Live audio + video**.
 2. Piliin ang **Continue → Check all permissions**. Sa Mac, payagan ang **Accessibility** at **Screen Recording** at buksang muli ang app kung kailangan. Sa Windows, hindi nito makokontrol ang mga window na tumatakbo bilang administrator. Sa Linux, sinusuri ang desktop tools. Payagan ang **Microphone** para sa boses.
-3. Piliin ang **Start listening** o **Use text only**. Para sa text model piliin ang **Save changes**. Nasa ilalim ng input ang modelo at mababago ito sa **Settings → Connection**. Pindutin ang <kbd>Ctrl</kbd> + <kbd>Space</kbd> o piliin ang **Show Opensky** sa system tray. Tumatabi ang bar habang kumikilos ang Opensky. Tingnan ang **Preferences** kung may kaparehong shortcut.
+3. Piliin ang **Start listening** o **Use text only**. Para sa text model piliin ang **Save changes**. Nasa ilalim ng input ang modelo at mababago ito sa **Settings → Connection**. Pindutin ang <kbd>Ctrl</kbd> + <kbd>Space</kbd> o piliin ang **Show Yodha** sa system tray. Tumatabi ang bar habang kumikilos ang Yodha. Tingnan ang **Preferences** kung may kaparehong shortcut.
 
-Sa Mac, piliin ang **Settings → Permissions → Microphone → Allow**. Kung tinanggihan ang access, payagan ang Opensky sa **Privacy & Security → Microphone** ng macOS, saka isara nang tuluyan at buksang muli ang app.
+Sa Mac, piliin ang **Settings → Permissions → Microphone → Allow**. Kung tinanggihan ang access, payagan ang Yodha sa **Privacy & Security → Microphone** ng macOS, saka isara nang tuluyan at buksang muli ang app.
 
 > [!IMPORTANT]
 > Piliin ang **Stop** sa bar o tray para tapusin ang session. Kung gumagana ang global shortcut, pindutin ang <kbd>Esc</kbd> para ihinto ang gawain at ulitin sa loob ng isang segundo para itago ang bar. Sa Hyprland, gamitin ang `opensky --stop` o italaga ito sa <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>. **Patuloy na ibinabahagi ng Gemini Live at MiniCPM Live ang mikropono at pangunahing screen kahit tahimik.** Lokal ang proseso ng MiniCPM. Kapag naka-on ang **Listen automatically on launch**, magsisimula agad ang pagbabahagi sa pagbukas. Isara ang mga pribadong window at bantayan ang mga aksyon. Hindi binabawi ng **Stop** ang click o input na naisagawa na.
 
-[Opensky · Security](../../SECURITY.md)
+[Yodha · Security](../../SECURITY.md)
 
 ### Gamitin ang sariling wika
 
@@ -77,16 +77,16 @@ Galing sa macOS ang mga screenshot at halimbawa lang ang data. Iba-iba ang pagsu
 
 | Pagsisimula | **Settings → Connection** |
 | --- | --- |
-| ![Opensky](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
+| ![Yodha](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
 | ![Listening](../screenshots/listening.png) | ![Permissions](../screenshots/permissions.png) |
 
 [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
 
 <a id="compare"></a>
 
-## Paghahambing ng Opensky at OpenAI Skydive
+## Paghahambing ng Yodha at OpenAI Skydive
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Yodha | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | I-download | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | Piliin ang koneksyon at modelo | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -96,9 +96,9 @@ Galing sa macOS ang mga screenshot at halimbawa lang ang data. Iba-iba ang pagsu
 
 **Puwede ba akong magbigay ng utos gamit ang boses kahit offline?** Oo. Mag-download ng modelong nakauunawa ng mga larawan at ng bersiyon ng Whisper na sumusuporta sa maraming wika. Patakbuhin ang dalawa sa iyong computer at i-off ang mga cloud feature ng Ollama. [Patakbuhin sa sariling computer](#local)
 
-**Ano ang puwede kong hilingin sa Opensky?** “Ituro mo ang pindutan para i-mute ang mikropono.”
+**Ano ang puwede kong hilingin sa Yodha?** “Ituro mo ang pindutan para i-mute ang mikropono.”
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Yodha vs. OpenAI Skydive (English)](../../README.md#yodha-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -123,7 +123,7 @@ Para sa ChatGPT, piliin ang **Sign in** o gamitin ang `codex login`. Nananatilin
 ## Patakbuhin sa sariling computer
 
 - **Ollama.** Buksan ang Ollama, patakbuhin ang `ollama pull qwen3-vl:2b-instruct`, at piliin ang modelo sa **Settings → Connection**. Default ang `127.0.0.1:11434`. I-off ang cloud features ng Ollama para gumana nang offline.
-- **MonstarX Studio.** Mag-load ng modelong tumatanggap ng larawan sa Studio sa Mac o Windows, i-off ang network sharing at gamitin ang lokal na API sa port `8080`. Sa Opensky, piliin ang **MonstarX Studio**, pindutin ang **Refresh**, at i-save. Sa Studio 0.6.0, i-off ang **Memory Saver** para sa mga larawan.
+- **MonstarX Studio.** Mag-load ng modelong tumatanggap ng larawan sa Studio sa Mac o Windows, i-off ang network sharing at gamitin ang lokal na API sa port `8080`. Sa Yodha, piliin ang **MonstarX Studio**, pindutin ang **Refresh**, at i-save. Sa Studio 0.6.0, i-off ang **Memory Saver** para sa mga larawan.
 - **Whisper.** Kailangan ng Node.js 22.18+ o 24, CMake, C++ toolchain, curl at tar ang mga utos sa ibaba. Ang multilingual `base` ay 148 MB; idagdag ang `--small` sa setup para sa 488 MB na modelo. Patakbuhin ang server, piliin ang **Refresh**, at hanapin ang **Whisper ready**. Kapag eksaktong tumugma ang transcript sa built-in na utos, walang screenshot o tawag sa vision model. Puwedeng mamali ang pagkakarinig ng Whisper, kaya panatilihing abot ang **Stop**.
 
 ```sh
@@ -148,7 +148,7 @@ npm run opensky -- minicpm --memory-saver
 
 Isinulat ko kung kailan kumukuha ng screenshot ang app, kung bakit sabay-sabay na mintis sa isang checkbox ang ilang modelo, at kung ano ang nakita ko sa live na audio at video. [Artikulo tungkol sa app](https://saadkamal.github.io/opensky/inside-opensky/)
 
-Nakikinig at tumitingin ang Skydive habang kumikilos. Wala akong nahanap na pampublikong OpenAI API para sa buong desktop session. Patuloy na nakakatanggap ng updates ang Gemini Live, hanggang isang frame bawat segundo. Tinitingnan muna ng Opensky kung built-in ang utos at saka kumukuha ng screenshot kung kailangan.
+Nakikinig at tumitingin ang Skydive habang kumikilos. Wala akong nahanap na pampublikong OpenAI API para sa buong desktop session. Patuloy na nakakatanggap ng updates ang Gemini Live, hanggang isang frame bawat segundo. Tinitingnan muna ng Yodha kung built-in ang utos at saka kumukuha ng screenshot kung kailangan.
 
 Sa test, nagbago mula asul hanggang pula ang simulated na screen sa gitna ng pagsasalita. Pula ang sagot sa lahat ng walong run. Ang median ng pagkonekta ng Gemini 4 Live at Gemini 3.8 Live ay 0.83 at 3.47 segundo. Mula matapos ang boses hanggang unang action request, 1.31 at 1.16 segundo. Gumamit ng sintetikong boses at totoong API. Huminto ang timer bago mag-click o mag-type.
 
@@ -170,7 +170,7 @@ Tama ang bagong kulay sa lahat ng anim na warm trial ng MiniCPM Live, na may 1.3
 
 ## Gastos
 
-Libre ang Opensky. Walang bayad sa API ang mga built-in na utos at lokal na modelo. Ginagamit ng ChatGPT ang limit ng Codex. Ang tantiyang USD ay para sa 30 utos na tig-6 segundo kada oras, isang aksyon at follow-up bawat utos, at bagong session kada tatlong utos. Pareho ang bilang ng utos sa dalawang tantiya ng Gemini Live at magkaiba ang tagal ng pagbabahagi.
+Libre ang Yodha. Walang bayad sa API ang mga built-in na utos at lokal na modelo. Ginagamit ng ChatGPT ang limit ng Codex. Ang tantiyang USD ay para sa 30 utos na tig-6 segundo kada oras, isang aksyon at follow-up bawat utos, at bagong session kada tatlong utos. Pareho ang bilang ng utos sa dalawang tantiya ng Gemini Live at magkaiba ang tagal ng pagbabahagi.
 
 | API | 1 h | 5 h | 8 h |
 | --- | --- | --- | --- |
@@ -218,6 +218,6 @@ Ang `npm run check` ay para sa format at offline tests, ang `npm run smoke` sa h
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md) · [`app/`](../../app/) · [MIT](../../LICENSE)
 
-Independiyenteng proyekto ang Opensky. Puwede itong gamitin, baguhin, at i-fork sa ilalim ng [MIT license](../../LICENSE). Walang kailangang Opensky account o pribadong backend. May sariling terms ang mga modelo at serbisyo ng ibang partido. [Mga kredito sa benchmark](../../demo/README.md#credits).
+Independiyenteng proyekto ang Yodha. Puwede itong gamitin, baguhin, at i-fork sa ilalim ng [MIT license](../../LICENSE). Walang kailangang Yodha account o pribadong backend. May sariling terms ang mga modelo at serbisyo ng ibang partido. [Mga kredito sa benchmark](../../demo/README.md#credits).
 
 © 2026 Saad Kamal

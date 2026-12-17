@@ -35,6 +35,10 @@ const keys = {
   "[": [33, 219],
   "]": [30, 221],
 };
+// F1 to F12: macOS key codes, Windows virtual keys 0x70 to 0x7B.
+[122, 120, 99, 118, 96, 97, 98, 100, 101, 109, 103, 111].forEach(
+  (code, i) => (keys["f" + (i + 1)] = [code, 112 + i]),
+);
 [
   0, 11, 8, 2, 14, 3, 5, 4, 34, 38, 40, 37, 46, 45, 31, 35, 12, 15, 1, 17, 32,
   9, 13, 7, 16, 6,
@@ -115,6 +119,10 @@ function windows() {
   const send = lib.func("uint32_t SendInput(uint32_t, const void *, int)");
   const active = lib.func("void *GetForegroundWindow()");
   const focus = lib.func("int SetForegroundWindow(void *)");
+  const isWindow = lib.func("int IsWindow(void *)");
+  const postMessage = lib.func(
+    "int PostMessageW(void *, uint32_t, uintptr_t, intptr_t)",
+  );
   const held = lib.func("int16_t GetAsyncKeyState(int)");
   // Page Up through the arrows and Delete share scan codes with the keypad.
   // Without the extended flag, Num Lock makes Windows release Shift around them.
@@ -132,6 +140,12 @@ function windows() {
   return {
     active,
     focus,
+    closeWindow(target) {
+      if (!target || target !== active() || !isWindow(target))
+        throw Error("Paused · The target changed. Ask again.");
+      if (!postMessage(target, 0x0010, 0, 0))
+        throw Error("Windows could not request this window to close.");
+    },
     typing: () => windowsTyping(held),
     enterHeld: () => held(13) < 0,
     waitForApprovalRelease: (options) => waitForApprovalRelease(held, options),

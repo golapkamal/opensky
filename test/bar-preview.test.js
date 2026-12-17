@@ -9,6 +9,19 @@ function loadBar(options = {}) {
   const elements = new Map();
   const sent = [];
   const processors = [];
+  const results = [];
+  const utterances = [];
+  const audioBuffers = [];
+  const audioSources = [];
+  let speechCancels = 0;
+  const speechSynthesis = {
+    cancel() {
+      speechCancels++;
+    },
+    speak(utterance) {
+      utterances.push(utterance);
+    },
+  };
   let emit;
   function element(id, extra = {}) {
     const classes = new Set();
@@ -32,11 +45,20 @@ function loadBar(options = {}) {
         contains: (name) => classes.has(name),
       },
       setAttribute() {},
+      replaceChildren(...children) {
+        this.children = children;
+      },
+      append(...children) {
+        this.children.push(...children);
+      },
+      addEventListener(name, fn) {
+        this[name] = fn;
+      },
       focus() {},
       ...extra,
     };
   }
-  const prompt = element("prompt", { placeholder: "Ask Opensky…" });
+  const prompt = element("prompt", { placeholder: "Ask Yodha…" });
   elements.set("prompt", prompt);
   const locale = options.locale || "en";
   const html = fs.readFileSync(require.resolve("../app/bar.html"), "utf8");
@@ -79,7 +101,23 @@ function loadBar(options = {}) {
       return elements.get(id);
     },
     querySelector: () => element("main"),
-    createElement: (tag) => element(tag, { muted: false }),
+    createElement: (tag) =>
+      tag === "video"
+        ? element(tag, {
+            muted: false,
+            videoWidth: 1920,
+            videoHeight: 1080,
+            srcObject: null,
+            play: options.play || (async () => {}),
+          })
+        : tag === "canvas"
+          ? element(tag, {
+              width: 0,
+              height: 0,
+              getContext: () => ({ drawImage() {} }),
+              toDataURL: () => "data:image/jpeg;base64,AA",
+            })
+          : element(tag, { muted: false }),
     onkeydown: null,
   };
   const stream = {
@@ -90,9 +128,36 @@ function loadBar(options = {}) {
     constructor() {
       this.audioWorklet = { addModule: async () => {} };
       this.destination = {};
+      this.currentTime = 3;
+      this.state = "running";
     }
     createMediaStreamSource() {
       return { connect: () => ({ connect: () => ({}) }) };
+    }
+    createBuffer(_channels, length, sampleRate) {
+      const samples = new Float32Array(length);
+      const buffer = {
+        sampleRate,
+        duration: length / sampleRate,
+        samples,
+        getChannelData: () => samples,
+      };
+      audioBuffers.push(buffer);
+      return buffer;
+    }
+    createBufferSource() {
+      const source = {
+        connect() {},
+        disconnect() {},
+        start(when) {
+          this.startedAt = when;
+        },
+        stop() {
+          this.stopped = (this.stopped || 0) + 1;
+        },
+      };
+      audioSources.push(source);
+      return source;
     }
     async resume() {}
     async close() {}
@@ -105,8 +170,18 @@ function loadBar(options = {}) {
   }
   const sandbox = {
     document,
+    window: {
+      speechSynthesis,
+      atob: (data) => Buffer.from(data, "base64").toString("binary"),
+    },
+    SpeechSynthesisUtterance: class {
+      constructor(text) {
+        this.text = text;
+      }
+    },
     setTimeout,
     clearTimeout,
+    URL,
     performance: { now: () => Date.now() },
     ResizeObserver: class {
       observe() {}
@@ -114,13 +189,17 @@ function loadBar(options = {}) {
     navigator: {
       mediaDevices: {
         getUserMedia: options.getUserMedia || (async () => stream),
-        getDisplayMedia: async () => stream,
+        getDisplayMedia: options.getDisplayMedia || (async () => stream),
       },
     },
     AudioContext,
     AudioWorkletNode,
     sky: {
-      send: (name, data) => sent.push([name, data]),
+      send: (name, data, ...rest) => {
+        sent.push([name, data]);
+        if (name === "result")
+          results.push({ id: data, value: rest[0], error: rest[1] });
+      },
       invoke:
         options.invoke ||
         (async (name) =>
@@ -142,7 +221,12 @@ function loadBar(options = {}) {
   return {
     elements,
     sent,
+    results,
     processors,
+    utterances,
+    audioBuffers,
+    audioSources,
+    speechCancels: () => speechCancels,
     ui: (name, data) => emit(name, data),
     showApprovalReset: sandbox.showApprovalReset,
     submit: () => elements.get("command").onsubmit({ preventDefault() {} }),
@@ -165,6 +249,26 @@ test("a late Whisper refresh cannot reopen a dismissed message or overwrite a ne
     );
     assert(elements.get("whisperHelp").hidden);
   }
+});
+
+test("Google grounding sources render as HTTPS links and reset with the next status", async () => {
+  const opened = [];
+  const { elements, ui } = loadBar({
+    invoke: async (name, url) => opened.push([name, url]),
+  });
+  await ui("sources", [
+    { title: "Google result", url: "https://example.com/page" },
+    { title: "Unsafe", url: "javascript:alert(1)" },
+    { title: "Credential URL", url: "https://user@example.com/" },
+  ]);
+  const sources = elements.get("sources");
+  assert.equal(sources.hidden, false);
+  assert.equal(sources.children.length, 2);
+  await sources.children[1].click();
+  assert.deepEqual(opened, [["openSource", "https://example.com/page"]]);
+  await ui("status", "New answer");
+  assert.equal(sources.hidden, true);
+  assert.deepEqual(sources.children, []);
 });
 
 test("a pending Whisper check cannot replace the approval reset notice", async () => {
@@ -252,12 +356,12 @@ test("a typed draft survives partial and final previews and submits as typed", a
   await ui("partial", "click save now");
   assert.equal(input.placeholder, "click save now");
   await ui("partial", "");
-  assert.equal(input.placeholder, "Ask Opensky…");
+  assert.equal(input.placeholder, "Ask Yodha…");
   assert.equal(input.value, "my draft");
   assert(elements.get("go").classList.contains("text"));
   await submit();
   assert.deepEqual(sent, [["command", "my draft"]]);
-  assert.equal(input.placeholder, "Ask Opensky…");
+  assert.equal(input.placeholder, "Ask Yodha…");
   await ui("reset");
 });
 
@@ -410,4 +514,125 @@ test("a second press while voice connects opens no extra microphone", async () =
   assert.deepEqual(sent, []);
   await ui("reset");
   assert.equal(stopped, 1);
+});
+
+test("final replies are spoken in the selected language and status noise is ignored", async () => {
+  const { elements, ui, utterances, speechCancels } = loadBar();
+  elements.get("prompt").lang = "fr-FR";
+  await ui("speak", "Bonjour.");
+  assert.equal(utterances.length, 1);
+  assert.equal(utterances[0].text, "Bonjour.");
+  assert.equal(utterances[0].lang, "fr-FR");
+  assert.equal(speechCancels(), 1);
+  for (const text of ["", "Done", "Listening…", "Paused · You took control"])
+    await ui("speak", text);
+  assert.equal(utterances.length, 1);
+  await ui("reset");
+  assert.equal(speechCancels(), 2);
+});
+
+test("Google PCM chunks play as they arrive and interruption cancels queued audio", async () => {
+  const { ui, audioBuffers, audioSources } = loadBar();
+  await ui("audioOutput", {
+    mimeType: "audio/pcm;rate=24000",
+    data: "AAD/fw==",
+  });
+  assert.equal(audioBuffers.length, 1);
+  assert.equal(audioBuffers[0].sampleRate, 24000);
+  assert.deepEqual([...audioBuffers[0].samples], [0, 32767 / 32768]);
+  assert.equal(audioSources[0].buffer, audioBuffers[0]);
+  assert.equal(audioSources[0].startedAt, 3);
+  await ui("audioOutput", {
+    mimeType: "audio/pcm;rate=24000",
+    data: "AAD/fw==",
+  });
+  assert.equal(audioSources[1].startedAt, 3 + 2 / 24000);
+  await ui("audioCancel");
+  assert.equal(audioSources[0].stopped, 1);
+  assert.equal(audioSources[1].stopped, 1);
+  await ui("audioOutput", {
+    mimeType: "audio/pcm;rate=24000",
+    data: "AAD/fw==",
+  });
+  await ui("reset");
+  assert.equal(audioSources[2].stopped, 1);
+});
+
+function displayStream() {
+  const track = {
+    stopped: 0,
+    onended: null,
+    stop() {
+      this.stopped++;
+    },
+  };
+  return { track, getTracks: () => [track], getVideoTracks: () => [track] };
+}
+
+test("a refused screen capture does not block the next request", async () => {
+  let opened = 0;
+  const { ui, results } = loadBar({
+    getDisplayMedia: async () => {
+      if (++opened === 1) throw Error("Permission denied");
+      return displayStream();
+    },
+  });
+  await ui("media", { id: 1, kind: "frame" });
+  await ui("media", { id: 2, kind: "frame" });
+  assert.equal(opened, 2);
+  assert.equal(results[0].error, "Permission denied");
+  assert.equal(results[1].error, undefined);
+  assert.match(results[1].value, /^data:image\/jpeg/);
+  await ui("reset");
+});
+
+test("a capture that cannot start playing releases its stream and the next request recovers", async () => {
+  const streams = [];
+  let plays = 0;
+  const { ui, results } = loadBar({
+    getDisplayMedia: async () => {
+      const stream = displayStream();
+      streams.push(stream);
+      return stream;
+    },
+    play: async () => {
+      if (++plays === 1) throw Error("Playback blocked");
+    },
+  });
+  await ui("media", { id: 1, kind: "frame" });
+  assert.equal(results[0].error, "Playback blocked");
+  assert.equal(streams[0].track.stopped, 1);
+  await ui("media", { id: 2, kind: "frame" });
+  assert.equal(streams.length, 2);
+  assert.equal(results[1].error, undefined);
+  assert.equal(streams[1].track.stopped, 0);
+  await ui("reset");
+  assert.equal(streams[1].track.stopped, 1);
+});
+
+test("Stop while a capture is opening releases the late stream and leaves a newer request alone", async () => {
+  const pending = [Promise.withResolvers(), Promise.withResolvers()];
+  const streams = [displayStream(), displayStream()];
+  let opened = 0;
+  const { ui, results } = loadBar({
+    getDisplayMedia: () => pending[opened++].promise,
+  });
+  const first = ui("media", { id: 1, kind: "frame" });
+  await ui("release");
+  const second = ui("media", { id: 2, kind: "frame" });
+  pending[0].resolve(streams[0]);
+  await first;
+  assert.equal(streams[0].track.stopped, 1);
+  assert.equal(results[0].error, "Cancelled");
+  // A request that arrives while the newer capture is opening joins it.
+  const third = ui("media", { id: 3, kind: "frame" });
+  pending[1].resolve(streams[1]);
+  await Promise.all([second, third]);
+  assert.equal(opened, 2);
+  assert.equal(streams[1].track.stopped, 0);
+  assert.deepEqual(
+    results.filter((r) => !r.error).map((r) => r.id),
+    [2, 3],
+  );
+  await ui("reset");
 });

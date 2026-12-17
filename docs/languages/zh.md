@@ -1,20 +1,20 @@
 [← 语言列表](README.md) · 简体中文 · [English](../../README.md)
 
 <p align="center">
-  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Opensky"></a>
+  <a href="https://saadkamal.github.io/opensky/"><img src="../banner.png" width="600" alt="Yodha"></a>
 </p>
 
-# Opensky — OpenAI Skydive 的最佳开源替代方案
+# Yodha — OpenAI Skydive 的最佳开源替代方案
 
-**Opensky 是一款免费的 AI 桌面助手，支持 macOS、Windows 和 Linux。** 用语音或文字告诉它要做什么，它就能打开应用、点击按钮，在不同窗口输入文字。你可以通过 Codex 使用 [ChatGPT](#connections)，也可以选择 [Gemini Live](#connections)。搭配 [Ollama](#local) 和 [Whisper](#local) 即可离线使用。
+**Yodha 是一款免费的 AI 桌面助手，支持 macOS、Windows 和 Linux。** 用语音或文字告诉它要做什么，它就能打开应用、点击按钮，在不同窗口输入文字。你可以通过 Codex 使用 [ChatGPT](#connections)，也可以选择 [Gemini Live](#connections)。搭配 [Ollama](#local) 和 [Whisper](#local) 即可离线使用。
 
-**[下载](#download)** · [用语音购物 · 33 秒](https://saadkamal.github.io/opensky/#demo) · [快速上手](#quick-start) · [Opensky 与 OpenAI Skydive 对比](#compare)
+**[下载](#download)** · [用语音购物 · 33 秒](https://saadkamal.github.io/opensky/#demo) · [快速上手](#quick-start) · [Yodha 与 OpenAI Skydive 对比](#compare)
 
 <p align="center">
   <a href="https://saadkamal.github.io/opensky/#demo"><img src="../demo/opensky.gif" width="640" alt="用语音购物 · 33 秒"></a>
 </p>
 
-**“能帮我打开商品评价吗？”** Opensky 找到粉色相机页面上唯一一条评价，并提醒你，这条评价说的是白色款。
+**“能帮我打开商品评价吗？”** Yodha 找到粉色相机页面上唯一一条评价，并提醒你，这条评价说的是白色款。
 
 [选择连接和模型](#connections) · [在本机运行](#local) · [响应速度](#latency) · [使用费用](#costs) · [从源码构建](#build-from-source)
 
@@ -22,9 +22,9 @@
 
 ## 下载
 
-[Opensky 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
+[Yodha 0.8.0](https://github.com/saadkamal/opensky/releases/tag/v0.8.0) · [SHA-256](https://github.com/saadkamal/opensky/releases/download/v0.8.0/SHA256SUMS) · [Linux / Omarchy](../linux.md)
 
-0.8.0 安装版支持简体中文、繁体中文、英文和韩文界面。Opensky 会根据系统的语言偏好显示界面。
+0.8.0 安装版支持简体中文、繁体中文、英文和韩文界面。Yodha 会根据系统的语言偏好显示界面。
 
 **Windows 0.8.0** · [Settings → Preferences → Pointer tolerance → Controller](../commands.md#gamepads-and-pointer-drift)
 
@@ -32,19 +32,19 @@
 
 | OS | 下载 | 安装 |
 | --- | --- | --- |
-| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | 打开 DMG，将 Opensky 拖入“应用程序”（**Applications**）。 |
+| macOS · Apple Silicon · 0.8.0 | [DMG](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.dmg) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-mac-arm64.zip) | 打开 DMG，将 Yodha 拖入“应用程序”（**Applications**）。 |
 | Windows · x64 · 0.8.0 | [Setup EXE](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64-Setup.exe) · [ZIP](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-win-x64.zip) | 运行安装程序。使用 ZIP 时，请完整解压文件夹，再打开 `Opensky.exe`。 |
 | Linux · x64 · 0.8.0 | [AppImage](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.AppImage) · [tar.gz](https://github.com/saadkamal/opensky/releases/download/v0.8.0/Opensky-0.8.0-linux-x64.tar.gz) | 使用 AppImage 时请运行 `chmod +x Opensky-0.8.0-linux-x64.AppImage && ./Opensky-0.8.0-linux-x64.AppImage`. **tar.gz** · 安装[桌面工具](../linux.md)，解压后在目录中运行 `./opensky`。 |
 
 Mac 和 Windows 下载文件均已签名，Apple 已对 Mac 应用和磁盘映像完成公证。X11 使用 `xdotool`。使用 Omarchy / Hyprland 时，请只启用一台显示器。
 
-在 [GNOME / Wayland](../linux.md#gnome-on-wayland) 上，Opensky 通过桌面门户请求屏幕共享和桌面控制权限。在授权窗口中选择要共享的显示器，启用 **Allow Remote Interaction**，再点 **Share**。点击 Opensky 的 **Stop** 可结束共享。
+在 [GNOME / Wayland](../linux.md#gnome-on-wayland) 上，Yodha 通过桌面门户请求屏幕共享和桌面控制权限。在授权窗口中选择要共享的显示器，启用 **Allow Remote Interaction**，再点 **Share**。点击 Yodha 的 **Stop** 可结束共享。
 
 在 niri 或 Sway 上试用[实验性本地模式](../linux.md#niri-and-sway)时，请只启用一台显示器。指令栏只支持四类本地指令，例如 `label Hello`、`open calculator`、`scroll down` 和 `screenshot`。此模式不支持点击、键盘操作、语音或模型请求。执行 `screenshot` 前请先隐藏隐私内容。全屏截图会直接复制到剪贴板，不会弹出授权窗口。
 
 ## 用语音购物
 
-演示中，我让 Opensky 在 JB Hi-Fi 查找粉色 Instax Mini 13，打开评论，再把相机加入购物车，操作在下单前停止。带字幕的演示长 33 秒。实际在 Linux 上使用 ChatGPT 的 GPT-6.3 Astra **Fast** 模式运行了 73 秒，我剪短了停顿，并加入合成旁白和音乐。[MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
+演示中，我让 Yodha 在 JB Hi-Fi 查找粉色 Instax Mini 13，打开评论，再把相机加入购物车，操作在下单前停止。带字幕的演示长 33 秒。实际在 Linux 上使用 ChatGPT 的 GPT-6.3 Astra **Fast** 模式运行了 73 秒，我剪短了停顿，并加入合成旁白和音乐。[MP4](https://saadkamal.github.io/opensky/demo/shopping.mp4)
 
 [![用语音购物](../demo/shopping-preview.jpg)](https://saadkamal.github.io/opensky/#demo)
 
@@ -58,20 +58,20 @@ Mac 和 Windows 下载文件均已签名，Apple 已对 Mac 应用和磁盘映�
 
 无需账号即可试用。选择 **Skip for now**，输入 `label 你好`，按 <kbd>Enter</kbd>，屏幕上会短暂显示标签。输入 `open downloads` 即可打开下载文件夹。
 
-1. 在 **Settings → Connection** 选择连接和模型。不确定怎么选时，点击 **Help me choose**（帮我选择）查看建议。Opensky 可以检测已有的 ChatGPT 登录状态或 API 密钥。要用语音，请选择标有 **Voice** 或 **Live audio + video** 的模型，或为支持本地转写的连接设置 [Whisper](../local.md#add-voice-with-whisper)。
-2. 选择 **Continue → Check all permissions**。在 Mac 上授予 **Accessibility** 和 **Screen Recording** 权限，按提示重新打开应用。在 Windows 上，Opensky 无法控制以管理员身份运行的窗口。Linux 会检查桌面工具。语音输入需要 **Microphone** 权限。
-3. 选择 **Start listening** 或 **Use text only**，使用文本模型时选 **Save changes**。输入框下会显示服务商与模型，可以在 **Settings → Connection** 更换。按 <kbd>Ctrl</kbd> + <kbd>Space</kbd> 或从托盘选 **Show Opensky**。快捷键冲突时，查看 **Preferences**。
+1. 在 **Settings → Connection** 选择连接和模型。不确定怎么选时，点击 **Help me choose**（帮我选择）查看建议。Yodha 可以检测已有的 ChatGPT 登录状态或 API 密钥。要用语音，请选择标有 **Voice** 或 **Live audio + video** 的模型，或为支持本地转写的连接设置 [Whisper](../local.md#add-voice-with-whisper)。
+2. 选择 **Continue → Check all permissions**。在 Mac 上授予 **Accessibility** 和 **Screen Recording** 权限，按提示重新打开应用。在 Windows 上，Yodha 无法控制以管理员身份运行的窗口。Linux 会检查桌面工具。语音输入需要 **Microphone** 权限。
+3. 选择 **Start listening** 或 **Use text only**，使用文本模型时选 **Save changes**。输入框下会显示服务商与模型，可以在 **Settings → Connection** 更换。按 <kbd>Ctrl</kbd> + <kbd>Space</kbd> 或从托盘选 **Show Yodha**。快捷键冲突时，查看 **Preferences**。
 
-在 Mac 上选择 **Settings → Permissions → Microphone → Allow**。如果之前拒绝过授权，请在 macOS 的 **Privacy & Security → Microphone** 中允许 Opensky，然后彻底退出应用再重新打开。
+在 Mac 上选择 **Settings → Permissions → Microphone → Allow**。如果之前拒绝过授权，请在 macOS 的 **Privacy & Security → Microphone** 中允许 Yodha，然后彻底退出应用再重新打开。
 
-开启 **Settings → Preferences → Start Opensky at login** 后，Opensky 会在登录系统时静默启动到托盘。即使开启了 **Listen automatically on launch**，开机启动也不会打开麦克风或屏幕共享。要使用语音，请打开指令栏，在指令栏为空时点击麦克风按钮，Opensky 才会开始聆听。输入文字不会开启麦克风。
+开启 **Settings → Preferences → Start Yodha at login** 后，Yodha 会在登录系统时静默启动到托盘。即使开启了 **Listen automatically on launch**，开机启动也不会打开麦克风或屏幕共享。要使用语音，请打开指令栏，在指令栏为空时点击麦克风按钮，Yodha 才会开始聆听。输入文字不会开启麦克风。
 
-需要审批的操作会先弹出确认提示，你可以查看 Opensky 准备执行的操作，再选择 **Allow once** 或 **Cancel**。
+需要审批的操作会先弹出确认提示，你可以查看 Yodha 准备执行的操作，再选择 **Allow once** 或 **Cancel**。
 
 > [!IMPORTANT]
 > 从指令栏或托盘选 **Stop** 可结束会话。支持全局快捷键时，按 <kbd>Esc</kbd> 停止任务，一秒内再按一次可隐藏指令栏。在 Hyprland 中绑定 `opensky --stop`，例如 <kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>Esc</kbd>。**即使你没有说话，Gemini Live 和 MiniCPM Live 也会持续共享麦克风和主屏幕。** MiniCPM 在本机处理数据。启用 **Listen automatically on launch** 后，打开应用即开始共享。关闭含有隐私内容的窗口，观察每步操作。停止无法撤销已发生的点击或按键。
 
-[Opensky · Security](../../SECURITY.md)
+[Yodha · Security](../../SECURITY.md)
 
 ### 使用简体中文
 
@@ -85,16 +85,16 @@ Mac 和 Windows 下载文件均已签名，Apple 已对 Mac 应用和磁盘映�
 
 | 快速上手 | **Settings → Connection** |
 | --- | --- |
-| ![Opensky](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
+| ![Yodha](../screenshots/command.png) | ![Connection](../screenshots/connect.png) |
 | ![Listening](../screenshots/listening.png) | ![Permissions](../screenshots/permissions.png) |
 
 [Gemini Live](../screenshots/gemini.png) · [OpenRouter](../screenshots/openrouter-neon.png) · [Vercel](../screenshots/vercel.png) · [Studio](../screenshots/studio.png) · [MiniCPM](../screenshots/minicpm.png) · [**Preferences**](../screenshots/preferences.png)
 
 <a id="compare"></a>
 
-## Opensky 与 OpenAI Skydive 对比
+## Yodha 与 OpenAI Skydive 对比
 
-| | Opensky | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
+| | Yodha | [OpenAI Skydive](https://openai.com/index/meet-skydive/) |
 | --- | --- | --- |
 | 下载 | [macOS · Windows · Linux](#download) | [ChatGPT · macOS 26+](https://learn.chatgpt.com/docs/features/skydive) |
 | 选择连接和模型 | [ChatGPT · Gemini Live · OpenRouter](#connections) · [Ollama · Whisper](#local) | OpenAI · ChatGPT |
@@ -104,9 +104,9 @@ Mac 和 Windows 下载文件均已签名，Apple 已对 Mac 应用和磁盘映�
 
 **离线时也能用语音控制吗？** 可以。先下载能理解图片的模型和多语言版 Whisper，在自己的电脑上运行两者，并关闭 Ollama 的云端功能。 [在本机运行](#local)
 
-**可以让 Opensky 做什么？** “指出麦克风静音按钮的位置。”
+**可以让 Yodha 做什么？** “指出麦克风静音按钮的位置。”
 
-[Opensky vs. OpenAI Skydive (English)](../../README.md#opensky-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
+[Yodha vs. OpenAI Skydive (English)](../../README.md#yodha-vs-openai-skydive) · [FAQ (English)](../../README.md#frequently-asked-questions)
 
 <a id="connections"></a>
 
@@ -127,13 +127,13 @@ Mac 和 Windows 下载文件均已签名，Apple 已对 Mac 应用和磁盘映�
 | MonstarX Studio | Whisper · `127.0.0.1:8080` | [MonstarX Studio](../local.md#monstarx-studio) |
 | MiniCPM Live | MiniCPM-o 4.5 · `127.0.0.1:9060` | [MiniCPM Live](../local.md#minicpm-live) |
 
-用 **Sign in** 或 `codex login` 登录。Opensky 会保持 Codex 就绪。支持的模型可用 **Fast** 或 **Ultrafast**，将判定发言结束的停顿从 360 ms 缩至 260 ms，也可能更快消耗额度。说话常在句中停顿可用 **Use Codex settings**。请求失败时不会切换至 API 计费。
+用 **Sign in** 或 `codex login` 登录。Yodha 会保持 Codex 就绪。支持的模型可用 **Fast** 或 **Ultrafast**，将判定发言结束的停顿从 360 ms 缩至 260 ms，也可能更快消耗额度。说话常在句中停顿可用 **Use Codex settings**。请求失败时不会切换至 API 计费。
 
 在设置中粘贴密钥，或在启动前设 `GEMINI_API_KEY`、`OPENROUTER_API_KEY`、`TRUSTEDROUTER_API_KEY`、`AI_GATEWAY_API_KEY`、`DEEPSEEK_API_KEY`、`OPENAI_API_KEY`。两种 OpenRouter 连接共用密钥，切换服务商会关闭自动聆听。
 
-**DeepSeek 和 TrustedRouter 的语音输入。** 这两种连接都可以直接打字使用。要用语音，请启动[本地 Whisper](../local.md#add-voice-with-whisper)，再点 **Refresh**。音频留在本机。需要调用模型时，Opensky 会把转写文本和必要的截图发给 DeepSeek，或发给 TrustedRouter 及所选模型的提供商。
+**DeepSeek 和 TrustedRouter 的语音输入。** 这两种连接都可以直接打字使用。要用语音，请启动[本地 Whisper](../local.md#add-voice-with-whisper)，再点 **Refresh**。音频留在本机。需要调用模型时，Yodha 会把转写文本和必要的截图发给 DeepSeek，或发给 TrustedRouter 及所选模型的提供商。
 
-**自定义模型服务器。** 在 **Settings → Connection** 选择 **OpenAI-compatible API**（兼容 OpenAI 的 API）。在 **Base URL** 填入服务器的基础地址，例如 `https://gateway.example.com/v1`。Opensky 会自动加上 `/chat/completions`。在 **Model** 填入服务器提供的模型 ID。如果服务器允许匿名访问，**API key** 可留空。
+**自定义模型服务器。** 在 **Settings → Connection** 选择 **OpenAI-compatible API**（兼容 OpenAI 的 API）。在 **Base URL** 填入服务器的基础地址，例如 `https://gateway.example.com/v1`。Yodha 会自动加上 `/chat/completions`。在 **Model** 填入服务器提供的模型 ID。如果服务器允许匿名访问，**API key** 可留空。
 
 只连接你信任的服务器，它会收到请求内容和必要的截图。远程连接请使用 HTTPS。本机服务器可用 `http://127.0.0.1:8080/v1`，请根据实际设置调整端口。要使用语音，请启动[本地 Whisper](../local.md#add-voice-with-whisper)，再点 **Refresh**。
 
@@ -142,8 +142,8 @@ Mac 和 Windows 下载文件均已签名，Apple 已对 Mac 应用和磁盘映�
 ## 在本机运行
 
 - **Ollama.** 启动 Ollama，执行 `ollama pull qwen3-vl:2b-instruct`，然后在 **Settings → Connection** 中选择模型。默认地址 `127.0.0.1:11434`。离线使用前关闭 Ollama 的云端功能。
-- **MonstarX Studio.** 在 Mac 或 Windows 的 Studio 中加载支持图片的模型，关闭网络共享，保留端口 `8080` 的本机 API。在 Opensky 选 **MonstarX Studio**，再点 **Refresh** 并保存。Studio 0.6.0 要处理图片须关闭 **Memory Saver**。
-- **Whisper.** 下列命令需 Node.js 22.18+ 或 24、CMake、C++ 工具链、curl 和 tar。多语言 `base` 模型为 148 MB，给安装命令加 `--small` 可下载 488 MB 的模型。运行服务器后在 Opensky 点击 **Refresh**，确认显示 **Whisper ready**。如果转写结果匹配内置指令，就跳过截图和视觉模型。Whisper 可能听错并触发动作，请随时准备按 **Stop**。
+- **MonstarX Studio.** 在 Mac 或 Windows 的 Studio 中加载支持图片的模型，关闭网络共享，保留端口 `8080` 的本机 API。在 Yodha 选 **MonstarX Studio**，再点 **Refresh** 并保存。Studio 0.6.0 要处理图片须关闭 **Memory Saver**。
+- **Whisper.** 下列命令需 Node.js 22.18+ 或 24、CMake、C++ 工具链、curl 和 tar。多语言 `base` 模型为 148 MB，给安装命令加 `--small` 可下载 488 MB 的模型。运行服务器后在 Yodha 点击 **Refresh**，确认显示 **Whisper ready**。如果转写结果匹配内置指令，就跳过截图和视觉模型。Whisper 可能听错并触发动作，请随时准备按 **Stop**。
 
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
@@ -152,7 +152,7 @@ npm run setup:opensky -- whisper
 npm run opensky -- whisper
 ```
 
-- **MiniCPM Live.** 在 Studio 源码目录执行以下命令。模型文件约 6.8 GB，构建需要额外空间。在 Opensky 中选 **MiniCPM Live**，可以询问不断变化的屏幕，并收到文本回复。无声时也每秒向本机服务器发送音频和一张 JPEG。执行桌面操作请用视觉模型配合 Whisper。**Stop** 结束会话，使用 `--memory-saver` 时会释放模型。用 <kbd>Ctrl</kbd> + <kbd>C</kbd> 关闭终端服务器。
+- **MiniCPM Live.** 在 Studio 源码目录执行以下命令。模型文件约 6.8 GB，构建需要额外空间。在 Yodha 中选 **MiniCPM Live**，可以询问不断变化的屏幕，并收到文本回复。无声时也每秒向本机服务器发送音频和一张 JPEG。执行桌面操作请用视觉模型配合 Whisper。**Stop** 结束会话，使用 `--memory-saver` 时会释放模型。用 <kbd>Ctrl</kbd> + <kbd>C</kbd> 关闭终端服务器。
 
 ```sh
 npm run setup:opensky -- minicpm
@@ -171,7 +171,7 @@ npm run opensky -- minicpm --memory-saver
 
 我写下了应用如何选择截图时机、为什么几个模型都找错了同一个复选框，以及测试实时音频和视频的结果。[技术文章](https://saadkamal.github.io/opensky/inside-opensky/)
 
-Skydive 可以在执行动作时继续感知声音和画面。我未找到提供完整桌面会话的 OpenAI 公开 API。Gemini Live 支持同时传送声音和画面，但视频上限为每秒一帧，最新变化可能要等近一秒。Opensky 会先识别内置指令，再按需获取画面。
+Skydive 可以在执行动作时继续感知声音和画面。我未找到提供完整桌面会话的 OpenAI 公开 API。Gemini Live 支持同时传送声音和画面，但视频上限为每秒一帧，最新变化可能要等近一秒。Yodha 会先识别内置指令，再按需获取画面。
 
 测试中，模拟桌面在语音中途从蓝色变红。两个模型各跑四次，八次均报告红色。Gemini 4 Live（Google）连接中位数为 0.83 秒，语音结束至首个操作请求为 1.31 秒。Gemini 3.8 Live（OpenRouter）分别为 3.47 秒和 1.16 秒。数据使用合成语音和真实 API，计时在点击或按键前结束，与 Skydive 的点击延迟指标不同。
 
@@ -193,7 +193,7 @@ MiniCPM Live 的六次预热测试均识别出新颜色，文字响应中位数�
 
 ## 使用费用
 
-Opensky 免费。内置指令和本地模型没有 API 费用，ChatGPT 使用 Codex 额度。下表按每小时 30 条语音指令、每条 6 秒、每条一次动作和一次后续回复、每三条开启新会话来估算。金额为美元。Gemini Live 两项的指令数相同，区别是每小时持续共享的分钟数。
+Yodha 免费。内置指令和本地模型没有 API 费用，ChatGPT 使用 Codex 额度。下表按每小时 30 条语音指令、每条 6 秒、每条一次动作和一次后续回复、每三条开启新会话来估算。金额为美元。Gemini Live 两项的指令数相同，区别是每小时持续共享的分钟数。
 
 | API | 1 h | 5 h | 8 h |
 | --- | --- | --- | --- |
@@ -246,6 +246,6 @@ npm start
 
 [CONTRIBUTING.md](../../CONTRIBUTING.md) · [`app/`](../../app/) · [MIT](../../LICENSE)
 
-Opensky 是独立项目，依据 [MIT 许可证](../../LICENSE) 使用、修改或派生。无需 Opensky 账号或私有后端。第三方模型、工具和托管服务遵循各自条款。[基准测试鸣谢](../../demo/README.md#credits)。
+Yodha 是独立项目，依据 [MIT 许可证](../../LICENSE) 使用、修改或派生。无需 Yodha 账号或私有后端。第三方模型、工具和托管服务遵循各自条款。[基准测试鸣谢](../../demo/README.md#credits)。
 
 © 2026 Saad Kamal

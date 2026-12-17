@@ -45,9 +45,16 @@ function watchMovement(mode) {
 // Windows sends a click wherever the cursor is. Use the user's tolerance to
 // decide whether to retry a drifting pointer, never to accept a nearby click.
 function alignWindowsPointer(target, current, screen, move, mode) {
-  const atTarget = (p) => p.x === target.x && p.y === target.y;
-  if (atTarget(current)) return;
   const physical = screen.dipToScreenPoint(target);
+  // Electron rounds in both directions, so at a fractional display scale
+  // (125%, 150%, 175%) a cursor on the exact pixel we chose can read back one
+  // DIP away from the target. Accept what that pixel reads back as. A cursor
+  // on any other pixel still fails.
+  const landed = screen.screenToDipPoint?.(physical);
+  const atTarget = (p) =>
+    (p.x === target.x && p.y === target.y) ||
+    (landed && p.x === landed.x && p.y === landed.y);
+  if (atTarget(current)) return;
   move(physical);
   const observed = screen.getCursorScreenPoint();
   if (atTarget(observed)) return;

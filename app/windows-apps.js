@@ -12,6 +12,11 @@ const apps = {
     label: "Microsoft Edge",
     paths: ["Microsoft/Edge/Application/msedge.exe"],
   },
+  chrome: {
+    label: "Google Chrome",
+    paths: ["Google/Chrome/Application/chrome.exe"],
+    user: "Google/Chrome/Application/chrome.exe",
+  },
   word: { label: "Word", paths: office("WINWORD.EXE") },
   excel: { label: "Excel", paths: office("EXCEL.EXE") },
   vscode: {

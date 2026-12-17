@@ -458,9 +458,13 @@ app
           '!$("autoListen").checked && $("notice").textContent.includes("silence")',
         ),
       );
+      const notice = await run('$("notice").textContent');
+      assert.match(notice, /text/);
       assert.match(
-        await run('$("notice").textContent'),
-        /text in the bar and aren’t read aloud/,
+        notice,
+        provider === "gemini"
+          ? /Google streams spoken replies/
+          : /system voice on this computer/,
       );
       await run('$("settings").requestSubmit()');
       await check(`$("setupError").textContent.includes("${label} API key")`);
@@ -701,6 +705,18 @@ app
     assert(await run(atEnd));
     await run('$("answer").scrollTop = 40; status("New reply ".repeat(100))');
     assert(await run(atEnd));
+    const originalWriteText = clipboard.writeText;
+    let copiedReply;
+    try {
+      clipboard.writeText = (text) => {
+        copiedReply = text;
+      };
+      await run('$("copyAnswer").click()');
+      await check('$("copyAnswer").textContent===tr("Copied")');
+      assert.equal(copiedReply, await run('$("answer").textContent'));
+    } finally {
+      clipboard.writeText = originalWriteText;
+    }
     await run('$("dismiss").click()');
     await check('innerHeight <= 66 && $("response").hidden');
     await run('$("gear").click()');
@@ -1180,7 +1196,7 @@ app
       'document.documentElement.lang==="ko" && $("micPerm").textContent==="설정 ↗"',
     );
     assert.equal(await run('$("micRow").hidden'), false);
-    assert.equal(await run('$("prompt").placeholder'), "Opensky에 요청하세요…");
+    assert.equal(await run('$("prompt").placeholder'), "Yodha에게 요청하세요…");
     assert.equal(
       await run(
         '$("provider").querySelector("option[value=custom]").textContent',
@@ -1191,10 +1207,10 @@ app
     console.log("Synthetic capture, crop and recording passed");
     // Closing settings and exiting Opensky are deliberately separate actions.
     for (const [locale, label] of [
-      ["en", "Quit Opensky"],
-      ["zh-Hans", "退出 Opensky"],
-      ["zh-Hant", "結束 Opensky"],
-      ["ko-KR", "Opensky 종료"],
+      ["en", "Quit Yodha"],
+      ["zh-Hans", "退出 Yodha"],
+      ["zh-Hant", "結束 Yodha"],
+      ["ko-KR", "Yodha 종료"],
     ]) {
       await run(`setUiLanguage("${locale}"); openSettings()`);
       assert.equal(await run('$("quitLabel").textContent'), label);
@@ -1235,7 +1251,7 @@ app
     );
     await run('$("quit").click()');
     await quitting;
-    console.log("Settings Quit Opensky reaches app shutdown");
+    console.log("Settings Quit Yodha reaches app shutdown");
     app.exit(process.exitCode || 0);
   })
   .catch((e) => {

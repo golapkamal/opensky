@@ -458,3 +458,16 @@ assert "A" not in portal.layout_keys("ir") and "س" in portal.layout_keys("ir")
   const result = spawnSync("/usr/bin/python3", ["-c", code, file]);
   assert.equal(result.status, 0, String(result.stderr));
 });
+
+test("GNOME presses function keys by their X keysyms", async () => {
+  const fake = helper({});
+  const driver = gnome({ spawn: fake.spawn });
+  await driver.open();
+  await driver.press(["alt", "f4"]);
+  assert.deepEqual(fake.sent.at(-1).keys, [0xffe9, 0xffc1]);
+  await driver.press(["f1"]);
+  assert.deepEqual(fake.sent.at(-1).keys, [0xffbe]);
+  await driver.press(["f12"]);
+  assert.deepEqual(fake.sent.at(-1).keys, [0xffc9]);
+  driver.close();
+});

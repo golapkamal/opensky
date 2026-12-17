@@ -145,7 +145,7 @@ class Updates {
   async confirm(message, detail, action) {
     const result = await this.dialog.showMessageBox({
       type: "info",
-      title: this.tr("Opensky updates"),
+      title: this.tr("Yodha updates"),
       message,
       detail,
       buttons: action ? [this.tr(action), this.tr("Later")] : [this.tr("OK")],
@@ -163,7 +163,7 @@ class Updates {
       if (!update) {
         if (manual)
           await this.confirm(
-            this.tr("Opensky is up to date"),
+            this.tr("Yodha is up to date"),
             this.tr(
               "You’re running {version}. No newer compatible download is available.",
               { version: this.current },
@@ -171,7 +171,7 @@ class Updates {
           );
         return;
       }
-      const available = this.tr("Opensky {version} is available", {
+      const available = this.tr("Yodha {version} is available", {
         version: update.version,
       });
       if (!manual) {
@@ -222,7 +222,7 @@ class Updates {
         );
       if (
         await this.confirm(
-          this.tr("Opensky {version} is ready", { version: update.version }),
+          this.tr("Yodha {version} is ready", { version: update.version }),
           this.tr(
             "Restart to install the update. Your preferences will be preserved.",
           ),
@@ -290,7 +290,7 @@ class Updates {
     if (!check?.isUpdateAvailable) throw Error("Update unavailable");
     verifyManifest(check.updateInfo, update);
     this.progress(
-      this.tr("Downloading Opensky {version}…", { version: update.version }),
+      this.tr("Downloading Yodha {version}…", { version: update.version }),
     );
     await engine.downloadUpdate();
     this.progress("");
