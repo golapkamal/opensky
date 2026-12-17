@@ -1,5 +1,6 @@
 const { whisperLanguage } = require("./languages");
 const { translate } = require("./i18n");
+const { local } = require("./commands");
 // The only configurable part of a local endpoint is its TCP port. Never follow
 // redirects, send API credentials or route local requests through a hosted fallback.
 const ports = { studio: 8080, whisper: 8178, minicpm: 9060, ollama: 11434 };
@@ -260,10 +261,13 @@ async function transcribe(wav, request, signal, language, tr) {
   });
   const text = data?.text;
   if (typeof text !== "string") throw Error("Missing local transcript.");
-  const trimmed = text
-    .trim()
-    .replace(/[.!?。]+$/u, "")
-    .trim();
+  const line = text.trim();
+  // In "press primary+." the final period is the key, not sentence punctuation.
+  if (line.endsWith(".")) {
+    const step = local(line, language);
+    if (step?.action === "press" && step.text.endsWith(".")) return line;
+  }
+  const trimmed = line.replace(/[.!?。]+$/u, "").trim();
   if (hint && hint.replace(/[.。]+$/u, "") === trimmed) return "";
   return /^(?:\[.*\]|\(.*\)|♪.*|you|thank you|thanks for watching)$/i.test(
     trimmed,
