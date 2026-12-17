@@ -15,8 +15,6 @@ test("only Windows advertises and accepts these installed apps", () => {
     ["Microsoft Excel", "excel"],
     ["Word", "word"],
     ["Microsoft Teams", "teams"],
-    ["VS Code", "vscode"],
-    ["Visual Studio Code", "vscode"],
   ]) {
     const input = "Open up my " + label + " app";
     const step = { action: "open", text: name };
@@ -29,6 +27,22 @@ test("only Windows advertises and accepts these installed apps", () => {
     if (process.platform === "win32")
       assert.deepEqual(validate(proposed), [step]);
     else assert.throws(() => validate(proposed), /Unsupported app/);
+  }
+});
+
+test("VS Code and Terminal are named apps on every desktop", () => {
+  for (const [label, name] of [
+    ["VS Code", "vscode"],
+    ["Visual Studio Code", "vscode"],
+    ["Terminal", "terminal"],
+  ]) {
+    for (const platform of ["darwin", "win32", "linux"]) {
+      const input = "Open up my " + label + " app";
+      const step = { action: "open", text: name };
+      assert.deepEqual(local(input, "en", platform), step);
+      assert.deepEqual(local("open " + name, "en", platform), step);
+      assert.deepEqual(validate([{ action: "open", text: label }]), [step]);
+    }
   }
 });
 

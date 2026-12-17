@@ -17,6 +17,8 @@ const programs = {
   slack: ["Slack", "slack:"],
   textedit: ["TextEdit", "notepad.exe"],
   notepad: ["TextEdit", "notepad.exe"],
+  terminal: ["Terminal", "wt.exe"],
+  vscode: ["Visual Studio Code", "code.exe"],
 };
 const appNames = [...Object.keys(programs), ...folders];
 if (process.platform === "win32") appNames.push(...windowsApps);

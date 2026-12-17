@@ -61,6 +61,7 @@ Opensky stores names and step templates as plain text in `workflows.json` in its
 | `open edge` · `open word` · `open excel` · `open vs code` | On Windows, Opensky looks in the standard install folders for Edge, Office 16 or Microsoft 365, and VS Code. |
 | `open whatsapp` · `open teams` | On Windows, Opensky opens the packaged version registered for your account. |
 | `open downloads` · `open my pictures folder` | Open a standard folder in the system file manager. Desktop, Documents and Videos also work. The command accepts only these five folder names. |
+| `open terminal` · `open vs code` | Open the installed Terminal app or Visual Studio Code. |
 
 ## Move around
 

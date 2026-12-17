@@ -31,6 +31,10 @@ test("allow only named folders and apps, including polite spoken requests", () =
     ["open the calculator app", "calculator"],
     ["Can you open System Settings?", "settings"],
     ["open up my downloads", "downloads"],
+    ["open VS Code", "vscode"],
+    ["open Visual Studio Code", "vscode"],
+    ["open Terminal", "terminal"],
+    ["open the terminal app", "terminal"],
   ]) {
     const step = local(input);
     assert.deepEqual(step, { action: "open", text: name });
@@ -68,6 +72,20 @@ test("allow only named folders and apps, including polite spoken requests", () =
     () => validate([{ action: "open", text: "/tmp" }]),
     /Unsupported app/,
   );
+});
+
+test("VS Code and Terminal are named apps on every desktop", () => {
+  for (const platform of ["darwin", "win32", "linux"]) {
+    for (const [input, name] of [
+      ["open VS Code", "vscode"],
+      ["open Visual Studio Code", "vscode"],
+      ["open Terminal", "terminal"],
+    ]) {
+      const step = local(input, "en", platform);
+      assert.deepEqual(step, { action: "open", text: name }, platform);
+      validate([step]);
+    }
+  }
 });
 
 test("exact Chinese Chrome requests use the same local app as open Chrome", () => {
