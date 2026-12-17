@@ -382,3 +382,22 @@ test("stopping the private model while it sorts prevents everything after it", a
   assert.deepEqual(setupResult.done, []);
   assert.deepEqual(setupResult.errors, []);
 });
+
+test("rejected batches do not reset click repeat guard or claim completion", async () => {
+  const click = {
+    steps: [{ action: "click", x: 500, y: 500, effect: "none" }],
+  };
+  const bad = { steps: [{ action: "open", text: "YouTube", effect: "none" }] };
+
+  const afterClick = onDevice([{ kind: "task" }, click, bad, click]);
+  await afterClick.client.ask("Open the Share menu");
+  assert.deepEqual(afterClick.errors, []);
+  assert.equal(afterClick.actions.length, 1);
+  assert.match(afterClick.done[0], /can’t tell if it’s finished/);
+
+  const repeatedBad = onDevice([{ kind: "task" }, bad, bad]);
+  await repeatedBad.client.ask("Open YouTube");
+  assert.deepEqual(repeatedBad.actions, []);
+  assert.deepEqual(repeatedBad.done, []);
+  assert.deepEqual(repeatedBad.errors, ["Unsupported app"]);
+});

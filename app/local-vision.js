@@ -394,15 +394,6 @@ class LocalVision {
         }
         messages[messages.length - 1] = { role: "user", content: prompt };
         messages.push({ role: "assistant", content });
-        // Small models can ask for the same step again and again. Opensky
-        // never repeats a click, so this is where the request ends. Nobody
-        // knows whether it worked, so don't say that it did.
-        if (this.here && last && repeats(last, steps))
-          return this.answer(
-            text,
-            "Opensky did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.",
-          );
-        last = steps;
         let checked;
         try {
           checked = validate(steps);
@@ -417,6 +408,15 @@ class LocalVision {
             ". Nothing changed on screen. Reply again for the same request and follow the schema exactly.";
           continue;
         }
+        // Small models can ask for the same step again and again. Opensky
+        // never repeats a click, so this is where the request ends. Nobody
+        // knows whether it worked, so don't say that it did.
+        if (this.here && last && repeats(last, checked))
+          return this.answer(
+            text,
+            "Opensky did the first part, but can’t tell if it’s finished. Check the screen, then ask for the next step.",
+          );
+        last = checked;
         const result = await this.act(checked);
         if (signal.aborted) return;
         acted = true;
