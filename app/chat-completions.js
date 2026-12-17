@@ -1,5 +1,5 @@
 const { conversation } = require("./conversation");
-const { Speech, noTranscript } = require("./speech");
+const { Speech, acceptTranscript } = require("./speech");
 const { readMessage, IncompleteResponseError } = require("./chat-stream");
 const { instructions } = require("./realtime");
 const { tool, validate, LocalCommands } = require("./commands");
@@ -92,8 +92,7 @@ class ChatCompletions {
         this.status("Transcribing locally…");
         text = await this.speech.transcript(audio, turn.signal, pending);
         if (turn.signal.aborted) return;
-        if (!text) return noTranscript(this);
-        this.partial?.(text);
+        if (!acceptTranscript(this, text)) return;
         const workflow = this.workflow?.(text);
         if (workflow) {
           const result = await workflow;

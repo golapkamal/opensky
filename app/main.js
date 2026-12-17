@@ -1512,6 +1512,7 @@ function connect() {
       .filter(Boolean)
       .join("\n"),
     cancel,
+    stopListening: () => stop(),
     shortcuts,
     workflow: (text) => {
       request = text;

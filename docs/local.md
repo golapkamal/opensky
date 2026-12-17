@@ -36,6 +36,8 @@ This applies to text in Ollama, MonstarX Studio, Vercel AI Gateway, OpenRouter A
 
 ## Add voice with Whisper
 
+During a voice session with local Whisper, say “Stop”, “停止” or “중지” on its own to stop listening. New speech interrupts the current turn. When Whisper recognizes the command, Opensky ends the session without requesting another screenshot or model turn. If it mishears you, press **Stop** in the bar or tray. Approval questions have their own voice controls.
+
 **After 0.8.0, the macOS and Windows apps include Whisper.** There’s nothing to install or start. Opensky runs it when you first use voice, stops it when you quit and keeps your audio on this computer. New ChatGPT connections use it by default. If you turned local speech off before, open **Settings → Connection** and choose **Recognize speech on this computer**.
 
 The rest of this section is for Linux, Opensky 0.8.0 and earlier, or running your own server. Set `OPENSKY_WHISPER_PORT` to use your server in place of the included one, for example to try the larger `small` model.

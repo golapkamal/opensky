@@ -301,6 +301,66 @@ function withWhisper(recognize, Transport = VisionOnly) {
   };
   return { bot, events, signals, push };
 }
+test("a spoken Stop interrupts the current Codex turn without starting another", async () => {
+  const { bot, events, push, signals } = withWhisper(() => "Stop.");
+  bot.stopListening = () => bot.close();
+  await bot.voiceReady();
+  await bot.ask("Summarize the page");
+  push(3, true);
+  assert.equal(bot.current.id, "turn");
+  push(1, true);
+  assert.equal(bot.server.messages.at(-1).method, "turn/interrupt");
+  await bot.receive(tool);
+  assert.equal(bot.server.messages.at(-1).result.success, false);
+  push(12);
+  await tick();
+  assert(!bot.closed, "an early result is still provisional");
+  push(1);
+  await tick();
+  assert(bot.closed);
+  push(10, true);
+  push(13);
+  await tick();
+  assert.equal(signals.length, 1);
+  assert.deepEqual(events, ["frame"]);
+  assert.equal(
+    bot.server.messages.filter((m) => m.method === "turn/start").length,
+    1,
+  );
+});
+test("spoken Stop drops a typed request waiting for its screenshot", async () => {
+  const { bot, events, push } = withWhisper(() => "停止。");
+  const frame = Promise.withResolvers();
+  bot.stopListening = () => bot.close();
+  bot.frame = () => frame.promise;
+  await bot.voiceReady();
+  const pending = bot.ask("Summarize the page");
+  await tick();
+  push(10, true);
+  push(13);
+  await tick();
+  frame.resolve("sample");
+  await pending;
+  assert(bot.closed);
+  assert.deepEqual(events, []);
+  assert(!bot.server.messages.some((m) => m.method === "turn/start"));
+});
+test("a late Stop cannot cancel a replacement request", async () => {
+  const late = Promise.withResolvers();
+  const { bot, events, push } = withWhisper(() => late.promise);
+  bot.stopListening = () => bot.close();
+  await bot.voiceReady();
+  push(10, true);
+  push(13);
+  await tick();
+  bot.interrupt();
+  await bot.ask("Stop");
+  late.resolve("Stop.");
+  await tick();
+  assert(!bot.closed);
+  assert.deepEqual(events, ["frame"]);
+  assert.equal(bot.server.messages.at(-1).p.input[1].text, "Stop");
+});
 test("ChatGPT explains unrecognized local speech without sending a turn", async () => {
   const { bot, events, push } = withWhisper(() => "[BLANK_AUDIO]");
   const { translate } = require("../app/i18n");
@@ -389,6 +449,8 @@ test("other Whisper commands go to ChatGPT as text with a fresh frame, even on a
     "Press shift+up",
     "Press the left arrow twice",
     "Scroll down and stop at the map",
+    "Stop the video",
+    "停止播放",
   ]) {
     const { bot, events, push } = withWhisper(() => text, Mock);
     await bot.voiceReady();

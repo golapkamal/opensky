@@ -43,6 +43,34 @@ function setup(Client, recognize, partial) {
 
 for (const Client of [LocalVision, Vercel, CustomGateway]) {
   test(
+    Client.name + " ends listening only for a final standalone Stop",
+    async () => {
+      for (const text of [
+        "Stop listening.",
+        "停止！",
+        "停止聆聽。",
+        "중지.",
+        "듣기 중지",
+      ]) {
+        const { client, input, actions, signals, errors } = setup(
+          Client,
+          () => text,
+        );
+        client.stopListening = () => client.close();
+        input(12);
+        await tick();
+        assert(!client.closed);
+        input(1);
+        await tick();
+        assert(client.closed);
+        assert.equal(signals.length, 1);
+        assert.deepEqual(actions, []);
+        assert.deepEqual(errors, []);
+      }
+    },
+  );
+
+  test(
     Client.name +
       " explains an empty Whisper result and accepts the next command",
     async () => {

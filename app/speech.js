@@ -20,12 +20,30 @@ function isLoud(data) {
   for (let i = 0; i < data.length; i += 2) power += data.readInt16LE(i) ** 2;
   return power > (data.length / 2) * 380 ** 2;
 }
-function noTranscript(client) {
+// Only a final, current Whisper result can end the session. Don't forward
+// Stop as a new request or treat “stop the video” as a session command.
+function acceptTranscript(client, text) {
+  if (
+    /^(?:stop(?: listening)?|停止(?:聆[听聽])?|(?:듣기 )?중지)[！。!.]*$/iu.test(
+      text,
+    )
+  ) {
+    if (client.stopListening) client.stopListening();
+    else client.close();
+    return false;
+  }
+  if (text) {
+    client.partial?.(text);
+    return true;
+  }
   // Clear any provisional words so they don't look like an accepted command.
   client.partial?.("");
-  if (client.missed) return client.missed();
-  const message = "Whisper didn’t recognize a command. Try again or type it.";
-  client.done(client.tr?.(message) ?? message);
+  if (client.missed) client.missed();
+  else {
+    const message = "Whisper didn’t recognize a command. Try again or type it.";
+    client.done(client.tr?.(message) ?? message);
+  }
+  return false;
 }
 class Speech {
   constructor(start, submit, prepare, rate = 24000) {
@@ -147,4 +165,4 @@ class Speech {
     }
   }
 }
-module.exports = { Speech, wave, isLoud, noTranscript };
+module.exports = { Speech, wave, isLoud, acceptTranscript };

@@ -3,7 +3,7 @@ const { LocalCommands, validate, tool } = require("./commands");
 const { pointTarget } = require("./controls/map");
 const { instructions } = require("./realtime");
 
-const { Speech, noTranscript } = require("./speech");
+const { Speech, acceptTranscript } = require("./speech");
 const {
   endpoint,
   ready,
@@ -240,8 +240,7 @@ class LocalVision {
         this.status("Transcribing locally…");
         text = await this.speech.transcript(audio, signal, pending);
         if (signal.aborted) return;
-        if (!text) return noTranscript(this);
-        this.partial?.(text);
+        if (!acceptTranscript(this, text)) return;
         const workflow = this.workflow?.(text);
         if (workflow) {
           const result = await workflow;

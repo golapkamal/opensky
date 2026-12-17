@@ -7,7 +7,7 @@ const { existsSync, realpathSync } = require("node:fs");
 const { tool, validate, maxSteps, LocalCommands } = require("./commands");
 const { ready, transcribe } = require("./local-services");
 const { instructions } = require("./realtime");
-const { Speech, noTranscript } = require("./speech");
+const { Speech, acceptTranscript } = require("./speech");
 const { takeProviderEnvironment } = require("./providers");
 const { connectorPath } = require("./connector");
 
@@ -287,8 +287,7 @@ class Subscription {
       );
       if (this.closed || g !== this.generation) return;
       this.voiceTurn = null;
-      if (!text) return noTranscript(this);
-      this.partial?.(text);
+      if (!acceptTranscript(this, text)) return;
       const workflow = this.workflow?.(text);
       if (workflow) {
         const result = await workflow;
