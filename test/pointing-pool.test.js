@@ -1,7 +1,12 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
-const { LabelPool } = require("../app/pointing");
+const {
+  LabelPool,
+  matchLabel,
+  readWords,
+  closeLabelWorker,
+} = require("../app/pointing");
 const { run, getEngine, resetEngine } = require("../app/label-worker");
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -359,4 +364,131 @@ test("clears each image after a read while one model serves every request", asyn
   assert.equal(created, 1);
   resetEngine();
   assert.equal(created, 1);
+});
+
+test("matchLabel rejects short or non-ASCII targets and accepts two-character labels", () => {
+  const box = (text, confidence = 0.9) => ({
+    text,
+    confidence,
+    flags: 3,
+    rect: { left: 10, right: 30, top: 20, bottom: 40 },
+  });
+  const words = [box("a"), box("x"), box("caf"), box("保存")];
+  for (const target of ["a", "the x button", "the a tab", "保存", "café"])
+    assert.equal(matchLabel(words, target, 100, 100), null);
+  assert.deepEqual(matchLabel([box("OK")], "the OK button", 100, 100), {
+    x: 200,
+    y: 300,
+  });
+});
+
+test("matchLabel drops low-confidence OCR bullet noise before a matching label", () => {
+  const word = (text, confidence, left, right, last = false) => ({
+    text,
+    confidence,
+    flags: last ? 3 : 1,
+    rect: { left, right, top: 30, bottom: 50 },
+  });
+  for (const prefix of ["ii", "ll", "il", "li", "1"]) {
+    const words = [word(prefix, 0.4, 0, 10), word("Save", 0.9, 20, 40, true)];
+    assert.deepEqual(matchLabel(words, "Save", 100, 200), { x: 300, y: 200 });
+  }
+  assert.equal(
+    matchLabel(
+      [word("ii", 0.65, 0, 10), word("Save", 0.9, 20, 40, true)],
+      "Save",
+      100,
+      200,
+    ),
+    null,
+  );
+  assert.equal(
+    matchLabel(
+      [word("xx", 0.4, 0, 10), word("Save", 0.9, 20, 40, true)],
+      "Save",
+      100,
+      200,
+    ),
+    null,
+  );
+  assert.deepEqual(
+    matchLabel([word("ii", 0.85, 10, 30, true)], "ii", 100, 200),
+    { x: 200, y: 200 },
+  );
+});
+
+test("matchLabel skips empty tokens, spans tall middle words, and drops out-of-bounds centers", () => {
+  const token = (text, rect, last = false) => ({
+    text,
+    confidence: 0.9,
+    flags: last ? 3 : 1,
+    rect,
+  });
+  const line = [
+    token("---", { left: 0, right: 5, top: 0, bottom: 5 }),
+    token("Save", { left: 10, right: 20, top: 30, bottom: 40 }),
+    token("all", { left: 22, right: 35, top: 10, bottom: 70 }),
+    token("changes", { left: 37, right: 50, top: 30, bottom: 40 }, true),
+  ];
+  assert.deepEqual(matchLabel(line, "Save all changes", 100, 200), {
+    x: 300,
+    y: 200,
+  });
+  for (const rect of [
+    { left: -30, right: -10, top: 20, bottom: 40 },
+    { left: 210, right: 230, top: 20, bottom: 40 },
+    { left: 10, right: 30, top: -30, bottom: -10 },
+    { left: 10, right: 30, top: 410, bottom: 430 },
+  ])
+    assert.equal(
+      matchLabel([token("Save", rect, true)], "Save", 100, 200),
+      null,
+    );
+});
+
+test("LabelPool.read returns null on missing frames, decode errors, or zero dimensions without creating a worker", async () => {
+  let created = 0;
+  let decoded = 0;
+  const makePool = (customDecode) =>
+    new LabelPool({
+      decode: (frame) => {
+        decoded++;
+        return customDecode(frame);
+      },
+      createWorker: () => {
+        created++;
+        return new FakeWorker();
+      },
+    });
+  const throwing = makePool(() => {
+    throw new Error("bad image");
+  });
+  for (const frame of ["", null, undefined])
+    assert.equal(await throwing.read(frame), null);
+  assert.equal(decoded, 0);
+  assert.equal(await throwing.read("bad-data"), null);
+  assert.equal(decoded, 1);
+
+  for (const result of [
+    null,
+    undefined,
+    { width: 0, height: 100, data: new Uint8Array(4) },
+    { width: 100, height: 0, data: new Uint8Array(4) },
+  ]) {
+    const pool = makePool(() => result);
+    assert.equal(await pool.read("frame"), null);
+  }
+  assert.equal(created, 0);
+});
+
+test("readWords returns null immediately on missing frames or aborted signals", async (t) => {
+  t.after(() => closeLabelWorker());
+  assert.doesNotThrow(() => closeLabelWorker());
+  const read = t.mock.method(LabelPool.prototype, "read");
+  const controller = new AbortController();
+  controller.abort();
+  assert.equal(await readWords(""), null);
+  assert.equal(await readWords(null), null);
+  assert.equal(await readWords("frame-one", controller.signal), null);
+  assert.equal(read.mock.callCount(), 0);
 });
