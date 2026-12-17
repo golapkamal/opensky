@@ -41,6 +41,16 @@ class Visibility {
   }
 }
 
+// On every desktop and over full-screen apps. By default this also turns a Mac
+// app into one without a Dock icon, each time. Opensky's windows are panels,
+// which macOS shows over full-screen apps either way.
+function everywhere(win) {
+  win.setVisibleOnAllWorkspaces(true, {
+    visibleOnFullScreen: true,
+    skipTransformProcessType: true,
+  });
+}
+
 function watchActiveWindow(win, onActive, intervalMs = 200) {
   const timer = setInterval(() => {
     if (win.isDestroyed()) {
@@ -53,4 +63,4 @@ function watchActiveWindow(win, onActive, intervalMs = 200) {
   return () => clearInterval(timer);
 }
 
-module.exports = { Visibility, watchActiveWindow };
+module.exports = { Visibility, everywhere, watchActiveWindow };

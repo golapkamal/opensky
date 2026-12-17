@@ -473,7 +473,6 @@ const korean = {
   "Slower. You approve each step.": "더 느립니다. 단계마다 승인합니다.",
   Never: "안 함",
   "Never asks": "확인하지 않음",
-  "Clicks and typing": "클릭과 입력",
   "Opensky acts without checking with you.": "Opensky가 확인 없이 작업합니다.",
   "A wrong click could send, buy or delete something. Stop still works at any time.":
     "잘못 클릭하면 전송, 구매 또는 삭제될 수 있습니다. 언제든지 중지할 수 있습니다.",
@@ -686,6 +685,7 @@ const korean = {
   "Ask Opensky…": "Opensky에 요청하세요…",
   Command: "명령",
   Settings: "설정",
+  Close: "닫기",
   Stop: "중지",
 
   Model: "모델",
@@ -1202,7 +1202,6 @@ const simplifiedChinese = {
   "Slower. You approve each step.": "较慢。每一步都由你批准。",
   Never: "从不",
   "Never asks": "从不询问",
-  "Clicks and typing": "点按和输入操作",
   "Opensky acts without checking with you.": "Opensky 会直接操作，不再询问。",
   "A wrong click could send, buy or delete something. Stop still works at any time.":
     "误点可能会发送、购买或删除内容。你仍可随时停止。",
@@ -1399,6 +1398,7 @@ const simplifiedChinese = {
   "Ask Opensky…": "问问 Opensky…",
   Command: "指令",
   Settings: "设置",
+  Close: "关闭",
   Stop: "停止",
 
   Model: "模型",
@@ -1979,7 +1979,6 @@ const traditionalChinese = {
   "Slower. You approve each step.": "較慢。每一步都由你核准。",
   Never: "永不",
   "Never asks": "永不詢問",
-  "Clicks and typing": "點按和輸入操作",
   "Opensky acts without checking with you.": "Opensky 會直接操作，不再詢問。",
   "A wrong click could send, buy or delete something. Stop still works at any time.":
     "誤按可能會傳送、購買或刪除內容。你仍可隨時停止。",
@@ -2177,6 +2176,7 @@ const traditionalChinese = {
   "Ask Opensky…": "問問 Opensky…",
   Command: "指令",
   Settings: "設定",
+  Close: "關閉",
   Stop: "停止",
 
   Model: "模型",

@@ -2,13 +2,13 @@
 
 # Every screen
 
-104 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
+105 screens. Open [the prototype](prototype.html) in a browser to use them, or add a name to its address to go straight to one, such as `prototype.html#ask-send`. [FLOWS.md](FLOWS.md) explains the order, and [DESIGN.md](../DESIGN.md) the rules.
 
 - [Setup](#setup) (8)
 - [Choose your AI](#choose-your-ai) (16)
 - [Permissions](#permissions) (5)
 - [Practice](#practice) (5)
-- [The bar](#the-bar) (10)
+- [The bar](#the-bar) (11)
 - [Asking first](#asking-first) (8)
 - [On screen marks](#on-screen-marks) (4)
 - [Settings](#settings) (18)
@@ -255,6 +255,12 @@
 
 <img src="screens/bar-working.jpg" width="500" alt="Working" />
 
+### Its own pointer
+
+`bar-pointer` · Opensky shows where it acts. Your mouse stays yours.
+
+<img src="screens/bar-pointer.jpg" width="500" alt="Its own pointer" />
+
 ### Done
 
 `bar-done` · Clears itself after two seconds.
@@ -281,7 +287,7 @@
 
 ### Paused
 
-`bar-paused` · Moving the mouse takes control back.
+`bar-paused` · Typing takes control back. Moving the mouse doesn’t.
 
 <img src="screens/bar-paused.jpg" width="500" alt="Paused" />
 

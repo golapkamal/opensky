@@ -99,17 +99,26 @@ Focus a scratch document before testing. Commands use the active application's k
 | `type Hello, world!` | Type the text after the first space. Start the command with `type` to preserve its content. |
 | `press primary+a` | Send Command+A on Mac or Ctrl+A on Windows and Linux. Other modifiers include `ctrl`, `alt`, `shift` and `meta`. |
 
-## Gamepads and pointer drift
+## Your mouse and Opensky
 
-If Opensky says “Paused · You took control” while your hands are off the stick, open **Settings → More → Pause when I move the mouse**. Changes apply right away.
+On Mac and Windows, Opensky has its own blue pointer. It shows where Opensky is about to act. Keep using your mouse. Moving it doesn’t pause anything.
+
+- **Buttons it can press directly** don’t involve your mouse at all.
+- **Other clicks and scrolling** borrow your mouse for a few hundredths of a second, then put it back. If you’re holding a mouse button, Opensky waits up to 5 seconds for you to let go, then pauses.
+- **A request to hover** moves your real pointer and leaves it there, because a menu closes when the pointer leaves.
+- **Typing pauses Opensky.** So does opening the bar. If you click another window before Opensky types, it stops instead of typing there.
+
+To stop, press or say **Stop**, or press <kbd>Esc</kbd>.
+
+### Linux
+
+On Linux, Opensky drives your real pointer, so moving the mouse pauses it. If it says “Paused. You took over.” while your hands are off the mouse or stick, open **Settings → More → Pause when I move the mouse**. Changes apply right away.
 
 | Setting | When to use it |
 | --- | --- |
-| Easily | The original behavior on Mac and Linux. Pauses beyond 5 logical pixels during actions or 6 while waiting for a model. |
-| Normal | The Windows default. Allows up to 10 logical pixels of movement. |
+| Easily | The default. Pauses beyond 5 logical pixels during actions or 6 while waiting for a model. |
+| Normal | Allows up to 10 logical pixels of movement. |
 | Less | Allows up to 16 logical pixels during an action. While waiting for a model, it also follows slow drift up to 25 pixels per second, with a hard stop beyond 64 pixels from the starting point. |
-
-Try `scroll down` on a long page with the stick at rest. Then try a voice command. A larger movement or focusing the bar still pauses work. Use **Stop** in the tray to end a session. Windows ignores gamepad button states when checking for typing. If a controller profile holds down a keyboard key, that still counts as keyboard input.
 
 ## Capture the screen
 

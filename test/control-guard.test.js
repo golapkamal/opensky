@@ -4,7 +4,7 @@ const { validate } = require("../app/commands");
 const { Guard, needsReview } = require("../app/controls/guard");
 const { controlMap, hints, hit, cleanName } = require("../app/controls/map");
 const { Access } = require("../app/controls/platform");
-const { saveConfig, reviewModes } = require("../app/providers");
+const { saveConfig, reviewLevel, reviewModes } = require("../app/providers");
 const bounds = { x: 0, y: 0, width: 1200, height: 800 };
 const click = { action: "click", x: 500, y: 500 };
 const button = {
@@ -250,21 +250,26 @@ test("an approval applies once to the original target and cannot come from model
 test("action approval level is saved and never loosens by itself", () => {
   const prefs = { provider: "chatgpt", model: "vision", preferences: "" };
   assert.equal(saveConfig({}, prefs, {}, {}).reviewMode, "matters");
-  // Someone who set up an earlier version keeps being asked every time.
+  // Earlier versions offered “clicks”, or saved nothing. Both now ask only
+  // when it matters. “Every click and keystroke” stays, because it's a choice.
+  assert.equal(reviewLevel({ onboarded: true }), "matters");
+  assert.equal(reviewLevel({ reviewMode: "clicks" }), "matters");
+  assert.equal(reviewLevel({ reviewMode: "all" }), "all");
+  assert.equal(reviewLevel({ reviewMode: "never" }), "never");
   assert.equal(
     saveConfig({ onboarded: true }, prefs, {}, {}).reviewMode,
-    "all",
+    "matters",
   );
   for (const mode of reviewModes)
     assert.equal(
       saveConfig({}, { ...prefs, reviewMode: mode }, {}, {}).reviewMode,
       mode,
     );
-  const clicks = saveConfig({}, { ...prefs, reviewMode: "clicks" }, {}, {});
+  const all = saveConfig({}, { ...prefs, reviewMode: "all" }, {}, {});
   for (const value of [undefined, "bogus", 1, null])
     assert.equal(
-      saveConfig(clicks, { ...prefs, reviewMode: value }, {}, {}).reviewMode,
-      "clicks",
+      saveConfig(all, { ...prefs, reviewMode: value }, {}, {}).reviewMode,
+      "all",
     );
 });
 test("a new connection or custom API root resets action approval", () => {
@@ -327,7 +332,6 @@ test("action approval levels ask for the selected subset of actions", async () =
   ];
   for (const [mode, askClicks, askOthers] of [
     ["all", true, true],
-    ["clicks", true, false],
     ["never", false, false],
   ]) {
     const first = setup({ reviewMode: () => mode });

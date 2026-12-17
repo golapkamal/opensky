@@ -74,14 +74,14 @@ Open Opensky and follow setup. It tries your microphone, helps you choose an AI,
 
 [More about each one](#choose-a-connection) · [Costs](#what-does-it-cost) · [Screenshots](#inside-opensky) · [What each company receives](SECURITY.md#what-leaves-your-computer)
 
-Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a Mac) or choose **Ask Opensky** from the menu bar or tray. Type, or press the microphone and talk. Drag the bar to move it. Point at it to see the settings button. If another app already uses the shortcut, press a new one under **Settings → Shortcut**.
+Press <kbd>Ctrl</kbd> + <kbd>Space</kbd> (<kbd>⌃</kbd> <kbd>Space</kbd> on a Mac) or choose **Ask Opensky** from the menu bar or tray. It starts listening, so just talk. Or type, and it stops listening. Drag the bar to move it. Point at it to see the settings button. If another app already uses the shortcut, press a new one under **Settings → Shortcut**.
 
-To have Opensky ready when you sign in, turn on **Settings → Open at login**. It starts quietly and waits for the shortcut. Starting at login doesn’t turn on the microphone or screen sharing, even if **Start listening when Opensky opens** is on. To close it completely, choose **Quit Opensky** in the menu bar or tray.
+To have Opensky ready when you sign in, turn on **Settings → Open at login**. It starts quietly and waits for the shortcut. Starting at login doesn’t turn on the microphone or screen sharing, and Opensky doesn’t listen until you open the bar. To close it completely, choose **Quit Opensky** in the menu bar or tray.
 
 To open Opensky from a fully closed state, use an OS launcher shortcut. On Windows and Mac, the Start menu or Applications folder already has Opensky; pin it or make a desktop shortcut if you want one. On Linux, see [launcher shortcuts](docs/linux.md#4-open-opensky-from-a-launcher). The Omarchy binding below runs `opensky` too.
 
 > [!IMPORTANT]
-> Press or say **Stop** to end what Opensky is doing. **A live conversation shares your mic and primary screen with that company, even when you’re silent.** If you turn on **Start listening when Opensky opens**, it listens as soon as you open it. Close private windows and watch each action. [What leaves your computer?](SECURITY.md)
+> Press or say **Stop** to end what Opensky is doing. **A live conversation shares your mic and primary screen with that company, even when you’re silent.** Opensky listens as soon as you open the bar, and stops when you hide it. On Mac and Windows, your speech is turned into text on your computer. A live conversation waits for you to press the microphone, unless you turn on **Settings → Voice → Start listening when Opensky opens**. Close private windows and watch each action. [What leaves your computer?](SECURITY.md)
 
 Where global shortcuts work, press <kbd>Esc</kbd> during a task to stop. Press it again within a second to hide the bar. On Hyprland, use the [stop shortcut](packaging/omarchy/opensky.lua) or run `opensky --stop`.
 
@@ -93,7 +93,7 @@ Where global shortcuts work, press <kbd>Esc</kbd> during a task to stop. Press i
 
 **Doing the same thing every day?** [Save a workflow](docs/commands.md#save-and-replay-a-workflow) to repeat a short sequence of local commands. For example, save the steps for searching a page, then tell Opensky what to find each time.
 
-**Using a gamepad to move the mouse?** Choose **Settings → More → Pause when I move the mouse → Less** if stick drift keeps pausing commands. [How to test it](docs/commands.md#gamepads-and-pointer-drift)
+**Want to use your mouse while it works?** Go ahead. On Mac and Windows, Opensky shows its own blue pointer, and moving your mouse doesn’t stop it. Typing does, and so does **Stop**. [How it shares the mouse](docs/commands.md#your-mouse-and-opensky)
 
 ### Use your language
 

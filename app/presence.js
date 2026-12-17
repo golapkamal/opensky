@@ -8,6 +8,7 @@ const {
   Tray,
 } = require("electron");
 const path = require("node:path");
+const { everywhere } = require("./visibility");
 
 const mac = process.platform === "darwin";
 const win = process.platform === "win32";
@@ -216,7 +217,7 @@ class Presence {
       },
     }));
     menu.setAlwaysOnTop(true, "pop-up-menu");
-    menu.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    everywhere(menu);
     menu.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     menu.webContents.on("will-navigate", (event) => event.preventDefault());
     menu.on("blur", () => menu.hide());

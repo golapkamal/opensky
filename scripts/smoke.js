@@ -198,6 +198,18 @@ app
         ),
       );
 
+    // Opening a window once removed the Dock icon until the next start.
+    if (process.platform === "darwin") {
+      await run('sky.invoke("set", "show", "both")');
+      await app.dock.show();
+      const { everywhere } = require("../app/visibility");
+      const extra = new BrowserWindow({ show: false, type: "panel" });
+      everywhere(extra);
+      await wait(800);
+      assert(app.dock.isVisible(), "The Dock icon disappeared");
+      extra.destroy();
+      console.log("The Dock icon survives a new window");
+    }
     // Settings, one page at a time. The whole row is the control.
     const open = async (page) => {
       await run(`openSettings("${page}")`);
@@ -293,14 +305,34 @@ app
     );
     await run(row("Only when") + ".click()");
     await check('prefs.reviewMode === "matters"');
-    await open("more");
-    assert.equal(
-      (await prefs()).pointerMode,
-      process.platform === "win32" ? "standard" : "sensitive",
-    );
+    // Any click outside closes Settings. So do the two close buttons.
+    for (const leave of [
+      '$("gear").click()',
+      `$("settings").querySelector('[aria-label="Close"]').click()`,
+      'input.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))',
+      'window.dispatchEvent(new Event("blur"))',
+    ]) {
+      await open(leave.includes("gear") ? "main" : "voice");
+      await run(leave);
+      await check('$("settings").hidden && !page');
+    }
+    await open("main");
+    assert.equal(await run('$("gear").ariaLabel'), "Close");
+    await check('$("gear").offsetWidth >= 30');
+    // Clicks inside it don't, and nothing that isn't saved gets lost.
     await run(
-      '[...$("settings").querySelectorAll(".seg button")].find((b) => b.textContent === "Less").click()',
+      '$("settings").querySelector("button").dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }))',
     );
+    await open("instructions");
+    await run(
+      '$("settings").querySelector("textarea").value = "half a thought"; window.dispatchEvent(new Event("blur"))',
+    );
+    assert.equal(await run("page"), "instructions");
+    // Only Linux shares one pointer with the person.
+    await open("more");
+    const pause = row("Pause when I move the mouse");
+    assert.equal(await run(`!!${pause}`), process.platform === "linux");
+    await run('sky.invoke("set", "pointerMode", "controller")');
     await check('prefs.pointerMode === "controller"');
     assert.equal(saved().pointerMode, "controller");
     // A value the app doesn't offer is refused, and nothing changes.
@@ -644,6 +676,21 @@ app
         return inside && visible;
       })`),
     );
+    // Opensky's own pointer: one at a time, with its tip on the exact place.
+    overlay.webContents.send("mark", { action: "pointer", x: 100, y: 100 });
+    overlay.webContents.send("mark", { action: "pointer", x: 500, y: 400 });
+    overlay.webContents.send("mark", { action: "tap" });
+    await wait(500);
+    const tip = await overlay.webContents.executeJavaScript(`(() => {
+      const all = document.querySelectorAll(".pointer");
+      const path = all[0].querySelector("path");
+      // Where the two edges meet at the top of the drawing.
+      const at = new DOMPoint(68, 26).matrixTransform(path.getScreenCTM());
+      return [all.length, at.x - innerWidth / 2, at.y - innerHeight * 0.4];
+    })()`);
+    assert.equal(tip[0], 1);
+    assert(Math.hypot(tip[1], tip[2]) < 4, "The tip is off by " + tip.slice(1));
+    overlay.webContents.send("clear");
     // Level and upright lines are thinner than their stroke. Don't clip them.
     const line = { action: "line", x: 300, y: 300 };
     overlay.webContents.send("mark", { ...line, w: 400, h: 1 });
@@ -997,11 +1044,23 @@ app
       offset = 17;
       items = null;
       await send("screenshot");
+      if (process.platform === "linux") {
+        await check('mode==="paused" && said==="Paused. You took over."');
+        assert.equal(items, null);
+      } else {
+        await until(() => items, "a screenshot while the mouse moves");
+        await check('said==="Screenshot copied"');
+      }
+      // Typing takes over everywhere.
+      firstRead = true;
+      offset = 0;
+      items = null;
+      driver.typing = () => true;
+      await send("screenshot");
       await check('mode==="paused" && said==="Paused. You took over."');
       assert.equal(items, null);
-      console.log(
-        "Controller drift accepted and deliberate takeover stopped input",
-      );
+      driver.typing = () => false;
+      console.log("Moving the mouse is fine, and typing takes over");
       await require("./smoke-workflows")({ bar, driver, send, check });
     } finally {
       screen.getCursorScreenPoint = originalCursor;
@@ -1097,8 +1156,28 @@ app
     );
     bar.reload();
     await loaded;
+    // The microphone can't be read on every test machine, so say it's allowed.
+    await check("settled && prefs.autoListen");
+    await run('prefs.permissions.mic = "ready"; prefs.configured = true');
+    bar.webContents.send("ui", "opened");
     await check('voice && audioReady && mode === "listening"');
-    assert.ok(voiceCalls > voiceBefore, "manual launch should call voice");
+    assert.ok(voiceCalls > voiceBefore, "opening the bar should call voice");
+    // Typing instead stops listening, and no letter gets lost.
+    await run(
+      'document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "o", bubbles: true }))',
+    );
+    await check('!voice && !stream && mode === "idle" && input.value === "o"');
+    await run('input.value = ""; refresh()');
+    // Coming back to a bar that's already open doesn't start it again.
+    const callsSoFar = voiceCalls;
+    secondLaunch([], false);
+    await wait(300);
+    assert.equal(voiceCalls, callsSoFar);
+    await run(
+      'prefs.permissions.mic = "ready"; prefs.configured = true; prefs.autoListen = true',
+    );
+    bar.webContents.send("ui", "opened");
+    await check('voice && audioReady && mode === "listening"');
     // Listening is visible and Stop is always in reach.
     await check(
       'innerHeight === 42 && !$("wave").hidden && !$("stop").hidden && $("stop").getBoundingClientRect().right <= innerWidth',

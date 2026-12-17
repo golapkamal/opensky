@@ -7,6 +7,7 @@ const {
   nativeImage,
 } = require("electron");
 const { question } = require("./question");
+const { everywhere } = require("../visibility");
 
 // Compare the same patch of the proposed and current view. This catches a
 // moving target even when the app offers no usable accessibility metadata.
@@ -235,7 +236,7 @@ function approve(
     panel.webContents.on("will-navigate", (e) => e.preventDefault());
     panel.setContentProtection(true);
     panel.setAlwaysOnTop(true, "floating");
-    panel.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    everywhere(panel);
     panel
       .loadFile(path.join(__dirname, "review.html"))
       .then(() => {

@@ -1,7 +1,33 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { setTimeout: delay } = require("node:timers/promises");
-const { Visibility, watchActiveWindow } = require("../app/visibility");
+const fs = require("node:fs");
+const path = require("node:path");
+const {
+  Visibility,
+  everywhere,
+  watchActiveWindow,
+} = require("../app/visibility");
+
+test("showing a window over full-screen apps keeps the Dock icon", () => {
+  const calls = [];
+  everywhere({ setVisibleOnAllWorkspaces: (...args) => calls.push(args) });
+  assert.deepEqual(calls, [
+    [true, { visibleOnFullScreen: true, skipTransformProcessType: true }],
+  ]);
+  // Without that option, macOS turns Opensky into an app without a Dock icon
+  // each time a window is made. So nothing may call it directly.
+  const folder = path.join(__dirname, "../app");
+  const direct = fs
+    .readdirSync(folder, { recursive: true })
+    .filter((file) => file.endsWith(".js") && file !== "visibility.js")
+    .filter((file) =>
+      fs
+        .readFileSync(path.join(folder, file), "utf8")
+        .includes("setVisibleOnAllWorkspaces"),
+    );
+  assert.deepEqual(direct, []);
+});
 
 function fakeWindow() {
   let destroyed = false;

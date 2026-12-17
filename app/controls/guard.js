@@ -88,7 +88,6 @@ class Guard {
     if (mode === "never") return false;
     // Ask when a mistake would pay, send, delete, move or record something.
     if (mode === "matters") return !!kind;
-    if (mode === "clicks") return step.action.includes("click");
     return true;
   }
   reset(keepAccess = false) {
