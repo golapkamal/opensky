@@ -309,15 +309,34 @@ function reset() {
   if (!["idle", "done", "paused"].includes(mode)) show("idle");
   refresh();
 }
+async function openMicrophone(v) {
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      audio: {
+        channelCount: 1,
+        echoCancellation: true,
+        noiseSuppression: true,
+      },
+    });
+  } catch (error) {
+    if (v !== version) return null;
+    if (
+      error?.name !== "OverconstrainedError" &&
+      error?.name !== "ConstraintNotSatisfiedError" &&
+      !/constraint/i.test(error?.message || "")
+    )
+      throw error;
+    return navigator.mediaDevices.getUserMedia({ audio: true });
+  }
+}
 async function startVoice(automatic) {
   const v = version;
   const session = await sky.invoke("voice", automatic);
   if (v !== version || !session) return;
   voice = true;
   show("listening");
-  const mic = await navigator.mediaDevices.getUserMedia({
-    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
-  });
+  const mic = await openMicrophone(v);
+  if (!mic) return;
   if (v !== version) {
     mic.getTracks().forEach((t) => t.stop());
     return;

@@ -381,3 +381,74 @@ test("a second press while voice connects opens no extra microphone", async () =
   await ui("reset");
   assert.equal(stopped, 1);
 });
+
+test("voice retries with plain audio when capture constraints are rejected", async () => {
+  for (const error of [
+    Object.assign(Error("Invalid capture constraints"), {
+      name: "AbortError",
+    }),
+    Object.assign(Error("Cannot satisfy channelCount"), {
+      name: "OverconstrainedError",
+    }),
+  ]) {
+    const calls = [];
+    let stopped = 0;
+    const track = { stop: () => stopped++ };
+    const { sent, ui, submit } = loadBar({
+      getUserMedia: async (constraints) => {
+        calls.push(structuredClone(constraints));
+        if (calls.length === 1) throw error;
+        return { getAudioTracks: () => [track], getTracks: () => [track] };
+      },
+    });
+    await submit();
+    await ui("reset");
+    assert.deepEqual(calls, [
+      {
+        audio: {
+          channelCount: 1,
+          echoCancellation: true,
+          noiseSuppression: true,
+        },
+      },
+      { audio: true },
+    ]);
+    assert.deepEqual(sent, []);
+    assert.equal(stopped, 1);
+  }
+});
+
+test("voice does not retry plain audio on permission or missing-device errors", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  for (const name of ["NotAllowedError", "NotFoundError"]) {
+    const calls = [];
+    const { sent, submit } = loadBar({
+      getUserMedia: async (constraints) => {
+        calls.push(structuredClone(constraints));
+        throw Object.assign(Error(name), { name });
+      },
+    });
+    await submit();
+    assert.equal(calls.length, 1);
+    assert.deepEqual(sent, [["stop"]]);
+  }
+});
+
+test("stopping voice during a constrained microphone failure skips the fallback request", async () => {
+  const first = Promise.withResolvers();
+  const requested = Promise.withResolvers();
+  const calls = [];
+  const { ui, submit } = loadBar({
+    getUserMedia: (constraints) => {
+      calls.push(structuredClone(constraints));
+      requested.resolve();
+      return first.promise;
+    },
+  });
+  const starting = submit();
+  await requested.promise;
+  await ui("reset");
+  first.reject(Error("Invalid capture constraints"));
+  await starting;
+  assert.equal(calls.length, 1);
+});
