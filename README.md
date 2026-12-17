@@ -352,6 +352,7 @@ npm start
 | `npm run test:gemini`          | Time a [Gemini Live request](docs/latency.md#run-it-yourself) with a simulated desktop. API charges may apply.                          |
 | `npm run smoke`                | Launch an isolated graphical test with synthetic screen data.                                                                           |
 | `npm run cli -- "request"`     | Run a text request from the [command line](docs/cli.md) without the app window.                                                         |
+| `npm run acp -- "request"`     | Lend the desktop to an [agent](docs/acp.md) over MCP, or host an ACP agent.                                                             |
 | `npm run pack`                 | Build and inspect an unpacked app for this OS.                                                                                          |
 | `npm run dist`                 | Build installers and archives for your platform.                                                                                        |
 | `npm run test:local -- ollama` | [Test a local model](docs/latency.md#local-models) on the sample screenshots.                                                           |
