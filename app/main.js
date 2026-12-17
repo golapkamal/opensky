@@ -2027,29 +2027,43 @@ else
     if (whisper) config = { localVoice: true, ...config };
     session.defaultSession.setDisplayMediaRequestHandler(
       async (req, callback) => {
+        // Chromium's callback is one-shot. A second call rejects this handler's
+        // promise as "One-time callback was called more than once", so every
+        // path must go through respond().
+        let done = false;
+        const respond = (value) => {
+          if (done) return;
+          done = true;
+          callback(value);
+        };
         if (waylandOnly || req.frame !== bar.webContents.mainFrame)
-          return callback({});
+          return respond({});
         const token = epoch;
         const selected = driver.gnome && driver.portal.bounds;
-        if (driver.gnome && !selected) return callback({});
+        if (driver.gnome && !selected) return respond({});
         try {
           const sources = await desktopCapturer.getSources({
             types: ["screen"],
             thumbnailSize: { width: 0, height: 0 },
           });
-          if (token !== epoch) return callback({});
+          // getSources takes hundreds of milliseconds on a hybrid-GPU Windows
+          // laptop. Speech onset during that wait interrupts the turn and bumps
+          // the epoch; the voice session itself is still live, so the share this
+          // request started is kept. Only a real stop (voice === false) or a
+          // closed session withdraws it.
+          if (token !== epoch && !voice) return respond({});
           if (driver.gnome) {
             const source =
               selected === driver.portal.bounds &&
               portalSource(sources, screen.getAllDisplays(), selected);
-            return callback(source ? { video: source } : {});
+            return respond(source ? { video: source } : {});
           }
           const video =
             sources.find((s) => s.display_id === String(primary().id)) ||
             (sources.length === 1 ? sources[0] : null);
-          callback(video ? { video } : {});
+          respond(video ? { video } : {});
         } catch {
-          callback({});
+          respond({});
         }
       },
     );
