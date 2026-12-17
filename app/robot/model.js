@@ -28,6 +28,21 @@ function failure(label, error) {
   return Error(`${label} request failed${cause ? ` (${cause})` : ""}.`);
 }
 
+// Only a reply the model finished may reach the session. A cut-off, filtered
+// or refused reply can still hold a tool call that parses.
+const finished = new Set(["stop", "tool_calls"]);
+function complete(label, body) {
+  const choice = body?.choices?.[0];
+  const message = choice?.message;
+  if (body?.error || !message) throw Error(`${label} sent no usable reply.`);
+  if (!finished.has(choice.finish_reason))
+    throw Error(
+      `${label} did not finish its reply (${String(choice.finish_reason ?? "no reason")}). Nothing was done.`,
+    );
+  if (message.refusal) throw Error(`${label} refused. Nothing was done.`);
+  return message;
+}
+
 function createModel({
   provider,
   key,
@@ -65,9 +80,7 @@ function createModel({
       }
       if (!response.ok)
         throw Error(`${entry.label} answered HTTP ${response.status}.`);
-      const message = (await response.json())?.choices?.[0]?.message;
-      if (!message) throw Error(`${entry.label} sent no message.`);
-      return message;
+      return complete(entry.label, await response.json().catch(() => null));
     },
   };
 }

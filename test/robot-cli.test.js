@@ -29,7 +29,8 @@ function network(launcher, replies) {
     if (url === "https://api.deepseek.com/chat/completions") {
       models.push({ headers: init.headers, body: JSON.parse(init.body) });
       const message = replies.shift() ?? { content: "Done." };
-      return Response.json({ choices: [{ message }] });
+      const finish_reason = message.tool_calls ? "tool_calls" : "stop";
+      return Response.json({ choices: [{ message, finish_reason }] });
     }
     throw Error("unexpected destination " + url);
   };
