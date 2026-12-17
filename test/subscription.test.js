@@ -1,4 +1,5 @@
 const test = require("node:test");
+const { maxSteps } = require("../app/commands");
 const assert = require("node:assert/strict");
 const { readFileSync } = require("node:fs");
 const { join } = require("node:path");
@@ -447,7 +448,7 @@ test("an unavailable local server cannot switch ChatGPT back to uploading microp
 test("ChatGPT can correct an oversized batch once before any actions run", async () => {
   const { bot, events } = client();
   await bot.ask("play");
-  const moves = Array.from({ length: 8 }, () => ({
+  const moves = Array.from({ length: maxSteps }, () => ({
     action: "press",
     text: "down",
   }));
@@ -465,7 +466,7 @@ test("ChatGPT can correct an oversized batch once before any actions run", async
   assert.equal(result.success, false);
   assert.match(
     result.contentItems[0].text,
-    /at most 8 actions including waits/,
+    new RegExp("at most " + maxSteps + " actions including waits"),
   );
   await bot.receive({
     ...tool,
@@ -473,7 +474,10 @@ test("ChatGPT can correct an oversized batch once before any actions run", async
     params: { ...tool.params, arguments: { steps: moves } },
   });
   assert.deepEqual(events, ["frame", moves, "frame"]);
-  await assert.rejects(bot.receive({ ...oversized, id: 3 }), /Expected 1–8/);
+  await assert.rejects(
+    bot.receive({ ...oversized, id: 3 }),
+    new RegExp("Expected 1–" + maxSteps),
+  );
   assert.deepEqual(events, ["frame", moves, "frame"]);
 });
 test("local speech segmentation rejects short noises and sends a WAV after pause", () => {

@@ -1,4 +1,5 @@
 const test = require("node:test");
+const { maxSteps } = require("../app/commands");
 const assert = require("node:assert/strict");
 const { EventEmitter } = require("node:events");
 const { setImmediate: tick } = require("node:timers/promises");
@@ -244,7 +245,7 @@ test("malformed function_call arguments surface a clean tool error", async () =>
         ],
       },
     }),
-    /Expected 1–8 actions/,
+    new RegExp("Expected 1–" + maxSteps + " actions"),
   );
 });
 

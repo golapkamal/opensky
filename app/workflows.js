@@ -2,12 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 const { setTimeout: delay } = require("node:timers/promises");
-const {
-  local,
-  maxSteps,
-  validate,
-  withoutCommandPrefix,
-} = require("./commands");
+const { local, validate, withoutCommandPrefix } = require("./commands");
 const { findLabel, hit } = require("./controls/map");
 
 // Reserve these prefixes even on a typo in the arguments. Never forward a
@@ -26,9 +21,10 @@ function json(text) {
   }
 }
 
+const maxWorkflowSteps = 8;
 function compile(lines) {
-  if (!Array.isArray(lines) || !lines.length || lines.length > maxSteps)
-    throw Error("Expected 1–" + maxSteps + " workflow steps.");
+  if (!Array.isArray(lines) || !lines.length || lines.length > maxWorkflowSteps)
+    throw Error("Expected 1–" + maxWorkflowSteps + " workflow steps.");
   const fields = new Set();
   const steps = lines.map((line) => {
     if (typeof line !== "string" || line.length > 5000)

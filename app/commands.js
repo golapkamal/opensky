@@ -241,7 +241,16 @@ const actions = [
   "wait",
 ];
 const number = { type: "number", minimum: 0, maximum: 1000 };
-const maxSteps = 8;
+// Larger calls are opt-in. Keep the original size as the maximum stretch
+// between local checks, even when the model supplies the whole plan at once.
+const batchSize = 8;
+const maxSteps = process.env.OPENSKY_EXTENDED_BATCHES === "1" ? 50 : batchSize;
+function needsCheckpoint(steps, index) {
+  return (
+    steps.length > batchSize &&
+    (index % batchSize === 0 || steps[index - 1]?.action === "wait")
+  );
+}
 const tool = {
   type: "function",
   name: "desktop",
@@ -340,4 +349,5 @@ module.exports = {
   validate,
   tool,
   maxSteps,
+  needsCheckpoint,
 };

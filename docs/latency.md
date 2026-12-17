@@ -90,7 +90,15 @@ Press **Stop** in the bar or tray to end sharing. [Read the privacy notes](../SE
 
 Opensky keeps the bar in memory and runs exact commands locally. For typed ChatGPT requests, it starts preparing Codex while you type. After a typed request, the model connection can stay open for 90 seconds.
 
-OpenAI Realtime sends 20 ms chunks of microphone audio and uploads a screenshot when speech starts. Opensky checks for changes locally during speech and can send an updated view at the pause. Once a complete action request passes validation, Opensky can run it while the rest of the response is still arriving. A model can request up to eight actions in a batch before it sees the next screenshot.
+OpenAI Realtime sends 20 ms chunks of microphone audio and uploads a screenshot when speech starts. Opensky checks for changes locally during speech and can send an updated view at the pause. Once a complete action request passes validation, Opensky can run it while the rest of the response is still arriving. By default, a model can request up to eight actions in a batch before it sees the next screenshot.
+
+### Try longer batches
+
+For predictable sequences such as repeated keyboard navigation, a source build can accept up to 50 actions in a single desktop call. Quit Opensky first. On macOS or Linux, launch it with `OPENSKY_EXTENDED_BATCHES=1 npm start`. In PowerShell, set `$env:OPENSKY_EXTENDED_BATCHES = "1"` before `npm start`. Remove the variable and restart to return to eight.
+
+This setting applies to model calls across connections. Saved workflows keep their limit of eight steps. It raises the limit without forcing the model to use it. Waits count toward the limit. Keep calls short when the next action depends on reading a result.
+
+Opensky validates the entire call before it starts. For more than eight steps, it checks the screen locally before starting, every eight actions and after a wait if another step follows. When controls are available, a click must still match the original window and control even if the pixels look identical. A changed view at a checkpoint, an unverified action, user takeover or Stop interrupts the plan. Completed actions stay in effect. The checkpoints use the existing screen permission and do not request another model response. Action reviews and each connection’s normal screen sharing still apply.
 
 ## Run it yourself
 

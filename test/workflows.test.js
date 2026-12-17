@@ -4,7 +4,6 @@ const fs = require("node:fs");
 const path = require("node:path");
 const os = require("node:os");
 const { isWorkflow, workflow } = require("../app/workflows");
-const { maxSteps } = require("../app/commands");
 const ChatCompletions = require("../app/chat-completions");
 const LocalVision = require("../app/local-vision");
 
@@ -78,7 +77,7 @@ test("bad definitions and missing or extra inputs fail before the first action",
     'save workflow sample ["type {{bad name}}"]',
     'save workflow sample ["press {{key}}"]',
     'save workflow sample ["scroll down 4000"]',
-    "save workflow sample " + JSON.stringify(Array(maxSteps + 1).fill("wait")),
+    "save workflow sample " + JSON.stringify(Array(9).fill("wait")),
   ]) {
     assert(isWorkflow(text));
     await assert.rejects(run(text));

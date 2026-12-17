@@ -536,3 +536,132 @@ test("open aliases resolve to listed programs and still run without review", () 
     assert.equal(needsReview(step), false, text);
   }
 });
+
+test("long plans check the view before each group and after a wait", () => {
+  const { needsCheckpoint, maxSteps, tool } = require("../app/commands");
+  assert.equal(maxSteps, process.env.OPENSKY_EXTENDED_BATCHES === "1" ? 50 : 8);
+  assert.equal(tool.parameters.properties.steps.maxItems, maxSteps);
+  const steps = Array.from({ length: 50 }, () => ({
+    action: "press",
+    text: "down",
+  }));
+  steps[3] = { action: "wait" };
+  steps[7] = { action: "wait" };
+  const indices = (plan) =>
+    plan.flatMap((_, i) => (needsCheckpoint(plan, i) ? [i] : []));
+  assert.deepEqual(indices(steps), [0, 4, 8, 16, 24, 32, 40, 48]);
+  assert.deepEqual(indices(steps.slice(0, 8)), []);
+});
+
+test("a checkpoint keeps the proposal alongside a fresh control map", async () => {
+  let reads = 0,
+    checks = 0;
+  const { guard, events } = setup({
+    snapshot: () => view({ ...button, id: String(++reads) }),
+  });
+  await guard.observe("before", true);
+  const previous = guard.observation;
+  await guard.checkpoint(async () => {
+    checks++;
+  });
+  assert.equal(checks, 2);
+  assert.notEqual(guard.observation, previous);
+  assert.equal(guard.observation.proposal[0].target.control.id, "1");
+  assert.equal(guard.observation.map[0].target.control.id, "2");
+  await guard.checkpoint(noop);
+  await assert.rejects(guard.before(click, noop), /target changed/);
+  assert.deepEqual(events, []);
+});
+
+test("a checkpoint cannot adopt a missing, changed or superseded screen", async () => {
+  for (const frame of ["", "other"]) {
+    const { guard } = setup({ screen: [frame] });
+    await guard.observe("before");
+    await assert.rejects(guard.checkpoint(noop), /target changed/);
+    assert.equal(guard.observation.frame, "before");
+  }
+  const { guard } = setup();
+  await assert.rejects(guard.checkpoint(noop), /target changed/);
+  await guard.observe("before");
+  guard.read = async () => {
+    await guard.observe("replacement");
+    return "before";
+  };
+  await assert.rejects(guard.checkpoint(noop), /target changed/);
+  assert.equal(guard.observation.frame, "replacement");
+});
+
+test("Stop and pointer takeover during a checkpoint keep the next group from running", async () => {
+  const { guard } = setup();
+  await guard.observe("before");
+  const original = guard.observation;
+  let checks = 0;
+  await assert.rejects(
+    guard.checkpoint(async () => {
+      if (++checks === 2) throw Error("You took control");
+    }),
+    /took control/,
+  );
+  assert.equal(guard.observation, original);
+  guard.read = async () => {
+    guard.reset();
+    return "before";
+  };
+  await assert.rejects(guard.checkpoint(noop), { name: "AbortError" });
+  assert.equal(guard.observation, null);
+});
+
+test("a nine-step plan cannot activate a replacement behind identical pixels", async () => {
+  const { needsCheckpoint } = require("../app/commands");
+  const plan = [click, ...Array(8).fill({ action: "wait" })];
+  assert.equal(needsCheckpoint(plan, 0), true);
+  for (const changed of [
+    { ...view(button), window: "replacement" },
+    view({ ...button, id: "replacement" }),
+    view({ ...button, name: "Other" }),
+    view({ ...button, role: "link" }),
+    view({ ...button, x: button.x + 1 }),
+    view(button, { ...button, id: "overlap" }),
+    view({ ...button, id: "other", x: 50 }),
+    view(),
+    null,
+  ]) {
+    const views = [view(button), changed];
+    const { guard, events } = setup({ snapshot: () => views.shift() });
+    await guard.observe("before");
+    await assert.rejects(async () => {
+      await guard.checkpoint(noop);
+      await guard.before(plan[0], noop);
+    }, /target changed/);
+    assert.deepEqual(events, []);
+  }
+});
+
+test("a stable target still receives a single reviewed activation after a wait", async () => {
+  const { guard, events } = setup({ snapshot: () => view({ ...button }) });
+  await guard.observe("before");
+  await guard.checkpoint(noop);
+  await guard.checkpoint(noop);
+  assert.deepEqual(await guard.before(click, noop), { pressed: true });
+  assert.deepEqual(events, ["ask", "press"]);
+});
+
+test("a pending proposal lookup finishes before the checkpoint takes a new snapshot", async () => {
+  const pending = Promise.withResolvers();
+  let reads = 0;
+  const { guard, events } = setup({
+    snapshot: () =>
+      ++reads === 1 ? pending.promise : view({ ...button, id: "replacement" }),
+  });
+  await guard.observe("before");
+  const result = (async () => {
+    await guard.checkpoint(noop);
+    await guard.before(click, noop);
+  })();
+  const check = assert.rejects(result, /target changed/);
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(reads, 1);
+  pending.resolve(view(button));
+  await check;
+  assert.deepEqual(events, []);
+});

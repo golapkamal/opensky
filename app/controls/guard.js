@@ -1,3 +1,4 @@
+const { isDeepStrictEqual } = require("node:util");
 const { setTimeout: wait } = require("node:timers/promises");
 const { controlMap, hints, hit, pointTarget, findLabel } = require("./map");
 
@@ -148,6 +149,36 @@ class Guard {
     this.cached = null;
     return cached && performance.now() - cached.at < 180 ? cached.frame : null;
   }
+  async checkpoint(check) {
+    const { signal, observation } = this;
+    if (!observation?.frame || this.unverified) stale();
+    await check();
+    signal.throwIfAborted();
+    // Starting a snapshot cancels any pending one. Keep the original map
+    // through waits and moves until a verified action changes the view.
+    const proposal = observation.proposal ?? (await observation.map);
+    signal.throwIfAborted();
+    if (observation !== this.observation) stale();
+    const frame = await this.read();
+    signal.throwIfAborted();
+    if (
+      observation !== this.observation ||
+      !frame ||
+      !this.patchMatches(observation.frame, frame, { action: "wait" })
+    )
+      stale();
+    const map = await this.map();
+    signal.throwIfAborted();
+    await check();
+    signal.throwIfAborted();
+    if (
+      observation !== this.observation ||
+      (proposal?.length && proposal[0].target.window !== map[0]?.target.window)
+    )
+      stale();
+    this.cached = null;
+    this.observation = { frame, map, proposal };
+  }
   async before(step, check, { requireReview = false } = {}) {
     const { signal, observation } = this;
     this.cached = null;
@@ -160,6 +191,12 @@ class Guard {
         ? hit(await (observation.map ??= this.map()), step.x, step.y)
         : null;
     signal.throwIfAborted();
+    // A pointer-relative click only has coordinates at dispatch. Compare
+    // the actual hit, including its native identity, before showing a review.
+    if (click && step.x != null && observation?.proposal) {
+      const original = hit(observation.proposal, step.x, step.y);
+      if (!isDeepStrictEqual(original?.target, item?.target)) stale();
+    }
     if (mutates(step)) {
       this.attempt = signature(step, item);
       if (repeats(this.attempt, this.retry))

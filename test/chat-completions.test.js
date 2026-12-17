@@ -1,4 +1,5 @@
 const test = require("node:test");
+const { maxSteps } = require("../app/commands");
 const assert = require("node:assert/strict");
 const { CustomGateway } = require("../app/vercel");
 const { translate } = require("../app/i18n");
@@ -80,7 +81,7 @@ test("malformed tool call arguments report clean errors instead of raw TypeError
   );
   await makeClient(async () => toolResponse("null"), errors).ask("Scroll down");
   assert.equal(errors[0], "Invalid tool arguments from Custom gateway.");
-  assert.match(errors[1], /Expected 1–8 actions/);
+  assert.match(errors[1], new RegExp("Expected 1–" + maxSteps + " actions"));
 });
 
 test("a truncated JSON tool reply cannot dispatch actions or capture a follow-up frame", async () => {
@@ -310,4 +311,56 @@ test("a stream that outlasts the request deadline reports a timeout", async () =
   client.tr = (text, values) => translate("zh-Hans", text, values);
   await client.ask("What is on screen?");
   assert.deepEqual(errors, ["Custom gateway 响应超时。请重试。"]);
+});
+
+test("a complete plan uses one desktop call and one follow-up request", async () => {
+  const errors = [],
+    actions = [],
+    answers = [];
+  const steps = Array.from({ length: maxSteps }, (_, index) => ({
+    action: "scroll",
+    dy: index + 1,
+  }));
+  let requests = 0;
+  const client = makeClient(async (_, init) => {
+    const body = JSON.parse(init.body);
+    assert.equal(
+      body.tools[0].function.parameters.properties.steps.maxItems,
+      maxSteps,
+    );
+    if (++requests === 1)
+      return toolResponse(JSON.stringify({ steps }), "tool_calls");
+    return Response.json({
+      choices: [{ finish_reason: "stop", message: { content: "Done" } }],
+    });
+  }, errors);
+  client.act = async (plan) => actions.push(plan);
+  client.done = (text) => answers.push(text);
+  await client.ask("Scroll through these results");
+  assert.deepEqual(errors, []);
+  assert.deepEqual(actions, [steps]);
+  assert.equal(requests, 2);
+  assert.deepEqual(answers, ["Done"]);
+});
+
+test("a malformed tail or an extra step prevents dispatch of the whole plan", async () => {
+  const steps = Array.from({ length: maxSteps }, () => ({
+    action: "scroll",
+    dy: 20,
+  }));
+  for (const plan of [
+    [...steps, { action: "wait" }],
+    [...steps.slice(1), { action: "press", text: "unknown" }],
+  ]) {
+    const errors = [],
+      actions = [];
+    const client = makeClient(
+      async () => toolResponse(JSON.stringify({ steps: plan }), "tool_calls"),
+      errors,
+    );
+    client.act = async (input) => actions.push(input);
+    await client.ask("Scroll");
+    assert.deepEqual(actions, []);
+    assert.match(errors[0], /Expected|Unsupported shortcut/);
+  }
 });
