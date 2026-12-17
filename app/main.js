@@ -345,6 +345,14 @@ const guard = new Guard({
           ),
       });
     }
+    // On macOS a click on the review panel activates Opensky and the system
+    // hands the focus to the bar the review revealed, because the panel cannot
+    // take it. That click belongs to the review: hand the focus back and hide
+    // the bar again if it was only shown for the review.
+    if (allowed && !keyboard && mac && !bar.isDestroyed() && bar.isFocused()) {
+      bar.blur();
+      visibility?.review(false);
+    }
     // The click on Allow belongs to the review. Subsequent input still pauses.
     if (allowed && driver.gnome && !proposal.signal.aborted)
       await driver.reviewed();

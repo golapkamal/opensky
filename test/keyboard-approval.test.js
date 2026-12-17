@@ -9,7 +9,14 @@ const { linux } = require("../app/linux");
 // Run the real batch dispatcher and Guard on a desktop with two windows.
 // The screen image is identical when only the keyboard focus changes.
 function desktop(platform) {
-  const state = { focus: "editor", frame: 1, keys: [], approvals: [], x: 500 };
+  const state = {
+    focus: "editor",
+    frame: 1,
+    keys: [],
+    approvals: [],
+    x: 500,
+    barFocused: false,
+  };
   const driver = {
     typing: () => false,
     move() {},
@@ -31,6 +38,7 @@ function desktop(platform) {
       app: { requestSingleInstanceLock: () => false, quit() {}, on() {} },
       ipcMain,
       globalShortcut: { unregister() {} },
+      systemPreferences: { isTrustedAccessibilityClient: () => true },
       screen: {
         getPrimaryDisplay: () => ({ bounds }),
         getCursorScreenPoint: () => ({ x: state.x, y: 500 }),
@@ -59,8 +67,15 @@ function desktop(platform) {
   const boot = compileFunction(
     readFileSync(filename, "utf8") +
       `\nconfig = { reviewMode: "all" };
-      bar = { isDestroyed: () => false, isFocused: () => false, webContents: { send() {} } };
-      visibility = { park: () => false, restore() {} };
+      bar = {
+        isDestroyed: () => false,
+        isFocused: () => state.barFocused,
+        blur: () => {
+          state.barFocused = false;
+        },
+        webContents: { send() {} },
+      };
+      visibility = { park: () => false, restore() {}, review() {} };
       guard.read = async () => String(state.frame);
       guard.delay = async () => {};
       return { act, cancel, stop: () => ipcMain.emit("stop", { sender: bar.webContents }) };`,
@@ -131,6 +146,17 @@ for (const platform of ["win32", "linux"]) {
     },
   );
 }
+
+test("macOS releases the bar focus that clicking Allow hands to it", async () => {
+  const desk = desktop("darwin");
+  // A click on the review panel activates Opensky; the panel cannot take the
+  // focus, so macOS hands it to the bar that the review revealed.
+  desk.onReview = () => {
+    desk.barFocused = true;
+  };
+  await desk.act([type]);
+  assert.deepEqual(desk.keys, [["editor", "hello"]]);
+});
 
 test("Stop interrupts an X11 shortcut and releases its keys before the batch ends", async () => {
   const desk = desktop("linux");
