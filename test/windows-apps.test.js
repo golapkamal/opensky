@@ -17,6 +17,7 @@ test("only Windows advertises and accepts these installed apps", () => {
     ["Microsoft Teams", "teams"],
     ["VS Code", "vscode"],
     ["Visual Studio Code", "vscode"],
+    ["Steam", "steam"],
   ]) {
     const input = "Open up my " + label + " app";
     const step = { action: "open", text: name };
@@ -91,6 +92,19 @@ test("Edge, Office and VS Code use fixed executable paths with no arguments", as
       exists: (path) => path === file,
       run: launch(file),
     });
+});
+
+test("Steam uses the standard Windows install path and never falls back to PATH", async () => {
+  const file = "C:\\Program Files (x86)\\Steam\\steam.exe";
+  await openWindowsApp("steam", {
+    env,
+    exists: (path) => path === file,
+    run: launch(file),
+  });
+  await assert.rejects(
+    openWindowsApp("steam", { env, exists: () => false, run: assert.fail }),
+    { message: "Steam was not found in a standard Windows installation." },
+  );
 });
 
 test("Store apps require registration and launch only by their fixed identifier", async () => {

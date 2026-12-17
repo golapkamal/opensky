@@ -24,6 +24,7 @@ const apps = {
     id: "5319275A.WhatsAppDesktop_cv1g1gvanyjgm!App",
   },
   teams: { label: "Teams", id: "MSTeams_8wekyb3d8bbwe!MSTeams" },
+  steam: { label: "Steam", paths: ["Steam/steam.exe"] },
 };
 const windowsApps = Object.freeze(Object.keys(apps));
 
