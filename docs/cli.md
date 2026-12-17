@@ -97,7 +97,7 @@ With `--json`, every event is one JSON object per line on stdout:
 
 Action events contain the steps exactly as the model proposed them, including any text it types. If the model fills in a password or a message, that text appears on stdout. Treat `--json` output, and logs made from it, as sensitive.
 
-Each request ends with exactly one `done` or `error` event (`{"type":"error","message":"…"}`). Startup errors, such as a missing key, are printed on stderr before any event.
+Each request ends with exactly one `done` or `error` event (`{"type":"error","message":"…"}`). After the CLI parses its options, provider-selection errors also emit a single JSON error event in this mode and preserve their exit code. Argument parsing and desktop initialization errors still go to stderr.
 
 ## Stop a request
 
