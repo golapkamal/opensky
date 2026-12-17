@@ -148,6 +148,7 @@ class Live {
     else this.fail("Connection timed out.");
   }
   audio(bytes) {
+    if (this.closed) return;
     this.send("input_audio_buffer.append", {
       audio: Buffer.from(bytes).toString("base64"),
     });
@@ -169,6 +170,7 @@ class Live {
     this.cancel();
   }
   async ask(text) {
+    if (this.closed) return;
     this.interrupt();
     this.rounds = 0;
     await this.respond(this.generation, text);

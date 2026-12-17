@@ -341,3 +341,31 @@ test("Realtime connection failures use fixed messages without upstream text", ()
     }
   }
 });
+
+test("closed Realtime client ignores ask and audio", async () => {
+  let frames = 0;
+  let cancels = 0;
+  let armed = 0;
+  const statuses = [];
+  const { client, ws } = setup({
+    frame: async () => {
+      frames++;
+      return "data:image/jpeg;base64,AA==";
+    },
+    cancel: () => {
+      cancels++;
+    },
+    arm: () => {
+      armed++;
+    },
+    status: (s) => statuses.push(s),
+  });
+  client.close();
+  await client.ask("Hello");
+  client.audio(Buffer.from([1, 2, 3, 4]));
+  assert.equal(frames, 0);
+  assert.equal(cancels, 0);
+  assert.equal(armed, 0);
+  assert.deepEqual(statuses, []);
+  assert.deepEqual(ws.sent, []);
+});
