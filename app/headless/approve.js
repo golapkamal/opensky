@@ -62,6 +62,7 @@ function answer(lines, signal) {
 function terminalApprover({
   open = openTerminal,
   code = () => String(randomInt(1000, 10000)),
+  describe: show = describe,
 } = {}) {
   return async function approve(steps, signal) {
     // A cancelled batch must not show its prompt over the next request's.
@@ -76,7 +77,7 @@ function terminalApprover({
     try {
       terminal.write(
         "\nOpensky wants to:\n" +
-          steps.map((s) => "  " + describe(s) + "\n").join("") +
+          steps.map((s) => "  " + show(s) + "\n").join("") +
           `Type ${expected} and press Enter to allow, anything else to refuse: `,
       );
       if ((await answer(lines, signal)).trim() !== expected)
