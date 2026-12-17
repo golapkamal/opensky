@@ -46,6 +46,7 @@ const LocalVision = require("./local-vision");
 const MiniCPM = require("./minicpm");
 const { Vercel, CustomGateway, gatewayModels } = require("./vercel");
 const { DeepSeek, deepseekModels } = require("./deepseek");
+const { OpenDesign, openDesignModels } = require("./opendesign");
 const {
   ready,
   discover,
@@ -755,6 +756,8 @@ handle("models", async () => {
     vercel: gatewayModels,
     deepseek: async () =>
       deepseekModels(readKey("deepseek", config, safeStorage, providerEnv)),
+    opendesign: async () =>
+      openDesignModels(readKey("opendesign", config, safeStorage, providerEnv)),
     chatgpt: () => account(false),
     ollama: async () =>
       (await discover("ollama", fetch, false)).models.map((id) => ({ id })),
@@ -1484,6 +1487,7 @@ function connect() {
     trustedrouter: TrustedRouter,
     vercel: Vercel,
     deepseek: DeepSeek,
+    opendesign: OpenDesign,
     custom: CustomGateway,
   }[mode];
   let settled;
@@ -1573,6 +1577,8 @@ const links = {
     "https://vercel.com/d?to=%2F%5Bteam%5D%2F%7E%2Fai-gateway%2Fapi-keys&title=AI+Gateway+API+Keys",
   deepseek: "https://platform.deepseek.com/api_keys",
   trustedrouter: "https://trustedrouter.com/console/api-keys",
+  opendesign:
+    "https://go.open-design.ai/?utm_source=affiliate&utm_medium=creator&utm_campaign=affiliate_evergreen&utm_content=aff_050&ref=ebf6a31771224148b72a01f97f04906d",
   voiceGuide: "https://github.com/saadkamal/opensky/blob/main/docs/linux.md",
 };
 handle("getKey", (id) => {
