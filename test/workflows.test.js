@@ -5,6 +5,7 @@ const path = require("node:path");
 const os = require("node:os");
 const { isWorkflow, workflow } = require("../app/workflows");
 const { maxSteps } = require("../app/commands");
+const { controlMap } = require("../app/controls/map");
 const ChatCompletions = require("../app/chat-completions");
 const LocalVision = require("../app/local-vision");
 
@@ -276,4 +277,73 @@ test("locally transcribed workflows stay out of provider requests and history", 
     assert.deepEqual(client.history, []);
     client.close();
   }
+});
+
+test("replaying a workflow after a manual page change cannot click Next twice", async (t) => {
+  const { run, guard, actions, options } = setup(t);
+  const control = (name, x, role, id = name.toLowerCase()) => ({
+    id,
+    role,
+    name,
+    x: x - 4,
+    y: 30,
+    width: 8,
+    height: 20,
+  });
+  const bounds = { x: 0, y: 0, width: 1000, height: 1000 };
+  let page = 1;
+  guard.map = async () =>
+    controlMap(
+      {
+        window: "main",
+        controls: [
+          // Keep a Page 1 navigation link visible on both pages to model real pagination.
+          control("Page 1", 20, "link"),
+          control("Current page " + page, 60, "button"),
+          control("Next", 100, "button", "next-" + page),
+        ],
+      },
+      bounds,
+    );
+  const baseRun = options.run;
+  options.run = (steps, resolveStep) =>
+    baseRun(steps, async (...args) => {
+      const action = await resolveStep(...args);
+      if (action?.action === "click") page = 2;
+      return action;
+    });
+
+  await run(
+    'save workflow advance ["expect Current page 1","click Next","expect Current page 2"]',
+  );
+  assert.equal(await run("run workflow advance"), "Workflow complete");
+  assert.deepEqual(actions, [{ action: "click", x: 100, y: 40 }]);
+
+  // Replaying on page 2 after a manual page change fails on expect Current page 1
+  // even though both the Page 1 link and Next button are still visible.
+  await assert.rejects(run("run workflow advance"), /matching control/);
+  assert.equal(actions.length, 1);
+});
+
+test("stale target after a page change stops a second Next click", async (t) => {
+  const { run, guard, actions } = setup(t);
+  const control = (name, x, id) => ({
+    ...button(x),
+    name,
+    target: { window: "main", control: { id } },
+  });
+  await run('save workflow double-next ["click Next","click Next"]');
+  let allowMatch = true;
+  guard.access.run = async () => allowMatch;
+  const snapshots = [
+    [control("Next", 100, "next-1")],
+    [control("Next", 100, "next-2")],
+  ];
+  guard.map = async () => {
+    const next = snapshots.shift();
+    if (!snapshots.length) allowMatch = false;
+    return next;
+  };
+  await assert.rejects(run("run workflow double-next"), /target changed/);
+  assert.equal(actions.length, 1);
 });
