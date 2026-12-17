@@ -395,16 +395,14 @@ function createSession({
       const started = now();
       emit({ type: "utterance", text });
       heard = redirected = started;
+      // Keep the order things were said in: a second utterance can arrive
+      // while this one still waits for the stop to be answered.
+      const message = { role: "user", content: `[person] ${text}` };
+      messages.push(message);
       const stopped = await stop("person spoke", started);
       if (closed) return;
-      messages.push({
-        role: "user",
-        content:
-          `[person] ${text}` +
-          (stopped
-            ? `\n[runtime] Your ${stopped.skill} was stopped the moment the person spoke; the arms hold. Cancelled: ${json(stopped)}`
-            : ""),
-      });
+      if (stopped)
+        message.content += `\n[runtime] Your ${stopped.skill} was stopped the moment the person spoke; the arms hold. Cancelled: ${json(stopped)}`;
       wake();
     },
     // Ctrl+C: stop everything and wait for the person.

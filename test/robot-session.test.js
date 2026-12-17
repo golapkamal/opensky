@@ -268,3 +268,33 @@ test("interrupt stops the motion and waits for the person", async () => {
   assert.equal([...launcher.goals.values()][0].status, "canceled");
   await session.close();
 });
+
+test("two utterances in a row reach the model in the order they were said", async () => {
+  const launcher = fakeLauncher({ polls: 1e9 });
+  const original = launcher.call;
+  launcher.call = async (name, ...rest) => {
+    if (name === "cancel_goal") await delay(30);
+    return original(name, ...rest);
+  };
+  const { session, model } = setup({
+    launcher,
+    replies: [reply(call("pick", { object: "apple" }))],
+  });
+  await session.hear("Get me an apple.");
+  await until(() => launcher.goals.size === 1);
+  const first = session.hear("No, wait.");
+  const second = session.hear("Get me a tangerine.");
+  await Promise.all([first, second]);
+  await session.idle();
+  const people = model.seen
+    .at(-1)
+    .filter((m) => m.role === "user")
+    .map((m) => m.content);
+  assert.equal(people.length, 3);
+  assert.match(
+    people[1],
+    /^\[person\] No, wait\.\n\[runtime\] Your pick was stopped/,
+  );
+  assert.equal(people[2], "[person] Get me a tangerine.");
+  await session.close();
+});
