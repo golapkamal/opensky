@@ -6,7 +6,7 @@ const { cleanName } = require("./map");
 // it out of Electron's UI thread: a single provider call can block indefinitely.
 // This entire command is constant. Only a PID, window token, point and (after
 // verifying the response) a fixed acknowledgement ever travel over stdin.
-const script = String.raw`
+const adapterSetup = String.raw`
 $ErrorActionPreference = 'Stop'
 $writer = [IO.StreamWriter]::new([Console]::OpenStandardOutput(), [Text.UTF8Encoding]::new($false))
 $writer.AutoFlush = $true
@@ -203,7 +203,8 @@ public sealed class ActiveWindow {
   }
 }
 '@
-$line = [Console]::ReadLine()
+`;
+const requests = String.raw`$line = [Console]::ReadLine()
 if ($null -eq $line) { exit 0 }
 $request = ConvertFrom-Json -InputObject $line
 $view = [ActiveWindow]::new($request.self)
@@ -219,6 +220,36 @@ if ($request.press -and [Console]::ReadLine() -ceq 'invoke') {
   $writer.WriteLine($view.Press().ToString().ToLowerInvariant())
 }
 `;
+const script = adapterSetup + requests;
+// Keep the compiled helper alive between actions. The expensive Add-Type
+// compile and the .NET UI Automation assemblies are paid once per session.
+const workerRequests = String.raw`while ($true) {
+  $line = [Console]::ReadLine()
+  if ($null -eq $line) { break }
+  if ($line.Length -eq 0) { continue }
+  try {
+    $request = ConvertFrom-Json -InputObject $line
+    $view = [ActiveWindow]::new($request.self)
+    if ($request.window) {
+      if ($request.window -cne $view.window) { $writer.WriteLine('null'); continue }
+      $view.Probe([int]$request.x, [int]$request.y)
+    } else {
+      $view.Walk()
+    }
+    if (!$view.Active()) { $writer.WriteLine('null'); continue }
+    $writer.WriteLine((ConvertTo-Json -InputObject $view -Depth 4 -Compress))
+    if ($request.press) {
+      $ack = [Console]::ReadLine()
+      if ($null -eq $ack) { break }
+      $ok = ($ack -ceq 'invoke') -and $view.Press()
+      $writer.WriteLine($ok.ToString().ToLowerInvariant())
+    }
+  } catch {
+    $writer.WriteLine('null')
+  }
+}
+`;
+const workerScript = adapterSetup + workerRequests;
 
 const roles = new Set([
   "button",
@@ -275,12 +306,12 @@ function sameTarget(reply, window, expected) {
   );
 }
 
-function openHelper(start) {
+function openHelper(start, source = script) {
   const { SystemRoot = "C:\\Windows", TEMP, TMP } = process.env;
   const dir = path.join(SystemRoot, "System32", "WindowsPowerShell", "v1.0");
   return start(
     path.join(dir, "powershell.exe"),
-    ["-NoLogo", "-NoProfile", "-NonInteractive", "-Mta", "-Command", script],
+    ["-NoLogo", "-NoProfile", "-NonInteractive", "-Mta", "-Command", source],
     {
       shell: false,
       windowsHide: true,
@@ -395,10 +426,235 @@ function createAdapter(start = process.platform === "win32" && spawn) {
     });
   }
   return {
+    close() {},
     snapshot: (options) => run("snapshot", options),
     matches: (options) => run("matches", options),
     press: (options) => run("press", options),
   };
 }
 
-module.exports = { createAdapter, ...createAdapter() };
+// Persistent replacement for the per-call helper. Requests stay strictly
+// serial, and any abort, timeout or malformed/uncertain press reply discards
+// the process so a stuck provider call cannot contaminate the next action.
+function createWorkerAdapter(
+  start = process.platform === "win32" && spawn,
+  { timeout = 1850, startupTimeout = 8000, idleMs = 300000 } = {},
+) {
+  if (!start)
+    return {
+      close() {},
+      snapshot: async () => null,
+      matches: async () => false,
+      press: async () => false,
+    };
+  let child = null;
+  let buffer = "";
+  let warm = false;
+  let pending = null;
+  let idle = null;
+  let queue = Promise.resolve();
+
+  function clearIdle() {
+    clearTimeout(idle);
+    idle = null;
+  }
+  function armIdle() {
+    clearIdle();
+    idle = setTimeout(() => {
+      idle = null;
+      if (!pending) forget(true);
+    }, idleMs);
+    idle.unref?.();
+  }
+  function forget(kill) {
+    const old = child;
+    child = null;
+    buffer = "";
+    warm = false;
+    clearIdle();
+    if (kill && old && old.exitCode === null) {
+      try {
+        old.kill();
+      } catch {
+        // Already gone.
+      }
+    }
+  }
+  function settle(value) {
+    const current = pending;
+    if (!current) return;
+    pending = null;
+    clearTimeout(current.timer);
+    current.signal?.removeEventListener("abort", current.cancel);
+    current.resolve(value);
+  }
+  function discard() {
+    const current = pending;
+    forget(true);
+    if (current) settle(current.failure);
+  }
+  function ensureChild() {
+    if (child) return child;
+    clearIdle();
+    const proc = openHelper(start, workerScript);
+    child = proc;
+    buffer = "";
+    warm = false;
+    const gone = () => {
+      if (proc !== child) return;
+      const current = pending;
+      forget(false);
+      if (current) settle(current.failure);
+    };
+    proc.once("error", gone);
+    proc.once("close", gone);
+    proc.stdin.once("error", gone);
+    proc.stdout.once("error", gone);
+    proc.stdout.setEncoding("utf8");
+    proc.stdout.on("data", (chunk) => {
+      if (proc !== child) return;
+      buffer += chunk;
+      if (buffer.length > 96 * 1024) return discard();
+      const end = buffer.indexOf("\n");
+      if (end === -1) return;
+      if (end !== buffer.length - 1) return discard();
+      const line = buffer;
+      buffer = "";
+      let reply;
+      try {
+        reply = JSON.parse(line);
+      } catch {
+        return discard();
+      }
+      if (proc !== child || !pending) return discard();
+      pending.onReply(reply);
+    });
+    return proc;
+  }
+
+  function send(current, line) {
+    try {
+      ensureChild().stdin.write(line);
+    } catch {
+      discard();
+    }
+  }
+  function confirmPress(current) {
+    if (pending !== current) return;
+    if (current.signal?.aborted || performance.now() >= current.deadline)
+      return discard();
+    current.stage = "confirm";
+    send(current, "invoke\n");
+  }
+
+  function run(method, options) {
+    const { window, control, signal, check } = options ?? {};
+    const reading = method === "snapshot",
+      press = method === "press";
+    const failure = reading ? null : false;
+    if (signal?.aborted) return Promise.resolve(failure);
+    const request = { self: process.pid };
+    let expected;
+    if (!reading) {
+      expected = item(control);
+      if (!token(window) || !expected || (press && expected.role !== "button"))
+        return Promise.resolve(false);
+      request.window = window;
+      request.x = Math.floor(expected.x + expected.width / 2);
+      request.y = Math.floor(expected.y + expected.height / 2);
+      request.press = press;
+    }
+    const task = queue.then(
+      () =>
+        new Promise((resolve) => {
+          if (signal?.aborted) return resolve(failure);
+          clearIdle();
+          const current = {
+            resolve,
+            failure,
+            signal,
+            press,
+            reading,
+            window,
+            expected,
+            check,
+            stage: "view",
+            deadline: performance.now() + (warm ? timeout : startupTimeout),
+            timer: null,
+            cancel: null,
+            onReply: null,
+          };
+          current.cancel = () => {
+            if (pending === current) discard();
+          };
+          current.onReply = (reply) => {
+            if (pending !== current) return;
+            if (reading) {
+              warm = true;
+              armIdle();
+              return settle(snapshotData(reply));
+            }
+            if (current.stage === "view") {
+              if (signal?.aborted || !sameTarget(reply, window, expected))
+                return discard();
+              if (!press) {
+                warm = true;
+                armIdle();
+                return settle(true);
+              }
+              current.stage = "checking";
+              if (!check) return confirmPress(current);
+              Promise.resolve()
+                .then(() => check())
+                .then(
+                  (ok) => {
+                    if (pending !== current) return;
+                    if (ok === false) return discard();
+                    confirmPress(current);
+                  },
+                  () => {
+                    if (pending === current) discard();
+                  },
+                );
+              return;
+            }
+            if (current.stage === "confirm") {
+              warm = true;
+              armIdle();
+              settle(reply === true);
+            }
+          };
+          pending = current;
+          current.timer = setTimeout(
+            () => {
+              if (pending === current) discard();
+            },
+            warm ? timeout : startupTimeout,
+          );
+          signal?.addEventListener("abort", current.cancel, { once: true });
+          send(current, JSON.stringify(request) + "\n");
+        }),
+    );
+    queue = task.then(
+      () => {},
+      () => {},
+    );
+    return task;
+  }
+
+  return {
+    close() {
+      if (pending) discard();
+      else forget(true);
+    },
+    snapshot: (options) => run("snapshot", options),
+    matches: (options) => run("matches", options),
+    press: (options) => run("press", options),
+  };
+}
+
+module.exports = {
+  createAdapter,
+  createWorkerAdapter,
+  ...createWorkerAdapter(),
+};

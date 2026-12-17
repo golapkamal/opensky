@@ -7,6 +7,7 @@ const names = {
   trustedrouter: "TrustedRouter",
   vercel: "Vercel AI Gateway",
   deepseek: "DeepSeek",
+  nvidia: "NVIDIA NIM",
   custom: "OpenAI-compatible API",
   ollama: "Ollama",
   studio: "MonstarX Studio",
@@ -24,6 +25,8 @@ const descriptions = {
     "Gemini 4 Neon Fast uses Vercel’s higher-priced Fast tier. Vercel and the model provider receive prompts and screenshots on demand. Voice uses local Whisper.",
   deepseek:
     "DeepSeek receives prompts and screenshots on demand. Thinking is off for faster, steadier clicks. Voice uses local Whisper.",
+  nvidia:
+    "NVIDIA NIM hosted models receive prompts and screenshots on demand. Choose a vision-capable model for screen tasks. Voice uses local Whisper.",
   custom:
     "Choose a model that accepts images and tool calls. Your server receives prompts and screenshots on demand. Whisper keeps microphone audio on this computer.",
   openrouter:
@@ -51,7 +54,13 @@ const selected = () => $("provider").value;
 const modelId = () =>
   $("model").hidden ? $("modelList").value : $("model").value.trim();
 const chatWhisper = () => selected() === "chatgpt" && $("localVoice").checked;
-const gatewayProviders = ["trustedrouter", "vercel", "deepseek", "custom"];
+const gatewayProviders = [
+  "trustedrouter",
+  "vercel",
+  "deepseek",
+  "nvidia",
+  "custom",
+];
 const usesWhisper = () =>
   chatWhisper() ||
   ["studio", "ollama", ...gatewayProviders].includes(selected());
@@ -392,7 +401,9 @@ async function loadProvider(login = false, detect = false, refresh = false) {
               ? "sk-or-…"
               : id === "trustedrouter"
                 ? "sk-tr-v1-…"
-                : "sk-…";
+                : id === "nvidia"
+                  ? "nvapi-…"
+                  : "sk-…";
     $("remove").hidden = !cred.saved || !!cred.env;
   }
   if (prefs.liveModels[id]) {
@@ -436,13 +447,15 @@ async function loadProvider(login = false, detect = false, refresh = false) {
       warning(
         id === "deepseek"
           ? tr("Couldn’t load DeepSeek models. Check your key or refresh.")
-          : id === "trustedrouter"
-            ? tr(
-                "Couldn’t load the TrustedRouter catalog. Check the model ID or refresh.",
-              )
-            : tr(
-                "Couldn’t load the gateway catalog. Check the model ID or refresh.",
-              ),
+          : id === "nvidia"
+            ? tr("Couldn’t load NVIDIA NIM models. Check your key or refresh.")
+            : id === "trustedrouter"
+              ? tr(
+                  "Couldn’t load the TrustedRouter catalog. Check the model ID or refresh.",
+                )
+              : tr(
+                  "Couldn’t load the gateway catalog. Check the model ID or refresh.",
+                ),
       );
     }
     // Read the pick after loading so edits made during Refresh survive.

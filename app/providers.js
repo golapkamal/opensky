@@ -6,6 +6,7 @@ const names = {
   api: "OpenAI",
   vercel: "Vercel AI Gateway",
   deepseek: "DeepSeek",
+  nvidia: "NVIDIA NIM",
   custom: "OpenAI-compatible API",
   openrouter: "OpenRouter",
   trustedrouter: "TrustedRouter",
@@ -16,6 +17,7 @@ const slots = {
   api: "secret",
   vercel: "gatewaySecret",
   deepseek: "deepseekSecret",
+  nvidia: "nvidiaSecret",
   custom: "customSecret",
   openrouter: "routerSecret",
   trustedrouter: "trustedRouterSecret",
@@ -26,6 +28,7 @@ const variables = {
   api: "OPENAI_API_KEY",
   vercel: "AI_GATEWAY_API_KEY",
   deepseek: "DEEPSEEK_API_KEY",
+  nvidia: "NVIDIA_API_KEY",
   custom: "OPENSKY_CUSTOM_API_KEY",
   openrouter: "OPENROUTER_API_KEY",
   trustedrouter: "TRUSTEDROUTER_API_KEY",
@@ -55,6 +58,7 @@ const defaults = {
   api: "gpt-realtime-2.1",
   vercel: "google/gemini-4-neon-fast",
   deepseek: "deepseek-flash",
+  nvidia: "",
   custom: "",
   openrouter: "google/gemini-4-neon",
   trustedrouter: "anthropic/claude-haiku-5.5",
@@ -75,6 +79,7 @@ function availableKey(config, env = process.env) {
     "vercel",
     "deepseek",
     "trustedrouter",
+    "nvidia",
   ].find((id) => env[variables[id]] || config[slots[id]]);
 }
 function modelSettings(config, env = process.env) {
@@ -204,12 +209,12 @@ function saveConfig(config, prefs, storage, env = process.env) {
       if (id === "vercel" && /^(sk-|AIza|AQ\.|vcp_)/.test(key))
         throw Error("Use a Vercel AI Gateway API key.");
       if (
-        ["api", "deepseek", "trustedrouter"].includes(id) &&
+        ["api", "deepseek", "trustedrouter", "nvidia"].includes(id) &&
         key.startsWith("sk-or-")
       )
         throw Error("Choose OpenRouter for this key.");
       if (
-        ["deepseek", "trustedrouter"].includes(id) &&
+        ["deepseek", "trustedrouter", "nvidia"].includes(id) &&
         key.startsWith("sk-proj-")
       )
         throw Error("Choose OpenAI API · Realtime for this key.");
@@ -218,10 +223,13 @@ function saveConfig(config, prefs, storage, env = process.env) {
       if (id === "gemini" && key.startsWith("sk-"))
         throw Error("Use a Gemini API key from Google AI Studio.");
       if (
-        ["api", "deepseek", "trustedrouter"].includes(id) &&
+        ["api", "deepseek", "trustedrouter", "nvidia"].includes(id) &&
         /^(AIza|AQ\.)/.test(key)
       )
         throw Error("Choose Gemini Live · Google for this key.");
+      // NVIDIA keys issued by build.nvidia.com start with nvapi-.
+      if (id === "nvidia" && !/^nvapi-[A-Za-z0-9_-]{8,}$/.test(key))
+        throw Error("Use an NVIDIA NIM API key beginning with nvapi-.");
       if (
         !storage.isEncryptionAvailable() ||
         (typeof storage.getSelectedStorageBackend === "function" &&
@@ -238,6 +246,13 @@ function saveConfig(config, prefs, storage, env = process.env) {
     if (id !== "custom" && !env[variables[id]] && !next[slot] && !remove)
       throw Error("Enter your " + names[id] + " API key.");
     if (remove && !key) next.autoListen = false;
+    const previous = config[slot];
+    if (
+      previous &&
+      previous !== next[slot] &&
+      typeof storage.remove === "function"
+    )
+      storage.remove(previous);
   }
   return next;
 }

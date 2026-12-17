@@ -101,7 +101,28 @@ function appendTool(call, part) {
   if (part.extra_content != null) call.extra_content = part.extra_content;
 }
 
-async function readMessage(response, signal, onText, label = "the model") {
+function sanitizeUsage(value) {
+  if (!object(value)) return null;
+  const usage = {};
+  for (const key of [
+    "prompt_tokens",
+    "completion_tokens",
+    "total_tokens",
+    "prompt_tokens_details",
+  ]) {
+    if (typeof value[key] === "number" && Number.isFinite(value[key]))
+      usage[key] = value[key];
+  }
+  return Object.keys(usage).length ? usage : null;
+}
+
+async function readMessage(
+  response,
+  signal,
+  onText,
+  label = "the model",
+  onUsage,
+) {
   const type = response.headers?.get?.("content-type") ?? "";
   if (!/^\s*text\/event-stream\s*(?:;|$)/i.test(type)) {
     signal?.throwIfAborted();
@@ -113,6 +134,8 @@ async function readMessage(response, signal, onText, label = "the model") {
       throw Error("Invalid response from " + label + ".");
     }
     signal?.throwIfAborted();
+    const usage = sanitizeUsage(result?.usage);
+    if (usage) onUsage?.(usage);
     const choice = result?.choices?.[0];
     const message = choice?.message;
     if (!message) return message;
@@ -145,6 +168,8 @@ async function readMessage(response, signal, onText, label = "the model") {
     if (chunk?.error != null || chunk?.type === "error")
       throw Error("The model stream failed.");
     if (!Array.isArray(chunk?.choices)) invalid();
+    const usage = sanitizeUsage(chunk.usage);
+    if (usage) onUsage?.(usage);
     if (!chunk.choices.length) continue; // usage only
     if (chunk.id != null) {
       generation ??= chunk.id;

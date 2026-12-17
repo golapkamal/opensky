@@ -1,9 +1,9 @@
 {
   "name": "opensky",
-  "productName": "Opensky",
+  "productName": "Opensky X",
   "version": "0.8.0",
   "private": true,
-  "description": "Control your desktop by voice or text",
+  "description": "Opensky X - a faster, modular AI desktop assistant for Windows",
   "author": "Saad Kamal and Opensky contributors",
   "main": "app/main.js",
   "scripts": {
@@ -13,6 +13,8 @@
     "pack": "electron-builder --dir",
     "dist": "electron-builder",
     "smoke": "node scripts/start.js scripts/smoke.js",
+    "smoke:studio": "node scripts/start.js scripts/smoke-studio.js",
+    "benchmark": "node scripts/benchmark.js",
     "check": "prettier --check app scripts test package.json && node --test",
     "audit:deps": "node scripts/check-dependencies.js && npm audit --include=dev --include=optional --include=peer --audit-level=moderate && npm audit signatures",
     "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='Opensky-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
@@ -30,7 +32,7 @@
     "costs": "node scripts/costs.js"
   },
   "build": {
-    "appId": "app.opensky.desktop",
+    "appId": "app.opensky.x.desktop",
     "files": [
       "app/**",
       "assets/**",
@@ -111,19 +113,16 @@
         "assets/icon.png"
       ]
     },
-    "artifactName": "Opensky-${version}-${os}-${arch}.${ext}",
+    "artifactName": "Opensky-X-${version}-${os}-${arch}.${ext}",
     "extraResources": [
       "LICENSE"
     ],
     "compression": "normal",
-    "toolsets": {
-      "nsis": "1.2.1"
-    },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
       "packElevateHelper": false,
-      "artifactName": "Opensky-${version}-win-${arch}-Setup.exe"
+      "artifactName": "Opensky-X-${version}-win-${arch}-Setup.exe"
     }
   },
   "devDependencies": {

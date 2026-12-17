@@ -19,6 +19,7 @@ const {
 } = require("electron");
 // The request must survive failed session detection. Exit before registering
 // provider handlers or loading saved auto-listen preferences on any fallback.
+const studioFlag = process.argv.includes("--studio");
 const waylandOnly = process.env.OPENSKY_WAYLAND_LOCAL === "1";
 const linux = process.platform === "linux";
 const driver = linux ? require("./linux").linux() : require("./native");
@@ -79,7 +80,26 @@ const { Numbers, numberCommand } = require("./controls/numbers");
 const { platformAccess } = require("./controls/platform");
 const { pointTarget } = require("./controls/map");
 const { closeLabelWorker } = require("./pointing");
-const { isWorkflow, managesWorkflows, workflow } = require("./workflows");
+const {
+  isWorkflow,
+  managesWorkflows,
+  workflow,
+  listWorkflows,
+  saveWorkflow,
+  removeWorkflow,
+} = require("./workflows");
+const workflowHistory = require("./workflow-history");
+const { CredentialStore } = require("./credential-store");
+const { Nvidia, nvidiaModels, nvidiaCapabilities } = require("./nvidia");
+const { MemoryStore } = require("./memory-store");
+const { TaskEngine } = require("./task-engine");
+const fileScope = require("./file-scope");
+const {
+  normalizeShortcut,
+  registerToggle,
+  formatShortcut,
+} = require("./shortcut");
+const providerRegistry = require("./provider-registry");
 const {
   approve,
   patchMatches,
@@ -144,6 +164,7 @@ async function account(login) {
     if (auth === client) auth = null;
   }
 }
+const credentialStore = new CredentialStore({ safeStorage });
 const localOnlyMessage = "Try scroll, screenshot, open or label.";
 function setupHandler(name, fn) {
   if (!waylandOnly) ipcMain.handle(name, fn);
@@ -166,7 +187,13 @@ const mac = process.platform === "darwin";
 let bar,
   overlay,
   tray,
+  studio,
   live,
+  memory,
+  tasks,
+  quitting = false,
+  toggleBar,
+  shortcutAccelerator = "",
   voice = false,
   busy = false,
   epoch = 0,
@@ -181,8 +208,14 @@ let config = {},
   shortcut,
   barReady = false,
   startedAtLogin = false;
-const ui = (name, data) =>
-  bar && !bar.isDestroyed() && bar.webContents.send("ui", name, data);
+const studioSend = (name, data) => {
+  if (studio && !studio.isDestroyed()) studio.webContents.send(name, data);
+};
+const ui = (name, data) => {
+  if (bar && !bar.isDestroyed()) bar.webContents.send("ui", name, data);
+  if (studio && !studio.isDestroyed())
+    studio.webContents.send("ui", name, data);
+};
 const status = (text) => ui("status", text);
 const primary = () => screen.getPrimaryDisplay();
 // On GNOME the person picks which display to share.
@@ -192,7 +225,8 @@ const shared = () => {
   if (!display) throw Error("Can't verify the display selected in GNOME.");
   return display;
 };
-const apiKey = () => readKey(provider(), config, safeStorage, providerEnv);
+const apiKey = () =>
+  readKey(provider(), config, credentialStore.storage, providerEnv);
 const guard = new Guard({
   access: platformAccess(),
   bounds: () => {
@@ -315,6 +349,535 @@ setupHandler("automaticUpdates", (_, enabled) => {
   config = next;
   updates.schedule(next.automaticUpdates);
 });
+function storeConfig(next) {
+  fs.writeFileSync(configPath, JSON.stringify(next), { mode: 0o600 });
+  config = next;
+}
+function recordMessage(role, content, providerId) {
+  try {
+    memory?.appendMessage(role, content, { provider: providerId });
+  } catch {
+    // Memory is optional; a storage error must never break the conversation.
+  }
+}
+function applyToggleShortcut(preferred, toggle = toggleBar) {
+  if (driver.gnome || waylandOnly) {
+    shortcut = tr("Tray only");
+    shortcutAccelerator = "";
+    return shortcut;
+  }
+  if (shortcutAccelerator) {
+    try {
+      globalShortcut.unregister(shortcutAccelerator);
+    } catch {
+      // The old accelerator may already be gone.
+    }
+    shortcutAccelerator = "";
+  }
+  if (!toggle) return shortcut;
+  const result = registerToggle(globalShortcut, preferred, toggle);
+  shortcutAccelerator = result.accelerator;
+  shortcut = formatShortcut(result.accelerator) || tr("Tray only");
+  return shortcut;
+}
+function studioState() {
+  const base = settings();
+  const providers = providerRegistry.listProviders().map((entry) => ({
+    ...entry,
+    capabilities: providerRegistry.capabilitiesFor(
+      entry.id,
+      base.models?.[entry.requestProvider] || "",
+    ),
+  }));
+  return {
+    ...base,
+    appName: "Opensky X",
+    app: {
+      name: "Opensky X",
+      version: app.getVersion(),
+      dataDir: app.getPath("userData"),
+      platform: process.platform,
+    },
+    providers,
+    tasks: tasks?.list() ?? [],
+    workflows: listWorkflows(app.getPath("userData")),
+    workflowHistory: workflowHistory.list(app.getPath("userData")),
+    files: Array.isArray(config.fileRoots) ? config.fileRoots : [],
+    facts: memory?.listFacts() ?? [],
+    history: memory?.searchHistory("", { limit: 100 }) ?? [],
+  };
+}
+function savedProviderKey(id) {
+  const entry = providerRegistry.providerEntry(id);
+  return readKey(
+    entry.requestProvider || entry.id,
+    config,
+    credentialStore.storage,
+    providerEnv,
+  );
+}
+function saveProviderFromStudio(input) {
+  if (!input || typeof input !== "object")
+    throw Error("Missing provider settings.");
+  const entry = providerRegistry.providerEntry(input.provider);
+  const id = entry.provider || entry.id;
+  const full = {
+    provider: id,
+    model: typeof input.model === "string" ? input.model.trim() : "",
+    key: typeof input.key === "string" ? input.key.trim() : "",
+    remove: input.remove === true,
+    baseUrl: id === "custom" ? input.baseUrl : undefined,
+    language: config.language,
+    speed: config.speed,
+    localVoice: config.localVoice,
+    preferences:
+      typeof config.preferences === "string" ? config.preferences : "",
+    slow: config.slow,
+    reviewMode: config.reviewMode || "all",
+    shareControls: config.shareControls,
+    autoListen: config.autoListen,
+  };
+  const next = saveConfig(config, full, credentialStore.storage, providerEnv);
+  storeConfig(next);
+  stop();
+  return studioState();
+}
+function updateAssistantSettings(patch) {
+  if (!patch || typeof patch !== "object" || Array.isArray(patch))
+    throw Error("Missing settings.");
+  const next = { ...config };
+  if ("theme" in patch) {
+    if (!["system", "light", "dark"].includes(patch.theme))
+      throw Error("Unknown theme.");
+    next.theme = patch.theme;
+  }
+  if ("minimizeToTray" in patch) {
+    if (typeof patch.minimizeToTray !== "boolean")
+      throw Error("Choose on or off.");
+    next.minimizeToTray = patch.minimizeToTray;
+  }
+  if ("reviewMode" in patch) {
+    if (!["all", "clicks", "never"].includes(patch.reviewMode))
+      throw Error("Unknown approval mode.");
+    next.reviewMode = patch.reviewMode;
+  }
+  if ("slow" in patch) next.slow = patch.slow === true;
+  if ("pointerMode" in patch) {
+    const mode = pointerMode(patch.pointerMode);
+    if (mode !== patch.pointerMode) throw Error("Unknown pointer tolerance.");
+    next.pointerMode = mode;
+  }
+  if ("preferences" in patch) {
+    if (
+      typeof patch.preferences !== "string" ||
+      patch.preferences.length > 3000
+    )
+      throw Error("Keep preferences under 3000 characters.");
+    next.preferences = patch.preferences;
+  }
+  let shortcutChange;
+  if ("toggleShortcut" in patch) {
+    shortcutChange = normalizeShortcut(patch.toggleShortcut);
+    next.toggleShortcut = shortcutChange;
+  }
+  storeConfig(next);
+  if (shortcutChange) applyToggleShortcut(shortcutChange);
+  return settings();
+}
+function memoryView() {
+  return {
+    preferences: memory.preferences(),
+    facts: memory.listFacts(),
+    history: memory.searchHistory("", { limit: 100 }),
+  };
+}
+function updateMemorySettings(patch) {
+  if (!patch || typeof patch !== "object" || Array.isArray(patch))
+    throw Error("Missing memory settings.");
+  const result = memory.configure({
+    enabled:
+      patch.enabled === true
+        ? true
+        : patch.enabled === false
+          ? false
+          : undefined,
+    historyEnabled:
+      patch.historyEnabled === true
+        ? true
+        : patch.historyEnabled === false
+          ? false
+          : undefined,
+  });
+  storeConfig({
+    ...config,
+    memoryEnabled: memory.state.enabled,
+    historyEnabled: memory.state.historyEnabled,
+  });
+  return result;
+}
+async function addFileRoot() {
+  const result = await dialog.showOpenDialog(
+    studio && !studio.isDestroyed() && studio.isVisible() ? studio : undefined,
+    {
+      title: "Allow a folder for file search",
+      properties: ["openDirectory", "createDirectory"],
+      buttonLabel: "Allow this folder",
+    },
+  );
+  if (result.canceled || !result.filePaths?.length)
+    return Array.isArray(config.fileRoots) ? config.fileRoots : [];
+  const root = fileScope.normalizeRoot(result.filePaths[0]);
+  const roots = Array.isArray(config.fileRoots) ? [...config.fileRoots] : [];
+  if (!roots.some((r) => r.toLowerCase() === root.toLowerCase())) {
+    if (roots.length >= 20)
+      throw Error("Remove an allowed folder before adding another.");
+    roots.push(root);
+    storeConfig({ ...config, fileRoots: roots });
+  }
+  return roots;
+}
+function removeFileRoot(root) {
+  const roots = (
+    Array.isArray(config.fileRoots) ? config.fileRoots : []
+  ).filter((r) => r !== root);
+  storeConfig({ ...config, fileRoots: roots });
+  return roots;
+}
+async function performWorkflowInput(input, voice = false) {
+  const startedAt = Date.now();
+  const directory = app.getPath("userData");
+  const match =
+    /^(?:run\s+)?workflow\s+([a-z][a-z0-9 -]*?)(?:\s+with\s+|$)/i.exec(
+      input.trim(),
+    );
+  const name = (match?.[1] || "workflow")
+    .trim()
+    .replace(/\s+/g, "-")
+    .toLowerCase();
+  const record = (status, result) => {
+    try {
+      workflowHistory.record(directory, {
+        name,
+        status,
+        result,
+        startedAt,
+      });
+    } catch {
+      // History is informational.
+    }
+  };
+  try {
+    const result = await workflow(input, {
+      directory,
+      voice,
+      guard,
+      run: (steps, resolveStep) => {
+        if (steps.every((step) => step.action === "label")) return act(steps);
+        return runBatch(steps, false, resolveStep);
+      },
+    });
+    record("completed", result);
+    return result;
+  } catch (error) {
+    record("failed", error.message);
+    throw error;
+  }
+}
+function runWorkflow(input, voice) {
+  shortcuts.reset();
+  numbers.clear();
+  return performWorkflowInput(input, voice).catch((error) => error.message);
+}
+function workflowRunText(name, inputs) {
+  if (!/^[a-z][a-z0-9-]{0,47}$/.test(String(name || "")))
+    throw Error("Choose a saved workflow.");
+  return (
+    "run workflow " +
+    name +
+    (inputs !== undefined && inputs !== null && inputs !== ""
+      ? " with " +
+        (typeof inputs === "string" ? inputs : JSON.stringify(inputs))
+      : "")
+  );
+}
+async function runTaskStep(step, { signal }) {
+  const aborted = () => {
+    if (signal?.aborted) {
+      const error = Error("Cancelled");
+      error.name = "AbortError";
+      throw error;
+    }
+  };
+  aborted();
+  const payload =
+    step.payload && typeof step.payload === "object" ? step.payload : {};
+  if (step.type === "wait") {
+    const ms = Math.min(60000, Math.max(50, Number(payload.ms) || 500));
+    try {
+      await delay(ms, undefined, { signal });
+    } catch {
+      aborted();
+      throw Error("Wait failed.");
+    }
+    return { ok: true, output: "Waited " + ms + " ms" };
+  }
+  if (step.type === "note") {
+    const text =
+      typeof payload.text === "string" ? payload.text.trim().slice(0, 600) : "";
+    return { ok: true, output: text || step.title };
+  }
+  if (step.type === "file-search") {
+    const found = fileScope.searchFiles(config.fileRoots || [], payload.query, {
+      limit: 10,
+    });
+    aborted();
+    return {
+      ok: true,
+      output: found.length
+        ? found
+            .map(
+              (r) =>
+                r.relative + (r.match === "content" ? " (content match)" : ""),
+            )
+            .join("\n")
+        : "No matching files.",
+    };
+  }
+  if (step.type === "file-read") {
+    const result = fileScope.readText(config.fileRoots || [], payload.path);
+    aborted();
+    const expected =
+      typeof payload.contains === "string" ? payload.contains : "";
+    const verified = !expected || result.content.includes(expected);
+    return {
+      ok: verified,
+      verified,
+      output: result.name + " — " + result.content.slice(0, 1200),
+      error: verified ? "" : "Expected text was not found in the file.",
+    };
+  }
+  if (step.type === "workflow") {
+    const result = await performWorkflowInput(
+      workflowRunText(payload.name, payload.inputs),
+      false,
+    );
+    aborted();
+    if (typeof result === "string" && /workflow paused/i.test(result))
+      return {
+        ok: false,
+        verified: false,
+        output: result,
+        error: result,
+      };
+    return { ok: true, output: result };
+  }
+  throw Error("Unsupported task step type: " + String(step.type).slice(0, 40));
+}
+function showStudio(section) {
+  if (!studio || studio.isDestroyed()) {
+    studio = new BrowserWindow({
+      width: 1180,
+      height: 780,
+      minWidth: 900,
+      minHeight: 600,
+      show: false,
+      title: "Opensky X Studio",
+      backgroundColor: "#0f1115",
+      icon: path.join(__dirname, "../assets/icon.png"),
+      webPreferences: {
+        preload: path.join(__dirname, "studio-preload.js"),
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+        spellcheck: false,
+      },
+    });
+    studio.setMenuBarVisibility(false);
+    studio.webContents.setWindowOpenHandler(({ url }) => {
+      if (/^https:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
+      return { action: "deny" };
+    });
+    studio.webContents.on("will-navigate", (event, url) => {
+      event.preventDefault();
+      if (/^https:\/\//i.test(url)) shell.openExternal(url).catch(() => {});
+    });
+    studio.once("ready-to-show", () => {
+      studio?.show();
+      if (section) studioSend("studio:section", section);
+    });
+    studio.on("close", (event) => {
+      if (!quitting && config.minimizeToTray !== false) {
+        event.preventDefault();
+        studio.hide();
+      }
+    });
+    studio.on("closed", () => {
+      studio = null;
+    });
+    studio.loadFile(path.join(__dirname, "studio.html"));
+  } else {
+    studio.show();
+    studio.focus();
+    if (section) studioSend("studio:section", section);
+  }
+}
+setupHandler("studioOpen", (_, section) => {
+  showStudio(typeof section === "string" ? section : undefined);
+  return true;
+});
+setupHandler("studioState", () => studioState());
+setupHandler("studioPreview", async () => media("frame"));
+setupHandler("studioStop", () => {
+  stop("Stopped.");
+  return true;
+});
+setupHandler("studioShowBar", () => {
+  show();
+  return true;
+});
+setupHandler("assistantAsk", async (_, text) => {
+  if (waylandOnly) throw Error(tr(localOnlyMessage));
+  if (typeof text !== "string" || !text.trim()) throw Error("Enter a message.");
+  if (text.length > 8000)
+    throw Error("Keep the message under 8000 characters.");
+  if (!configured())
+    throw Error("Choose a provider and save a connection before asking.");
+  const input = text.trim();
+  if (live) live.interrupt();
+  else cancel();
+  watchEscape();
+  clearTimeout(idleTimer);
+  busy = true;
+  ui("busy", true);
+  const token = epoch;
+  recordMessage("user", input, provider());
+  try {
+    const client = connect();
+    await client.ask(input).catch((error) => {
+      if (token === epoch) client.fail(error.message);
+    });
+    return { ok: token === epoch };
+  } catch (error) {
+    if (token === epoch) stop(error.message);
+    throw error;
+  }
+});
+setupHandler("providerSave", (_, input) => saveProviderFromStudio(input));
+setupHandler("providerModels", async (_, input) => {
+  if (!input || typeof input !== "object") throw Error("Missing provider.");
+  const entry = providerRegistry.providerEntry(input.provider);
+  const normalize = (list) =>
+    (Array.isArray(list) ? list : [])
+      .map((m) => (typeof m === "string" ? { id: m } : m))
+      .filter((m) => m && typeof m.id === "string")
+      .map(({ id, audio }) => ({ id, ...(audio ? { audio: true } : {}) }));
+  if (entry.id === "ollama")
+    return normalize((await discover("ollama")).models);
+  if (entry.id === "chatgpt") return normalize(await account(false));
+  if (entry.id === "openrouter") return normalize(await catalog());
+  if (entry.id === "trustedrouter")
+    return normalize(await trustedRouterModels());
+  if (entry.id === "vercel") return normalize(await gatewayModels());
+  if (entry.id === "api")
+    return [
+      { id: "gpt-realtime-2.1", audio: true },
+      { id: "gpt-realtime", audio: true },
+    ];
+  const key =
+    typeof input.key === "string" && input.key.trim()
+      ? input.key.trim()
+      : savedProviderKey(entry.id);
+  return providerRegistry.discoverFor(entry.id, {
+    key,
+    baseUrl: input.baseUrl,
+  });
+});
+setupHandler("providerTest", async (_, input) => {
+  if (!input || typeof input !== "object") throw Error("Missing provider.");
+  const entry = providerRegistry.providerEntry(input.provider);
+  const key =
+    typeof input.key === "string" && input.key.trim()
+      ? input.key.trim()
+      : savedProviderKey(entry.id);
+  return providerRegistry.testFor(entry.id, {
+    key,
+    model: typeof input.model === "string" ? input.model.trim() : "",
+    baseUrl: input.baseUrl,
+  });
+});
+setupHandler("providerHelp", (_, id) => {
+  const entry = providerRegistry.providerEntry(id);
+  if (!/^https:\/\//i.test(entry.keyHelpUrl || ""))
+    throw Error("No key page for this provider.");
+  return shell.openExternal(entry.keyHelpUrl);
+});
+setupHandler("memoryGet", () => memoryView());
+setupHandler("memoryConfigure", (_, patch) => updateMemorySettings(patch));
+setupHandler("memoryAddFact", (_, text) => memory.addFact(text));
+setupHandler("memoryUpdateFact", (_, id, text) => memory.updateFact(id, text));
+setupHandler("memoryDeleteFact", (_, id) => memory.deleteFact(id));
+setupHandler("memoryClearFacts", () => memory.clearFacts());
+setupHandler("memorySearchHistory", (_, query) =>
+  memory.searchHistory(query, { limit: 100 }),
+);
+setupHandler("memoryDeleteMessage", (_, id) => memory.deleteMessage(id));
+setupHandler("memoryClearHistory", () => memory.clearHistory());
+setupHandler("filesRoots", () =>
+  Array.isArray(config.fileRoots) ? config.fileRoots : [],
+);
+setupHandler("filesAddRoot", () => addFileRoot());
+setupHandler("filesRemoveRoot", (_, root) => removeFileRoot(root));
+setupHandler("filesSearch", (_, query) =>
+  fileScope.searchFiles(config.fileRoots || [], query, { limit: 30 }),
+);
+setupHandler("filesRead", (_, file) =>
+  fileScope.readText(config.fileRoots || [], file),
+);
+setupHandler("tasksList", () => tasks.list());
+setupHandler("tasksCreate", (_, input) => tasks.create(input));
+setupHandler("tasksRun", (_, id) => {
+  tasks.run(id).catch(() => {});
+  return tasks.get(id);
+});
+setupHandler("tasksResume", (_, id) => {
+  tasks.resume(id).catch(() => {});
+  return tasks.get(id);
+});
+setupHandler("tasksCancel", (_, id) => tasks.cancel(id));
+setupHandler("tasksDelete", (_, id) => tasks.delete(id));
+setupHandler("workflowsList", () => listWorkflows(app.getPath("userData")));
+setupHandler("workflowsSave", (_, input) => {
+  if (!input || typeof input !== "object") throw Error("Missing workflow.");
+  let lines = input.lines;
+  if (typeof lines === "string") {
+    try {
+      lines = JSON.parse(lines);
+    } catch {
+      throw Error("Check the workflow JSON.");
+    }
+  }
+  return saveWorkflow(
+    app.getPath("userData"),
+    input.name,
+    lines,
+    input.overwrite === true,
+  );
+});
+setupHandler("workflowsDelete", (_, name) =>
+  removeWorkflow(app.getPath("userData"), name),
+);
+setupHandler("workflowsRun", (_, input) => {
+  if (!input || typeof input !== "object") throw Error("Missing workflow.");
+  return performWorkflowInput(workflowRunText(input.name, input.inputs), false);
+});
+setupHandler("workflowsHistory", () =>
+  workflowHistory.list(app.getPath("userData")),
+);
+setupHandler("workflowsHistoryClear", () =>
+  workflowHistory.clear(app.getPath("userData")),
+);
+setupHandler("settingsUpdate", (_, patch) => updateAssistantSettings(patch));
+
 function settings() {
   if (waylandOnly)
     return {
@@ -346,6 +909,20 @@ function settings() {
     pointerMode: pointerMode(config.pointerMode),
     speed: config.speed || "",
     shortcut,
+    shortcutAccelerator,
+    credentialBackend: credentialStore.backend,
+    memory: memory?.preferences() ?? {
+      enabled: false,
+      historyEnabled: false,
+      facts: 0,
+      history: 0,
+    },
+    fileRoots: Array.isArray(config.fileRoots) ? config.fileRoots : [],
+    minimizeToTray: config.minimizeToTray !== false,
+    theme: ["system", "light", "dark"].includes(config.theme)
+      ? config.theme
+      : "system",
+    toggleShortcut: config.toggleShortcut || "",
     startAtLogin: loginStatus.enabled,
     startAtLoginAvailable: loginStatus.available,
     startAtLoginError: loginStatus.error,
@@ -363,8 +940,14 @@ setupHandler("gatewayModels", async (_, id) => {
   const list = {
     trustedrouter: trustedRouterModels,
     vercel: gatewayModels,
+    nvidia: async () =>
+      nvidiaModels(
+        readKey("nvidia", config, credentialStore.storage, providerEnv),
+      ),
     deepseek: async () =>
-      deepseekModels(readKey("deepseek", config, safeStorage, providerEnv)),
+      deepseekModels(
+        readKey("deepseek", config, credentialStore.storage, providerEnv),
+      ),
   }[id];
   const [models, speech] = await Promise.all([
     list ? list().catch(() => []) : [],
@@ -968,6 +1551,8 @@ function connect() {
     throw Error(tr("Add your Vercel AI Gateway API key in Settings."));
   if (mode === "deepseek" && !key)
     throw Error(tr("Add your DeepSeek API key in Settings."));
+  if (mode === "nvidia" && !key)
+    throw Error(tr("Add your NVIDIA NIM API key in Studio or Settings."));
   if (mode === "openrouter" && !key)
     throw Error(tr("Add your OpenRouter API key in Settings."));
   if (mode === "trustedrouter" && !key)
@@ -988,6 +1573,7 @@ function connect() {
     trustedrouter: TrustedRouter,
     vercel: Vercel,
     deepseek: DeepSeek,
+    nvidia: Nvidia,
     custom: CustomGateway,
   }[mode];
   let settled;
@@ -1008,7 +1594,11 @@ function connect() {
     audioEnabled: !!config.routerAudio,
     localVoice: mode === "chatgpt" && !!config.localVoice,
     language: languageCode(config.language),
-    preferences: [languageInstructions(config.language), config.preferences]
+    preferences: [
+      languageInstructions(config.language),
+      config.preferences,
+      memory?.factsPrompt(),
+    ]
       .filter(Boolean)
       .join("\n"),
     cancel,
@@ -1026,7 +1616,13 @@ function connect() {
     },
     act: (steps, localOnly) =>
       act(steps, !!localOnly && !steps.some((s) => needsReview(s))),
-    done: finish,
+    usage: (value) =>
+      studioSend("assistant:usage", { provider: mode, ...value }),
+    done: (message) => {
+      recordMessage("assistant", message, mode);
+      finish(message);
+      studioSend("assistant:answer", { role: "assistant", content: message });
+    },
     preview: () => visibility?.restore(),
     error: (message) => {
       stop(message);
@@ -1091,9 +1687,11 @@ setupHandler("getKey", (_, id) => {
     return shell.openExternal("https://trustedrouter.com/console/api-keys");
   if (id === "api")
     return shell.openExternal("https://platform.openai.com/api-keys");
+  if (id === "nvidia")
+    return shell.openExternal("https://build.nvidia.com/settings/api-keys");
 });
 setupHandler("save", (_, prefs) => {
-  const next = saveConfig(config, prefs, safeStorage, providerEnv);
+  const next = saveConfig(config, prefs, credentialStore.storage, providerEnv);
   if (prefs.provider === "openrouter") {
     const entry = routerList?.find((m) => m.id === prefs.model);
     next.routerAudio = entry?.audio ?? prefs.model === defaults.openrouter;
@@ -1145,6 +1743,7 @@ ipcMain.handle("voice", async (_, automatic = false) => {
       "trustedrouter",
       "vercel",
       "deepseek",
+      "nvidia",
       "custom",
     ].includes(provider()) ||
       (provider() === "chatgpt" && config.localVoice)) &&
@@ -1262,22 +1861,6 @@ ipcMain.on("warm", () => {
     if (/Codex CLI/.test(e.message)) ui("reconnect");
   }
 });
-function runWorkflow(input, voice) {
-  shortcuts.reset();
-  numbers.clear();
-  return workflow(input, {
-    directory: app.getPath("userData"),
-    voice,
-    guard,
-    run: (steps, resolveStep) => {
-      // The bar can retain focus on Windows when no other window is open.
-      // Pure labels use the same validated path as a direct overlay command.
-      // Even one non-label step requires takeover checks from the start.
-      if (steps.every((step) => step.action === "label")) return act(steps);
-      return runBatch(steps, false, resolveStep);
-    },
-  }).catch((error) => error.message);
-}
 // Only direct bar submissions can run these commands. Never fall through
 // to model requests, numbered controls or the normal desktop driver.
 async function waylandCommand(event, input) {
@@ -1400,6 +1983,7 @@ ipcMain.on("command", async (event, input) => {
         return;
       }
       const client = connect();
+      recordMessage("user", input, provider());
       const request = client.ask(input);
       // Realtime starts its own epoch synchronously inside ask().
       const requestEpoch = epoch;
@@ -1438,6 +2022,7 @@ function windowFor(file, options) {
 function cleanup() {
   numbers.clear();
   guard.reset();
+  guard.access?.close?.();
   epoch++;
   disarm();
   stopActiveWatch?.();
@@ -1495,6 +2080,18 @@ else
       } catch {
         console.warn("Could not read preferences. Using defaults.");
       }
+    }
+    if (!waylandOnly) {
+      memory = new MemoryStore({
+        directory: app.getPath("userData"),
+        enabled: config.memoryEnabled === true,
+        historyEnabled: config.historyEnabled === true,
+      });
+      tasks = new TaskEngine({
+        directory: app.getPath("userData"),
+        executor: runTaskStep,
+        onChange: (task) => studioSend("studio:task", task),
+      });
     }
     session.defaultSession.setDisplayMediaRequestHandler(
       async (req, callback) => {
@@ -1555,14 +2152,8 @@ else
     };
     // XWayland only sees keys while one of its own windows has focus, so a
     // shortcut registered here would look set up and then do nothing.
-    shortcut =
-      driver.gnome || waylandOnly
-        ? tr("Tray only")
-        : globalShortcut.register("Control+Space", toggle)
-          ? "Ctrl + Space"
-          : globalShortcut.register("Alt+Space", toggle)
-            ? "Alt + Space"
-            : tr("Tray only");
+    toggleBar = toggle;
+    applyToggleShortcut(config.toggleShortcut, toggle);
     tray = new Tray(
       nativeImage
         .createFromPath(path.join(__dirname, "../assets/tray.png"))
@@ -1571,6 +2162,11 @@ else
     tray.setToolTip("Opensky");
     tray.setContextMenu(
       Menu.buildFromTemplate([
+        {
+          label: tr("Open Opensky X Studio"),
+          visible: !waylandOnly,
+          click: () => showStudio(),
+        },
         { label: tr("Show Opensky"), click: show },
         { label: tr("Stop"), click: () => stop() },
         {
@@ -1583,6 +2179,7 @@ else
       ]),
     );
     tray.on("click", show);
+    tray.on("double-click", () => showStudio());
     if (!waylandOnly) updates.schedule(config.automaticUpdates);
     // macOS activates the app on its first launch. That must not reveal a
     // login start; a later Dock click still opens the bar.
@@ -1596,8 +2193,10 @@ else
       } else if (
         !argv.includes(LOGIN_FLAG) &&
         Boolean(data?.waylandOnly) === waylandOnly
-      )
-        show();
+      ) {
+        if (argv.includes("--studio") && !waylandOnly) showStudio();
+        else show();
+      }
     });
     function displayChanged() {
       if (bar.isDestroyed()) return;
@@ -1612,12 +2211,17 @@ else
     bar.once("ready-to-show", () => {
       barReady = true;
       if (!startedAtLogin) visibility.showOnReady(show, voice);
+      if (studioFlag && !waylandOnly) showStudio();
     });
     bar.on("closed", () => {
       cleanup();
       app.quit();
     });
   });
+app.on("before-quit", () => {
+  quitting = true;
+  for (const id of [...(tasks?.running.keys() ?? [])]) tasks.cancel(id);
+});
 app.on("will-quit", () => {
   cleanup();
   globalShortcut.unregisterAll();

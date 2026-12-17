@@ -1,0 +1,43 @@
+{
+  "generatedAt": "2026-12-16T23:13:03.231Z",
+  "platform": "win32 node v24.21.0",
+  "cpus": 16,
+  "baseline": "C:\\Users\\sbdhk\\Downloads\\BETTER\\opensky-baseline",
+  "uia": {
+    "originalOneShot": {
+      "samples": 8,
+      "minMs": 1510.7,
+      "medianMs": 1584.2,
+      "p95Ms": 1864,
+      "maxMs": 1864,
+      "returnedSnapshots": "7/8",
+      "helperStarts": 8,
+      "note": "Every call spawns PowerShell and compiles the UIA helper; 1.85 s call timeout."
+    },
+    "upgradedPersistent": {
+      "coldStart": {
+        "ms": 1525.9,
+        "returnedSnapshot": true
+      },
+      "warm": {
+        "samples": 8,
+        "minMs": 68.9,
+        "medianMs": 78,
+        "p95Ms": 94.5,
+        "maxMs": 94.5
+      },
+      "warmReturnedSnapshots": "8/8",
+      "helperStarts": 1,
+      "note": "One helper process, serialized requests, 1.85 s warm / 8 s cold timeout."
+    }
+  },
+  "tasks": {
+    "fourIndependentStepsAt25ms": {
+      "sequentialMs": 162,
+      "concurrentMs": 45,
+      "speedup": 3.6,
+      "sequentialStatus": "completed",
+      "concurrentStatus": "completed"
+    }
+  }
+}

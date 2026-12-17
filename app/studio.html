@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Opensky X Studio</title>
+    <link rel="stylesheet" href="studio.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Sections">
+        <div class="brand">
+          <img src="../assets/icon.svg" width="30" height="30" alt="" />
+          <div>
+            <strong>Opensky <span>X</span></strong>
+            <small id="brandStatus">Studio</small>
+          </div>
+        </div>
+        <nav id="nav" aria-label="Main navigation">
+          <button type="button" data-section="assistant" class="active">
+            <span aria-hidden="true">◆</span> Assistant
+          </button>
+          <button type="button" data-section="tasks">
+            <span aria-hidden="true">☑</span> Tasks
+          </button>
+          <button type="button" data-section="workflows">
+            <span aria-hidden="true">↻</span> Workflows
+          </button>
+          <button type="button" data-section="memory">
+            <span aria-hidden="true">◈</span> Memory
+          </button>
+          <button type="button" data-section="files">
+            <span aria-hidden="true">▤</span> Files
+          </button>
+          <button type="button" data-section="providers">
+            <span aria-hidden="true">⚙</span> Providers
+          </button>
+          <button type="button" data-section="activity">
+            <span aria-hidden="true">≡</span> Activity
+          </button>
+          <button type="button" data-section="settings">
+            <span aria-hidden="true">⚡</span> Settings
+          </button>
+        </nav>
+        <div class="sidebar-footer">
+          <button
+            type="button"
+            id="showBar"
+            class="ghost"
+            title="Open the floating bar"
+          >
+            Floating bar
+          </button>
+          <button
+            type="button"
+            id="quickStop"
+            class="danger ghost"
+            title="Stop current work"
+          >
+            Stop
+          </button>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div id="toast" role="status" aria-live="polite" hidden></div>
+
+        <section
+          id="view-assistant"
+          class="view active"
+          aria-labelledby="assistantTitle"
+        >
+          <header class="view-head">
+            <div>
+              <h1 id="assistantTitle">Assistant</h1>
+              <p class="sub" id="assistantConnection">Loading connection…</p>
+            </div>
+            <div class="head-actions">
+              <button type="button" id="openProviders">Change provider</button>
+              <button
+                type="button"
+                id="voiceBar"
+                title="Talk using the floating bar"
+              >
+                Voice
+              </button>
+            </div>
+          </header>
+          <div id="setupBanner" class="banner" hidden>
+            <div>
+              <strong>Finish quick setup</strong>
+              <p>
+                Choose a provider and save your key to start using the
+                assistant.
+              </p>
+            </div>
+            <button type="button" id="setupGo">Open Providers</button>
+          </div>
+          <div class="assistant-grid">
+            <div class="panel chat-panel">
+              <div
+                id="chatLog"
+                class="chat-log"
+                role="log"
+                aria-live="polite"
+              ></div>
+              <div id="streamLine" class="stream-line" hidden></div>
+              <form id="chatForm" class="chat-form">
+                <label class="sr-only" for="chatInput">Message</label>
+                <textarea
+                  id="chatInput"
+                  rows="2"
+                  placeholder="Ask Opensky X… (Shift+Enter for a new line)"
+                  aria-label="Message"
+                ></textarea>
+                <div class="chat-actions">
+                  <span id="usage" class="muted"></span>
+                  <span id="assistantState" class="pill" hidden></span>
+                  <button type="submit" id="send" class="primary">Send</button>
+                  <button
+                    type="button"
+                    id="stopAssistant"
+                    class="danger"
+                    hidden
+                  >
+                    Stop
+                  </button>
+                </div>
+              </form>
+            </div>
+            <aside class="panel screen-panel">
+              <div class="panel-head">
+                <h2>Screen preview</h2>
+                <button type="button" id="refreshPreview">Capture</button>
+              </div>
+              <div id="previewBox" class="preview-box">
+                <span class="muted">Capture the primary screen on demand.</span>
+              </div>
+              <p class="muted small">
+                Screenshots are used only when you ask. Approvals still appear
+                in the floating bar / review overlay.
+              </p>
+              <div id="approvalBanner" class="banner warn" hidden>
+                Waiting for your approval in the review window.
+              </div>
+              <div class="quick-stats" id="quickStats"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="view-tasks" class="view" aria-labelledby="tasksTitle">
+          <header class="view-head">
+            <div>
+              <h1 id="tasksTitle">Tasks</h1>
+              <p class="sub">
+                Multi-step work with dependencies, cancellation, safe retries
+                and verification.
+              </p>
+            </div>
+            <button type="button" id="newTaskBtn" class="primary">
+              New task
+            </button>
+          </header>
+          <div class="two-col">
+            <div class="panel">
+              <h2>Task history</h2>
+              <div id="taskList" class="list"></div>
+            </div>
+            <div class="panel" id="taskDetail">
+              <h2 id="taskDetailTitle">Create a task</h2>
+              <p class="muted small" id="taskHint">
+                Steps without the “parallel” option run alone in order. Only
+                mark independent, non-interfering steps as parallel. Retries
+                apply only when “safe to retry” is checked.
+              </p>
+              <form id="taskForm">
+                <label for="taskTitle">Title</label>
+                <input
+                  id="taskTitle"
+                  maxlength="120"
+                  placeholder="Research my notes"
+                  required
+                />
+                <div id="taskSteps" class="steps-builder"></div>
+                <div class="row gap">
+                  <button type="button" id="addStep">Add step</button>
+                  <button type="submit" class="primary">Create task</button>
+                  <button type="button" id="cancelEdit" hidden>Cancel</button>
+                </div>
+              </form>
+              <div id="taskRunPanel" hidden>
+                <div id="taskStepsView" class="steps-view"></div>
+                <div class="row gap" id="taskActions"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="view-workflows"
+          class="view"
+          aria-labelledby="workflowsTitle"
+        >
+          <header class="view-head">
+            <div>
+              <h1 id="workflowsTitle">Workflows</h1>
+              <p class="sub">
+                Create, edit, run and cancel saved desktop workflows.
+              </p>
+            </div>
+          </header>
+          <div class="two-col">
+            <div class="panel">
+              <h2>Saved workflows</h2>
+              <div id="workflowList" class="list"></div>
+              <h2 class="spaced">Editor</h2>
+              <form id="workflowForm">
+                <label for="workflowName">Name</label>
+                <input
+                  id="workflowName"
+                  maxlength="48"
+                  placeholder="daily-notes"
+                  required
+                />
+                <label for="workflowLines"
+                  >Steps (one local command per line)</label
+                >
+                <textarea
+                  id="workflowLines"
+                  rows="6"
+                  placeholder="click Save
+wait for Saved
+type {{note}}"
+                ></textarea>
+                <label class="check"
+                  ><input type="checkbox" id="workflowOverwrite" /> Overwrite an
+                  existing workflow</label
+                >
+                <div class="row gap">
+                  <button type="submit" class="primary">Save workflow</button>
+                  <button type="button" id="clearWorkflow">Clear</button>
+                </div>
+              </form>
+            </div>
+            <div class="panel">
+              <h2>Execution history</h2>
+              <div id="workflowHistory" class="list"></div>
+              <button type="button" id="clearWorkflowHistory" class="small-btn">
+                Clear history
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-memory" class="view" aria-labelledby="memoryTitle">
+          <header class="view-head">
+            <div>
+              <h1 id="memoryTitle">Memory</h1>
+              <p class="sub">
+                Optional and transparent. Nothing is saved unless you enable it.
+              </p>
+            </div>
+          </header>
+          <div class="panel">
+            <div class="toggle-grid">
+              <label class="toggle-card">
+                <input type="checkbox" id="memoryEnabled" />
+                <span>
+                  <strong>Use memory facts</strong>
+                  <small
+                    >Share saved facts with the model on each request. Stored
+                    separately in memory.json.</small
+                  >
+                </span>
+              </label>
+              <label class="toggle-card">
+                <input type="checkbox" id="historyEnabled" />
+                <span>
+                  <strong>Save conversation history</strong>
+                  <small
+                    >Keep user and assistant messages searchable here. Turning
+                    this off clears saved messages.</small
+                  >
+                </span>
+              </label>
+            </div>
+          </div>
+          <div class="two-col">
+            <div class="panel">
+              <h2>Facts</h2>
+              <form id="factForm" class="row gap">
+                <label class="sr-only" for="factInput">New fact</label>
+                <input
+                  id="factInput"
+                  maxlength="500"
+                  placeholder="e.g. My project folder is D:\Notes"
+                />
+                <button type="submit" class="primary">Add</button>
+              </form>
+              <div id="factList" class="list"></div>
+            </div>
+            <div class="panel">
+              <h2>Conversation history</h2>
+              <div class="row gap">
+                <label class="sr-only" for="historySearch"
+                  >Search history</label
+                >
+                <input id="historySearch" placeholder="Search messages…" />
+                <button type="button" id="clearHistory" class="small-btn">
+                  Clear all
+                </button>
+              </div>
+              <div id="historyList" class="list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="view-files" class="view" aria-labelledby="filesTitle">
+          <header class="view-head">
+            <div>
+              <h1 id="filesTitle">Files</h1>
+              <p class="sub">
+                Controlled access: only folders you allow can be searched or
+                read.
+              </p>
+            </div>
+            <button type="button" id="addRoot" class="primary">
+              Allow folder…
+            </button>
+          </header>
+          <div class="two-col">
+            <div class="panel">
+              <h2>Allowed folders</h2>
+              <div id="rootList" class="list"></div>
+              <h2 class="spaced">Search</h2>
+              <form id="fileSearchForm" class="row gap">
+                <label class="sr-only" for="fileSearch">Search files</label>
+                <input
+                  id="fileSearch"
+                  placeholder="File name or text inside files"
+                />
+                <button type="submit">Search</button>
+              </form>
+              <div id="fileResults" class="list"></div>
+            </div>
+            <div class="panel">
+              <h2>File reader</h2>
+              <p id="fileMeta" class="muted small">
+                Choose a result to read it.
+              </p>
+              <pre id="fileContent" class="file-content"></pre>
+              <div class="row gap">
+                <button type="button" id="summarizeFile" disabled>
+                  Ask assistant to summarize
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="view-providers"
+          class="view"
+          aria-labelledby="providersTitle"
+        >
+          <header class="view-head">
+            <div>
+              <h1 id="providersTitle">Providers</h1>
+              <p class="sub">
+                Keys are stored in Windows Credential Manager (or safeStorage)
+                and never shown again here.
+              </p>
+            </div>
+          </header>
+          <div class="two-col">
+            <div class="panel">
+              <h2>Connections</h2>
+              <div id="providerList" class="provider-list"></div>
+            </div>
+            <div class="panel">
+              <h2 id="providerFormTitle">Provider details</h2>
+              <p id="providerDesc" class="muted small"></p>
+              <div id="capabilityChips" class="chips"></div>
+              <div id="keyRow">
+                <label for="providerKey">API key</label>
+                <div class="row gap">
+                  <input
+                    id="providerKey"
+                    type="password"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="Paste key"
+                  />
+                  <button type="button" id="providerHelp" class="small-btn">
+                    Get key ↗
+                  </button>
+                  <button
+                    type="button"
+                    id="providerRemove"
+                    class="small-btn danger"
+                  >
+                    Remove
+                  </button>
+                </div>
+                <p id="keyState" class="muted small"></p>
+              </div>
+              <div id="customUrlRow" hidden>
+                <label for="customBaseUrl">Base URL</label>
+                <input
+                  id="customBaseUrl"
+                  placeholder="https://gateway.example.com/v1"
+                  autocomplete="off"
+                />
+              </div>
+              <label for="providerModel">Model</label>
+              <div class="row gap">
+                <input
+                  id="providerModel"
+                  list="providerModelsList"
+                  placeholder="Model ID"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <datalist id="providerModelsList"></datalist>
+                <button type="button" id="loadModels" class="small-btn">
+                  Load models
+                </button>
+              </div>
+              <p id="modelState" class="muted small"></p>
+              <div class="row gap">
+                <button type="button" id="saveProvider" class="primary">
+                  Save provider
+                </button>
+                <button type="button" id="testProvider">Test connection</button>
+              </div>
+              <p id="providerResult" class="result" role="status"></p>
+              <p class="muted small">
+                Voice commands use local Whisper for Whisper-capable providers;
+                no paid voice API is required.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section
+          id="view-activity"
+          class="view"
+          aria-labelledby="activityTitle"
+        >
+          <header class="view-head">
+            <div>
+              <h1 id="activityTitle">Activity</h1>
+              <p class="sub">
+                Recent assistant, workflow and task events on this computer.
+              </p>
+            </div>
+            <button type="button" id="clearActivity" class="small-btn">
+              Clear activity
+            </button>
+          </header>
+          <div class="panel">
+            <div id="activityList" class="activity-list"></div>
+          </div>
+        </section>
+
+        <section
+          id="view-settings"
+          class="view"
+          aria-labelledby="settingsTitle"
+        >
+          <header class="view-head">
+            <div>
+              <h1 id="settingsTitle">Settings</h1>
+              <p class="sub">
+                Appearance, startup, control and shortcut preferences.
+              </p>
+            </div>
+          </header>
+          <div class="two-col">
+            <div class="panel">
+              <h2>Appearance &amp; startup</h2>
+              <label for="theme">Theme</label>
+              <select id="theme">
+                <option value="system">Match system</option>
+                <option value="light">Light</option>
+                <option value="dark">Dark</option>
+              </select>
+              <div class="toggle-grid one">
+                <label class="toggle-card">
+                  <input type="checkbox" id="minimizeToTray" />
+                  <span>
+                    <strong>Minimize to tray on close</strong>
+                    <small
+                      >Closing Studio keeps Opensky running in the tray.</small
+                    >
+                  </span>
+                </label>
+                <label class="toggle-card">
+                  <input type="checkbox" id="startAtLogin" />
+                  <span>
+                    <strong>Start with Windows</strong>
+                    <small id="startHint"
+                      >Launch quietly in the tray after sign-in.</small
+                    >
+                  </span>
+                </label>
+                <label class="toggle-card">
+                  <input type="checkbox" id="automaticUpdates" />
+                  <span>
+                    <strong>Automatic update checks</strong>
+                    <small>Check for releases in the background.</small>
+                  </span>
+                </label>
+              </div>
+              <label for="toggleShortcut"
+                >Global shortcut to open the bar</label
+              >
+              <div class="row gap">
+                <input
+                  id="toggleShortcut"
+                  placeholder="CommandOrControl+Shift+Space"
+                  spellcheck="false"
+                />
+                <button type="button" id="saveShortcut">Save shortcut</button>
+              </div>
+              <p id="shortcutHint" class="muted small"></p>
+            </div>
+            <div class="panel">
+              <h2>Control &amp; preferences</h2>
+              <label for="reviewMode">Approval prompts</label>
+              <select id="reviewMode">
+                <option value="all">Ask for sensitive actions</option>
+                <option value="clicks">Ask for clicks only</option>
+                <option value="never">Never ask</option>
+              </select>
+              <label class="check"
+                ><input type="checkbox" id="slow" /> Use slower, steadier
+                pointer movement</label
+              >
+              <label for="pointerMode">Pointer takeover tolerance</label>
+              <select id="pointerMode">
+                <option value="sensitive">Sensitive · 5 px</option>
+                <option value="standard">Standard · 10 px</option>
+                <option value="controller">Controller · 16 px</option>
+              </select>
+              <label for="preferences">Custom assistant instructions</label>
+              <textarea
+                id="preferences"
+                rows="4"
+                maxlength="3000"
+                placeholder="Optional preferences for replies and desktop actions"
+              ></textarea>
+              <div class="row gap">
+                <button type="button" id="savePreferences" class="primary">
+                  Save preferences
+                </button>
+                <button type="button" id="openQuickSetup">
+                  Quick setup bar
+                </button>
+                <button type="button" id="checkUpdates">
+                  Check for updates
+                </button>
+              </div>
+              <dl class="facts" id="aboutFacts"></dl>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script src="studio.js"></script>
+  </body>
+</html>

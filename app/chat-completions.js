@@ -190,6 +190,7 @@ class ChatCompletions {
             {
               401: "Check your " + label + " API key.",
               402: label + " needs more credits.",
+              403: label + " API key or model access was refused.",
               429: label + " rate limit reached. Try again shortly.",
             }[res.status] ||
               label + " returned " + res.status + ". Check model availability.",
@@ -201,6 +202,7 @@ class ChatCompletions {
             if (!turn.signal.aborted) this.status(partial);
           },
           label,
+          (usage) => this.usage?.(usage),
         );
         if (turn.signal.aborted) return;
         if (!message) throw Error("No response from " + label + ".");
