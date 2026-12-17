@@ -950,6 +950,16 @@ async function release() {
     if (driver.gnome) await driver.release();
     return;
   }
+  if (process.platform === "win32") {
+    // Windows can leave the bar focused after blur and SetForegroundWindow.
+    if (bar.isVisible()) {
+      bar.hide();
+      if (bar.isDestroyed()) return;
+      bar.showInactive();
+    } else bar.blur();
+    if (previous) driver.focus?.(previous);
+    return;
+  }
   bar.blur();
   if (previous) driver.focus?.(previous);
 }
