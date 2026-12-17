@@ -213,7 +213,8 @@ const studioSend = (name, data) => {
 };
 const ui = (name, data) => {
   if (bar && !bar.isDestroyed()) bar.webContents.send("ui", name, data);
-  studioSend(name, data);
+  if (studio && !studio.isDestroyed())
+    studio.webContents.send("ui", name, data);
 };
 const status = (text) => ui("status", text);
 const primary = () => screen.getPrimaryDisplay();
@@ -661,6 +662,13 @@ async function runTaskStep(step, { signal }) {
       false,
     );
     aborted();
+    if (typeof result === "string" && /workflow paused/i.test(result))
+      return {
+        ok: false,
+        verified: false,
+        output: result,
+        error: result,
+      };
     return { ok: true, output: result };
   }
   throw Error("Unsupported task step type: " + String(step.type).slice(0, 40));

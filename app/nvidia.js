@@ -115,7 +115,15 @@ async function testNvidiaConnection(key, model, request = fetch) {
   } catch {
     throw Error("NVIDIA NIM returned an invalid response.");
   }
-  if (!Array.isArray(body?.choices) || !body.choices.length)
+  if (
+    body?.error ||
+    !Array.isArray(body?.choices) ||
+    !body.choices.some(
+      (choice) =>
+        typeof choice?.message?.content === "string" &&
+        choice.message.content.trim(),
+    )
+  )
     throw Error("NVIDIA NIM returned no completion for this model.");
   return {
     ok: true,

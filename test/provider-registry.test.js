@@ -50,6 +50,32 @@ test("provider capabilities are explicit about verified versus estimated values"
   assert.equal(deepseek.streaming, true);
 });
 
+test("provider connection tests reject HTTP 200 error payloads and empty completions", async () => {
+  const originalFetch = global.fetch;
+  try {
+    global.fetch = async () =>
+      Response.json({ error: { message: "model unavailable" } });
+    await assert.rejects(
+      registry.testFor("deepseek", {
+        key: "synthetic-key",
+        model: "deepseek-chat",
+      }),
+      /returned no completion/,
+    );
+    global.fetch = async () =>
+      Response.json({ choices: [{ message: { content: "   " } }] });
+    await assert.rejects(
+      registry.testFor("deepseek", {
+        key: "synthetic-key",
+        model: "deepseek-chat",
+      }),
+      /returned no completion/,
+    );
+  } finally {
+    global.fetch = originalFetch;
+  }
+});
+
 test("provider connection tests validate inputs before any network request", async () => {
   await assert.rejects(
     registry.testFor("nvidia", {

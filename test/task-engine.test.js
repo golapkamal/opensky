@@ -186,6 +186,31 @@ test("failure stops dependents, verification can fail a step, and retries are op
   assert.match(failed.error, /click failed/);
   assert.equal(safeRuns, 1);
 
+  let workflowRuns = 0;
+  const workflowEngine = new TaskEngine({
+    directory: dir,
+    executor: async () => {
+      workflowRuns++;
+      throw Error("uncertain workflow result");
+    },
+  });
+  const workflow = workflowEngine.create({
+    title: "Workflow retry must be blocked",
+    steps: [
+      step("workflow", {
+        type: "workflow",
+        retrySafe: true,
+        retries: 3,
+      }),
+      step("dependent", { dependsOn: ["workflow"] }),
+    ],
+  });
+  const workflowResult = await workflowEngine.run(workflow.id);
+  assert.equal(workflowRuns, 1, "workflows never retry, even when opted in");
+  assert.equal(workflowResult.steps[0].attempts, 1);
+  assert.equal(workflowResult.steps[0].status, "failed");
+  assert.equal(workflowResult.steps[1].status, "skipped");
+
   const verify = engine.create({ title: "Verify", steps: [step("verify")] });
   const verified = await engine.run(verify.id);
   assert.equal(verified.status, "failed");

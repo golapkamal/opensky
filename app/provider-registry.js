@@ -70,7 +70,15 @@ async function probeOpenAI(key, model, url, label = "Provider") {
   }
   try {
     const body = await response.json();
-    if (!Array.isArray(body?.choices) || !body.choices.length)
+    if (
+      body?.error ||
+      !Array.isArray(body?.choices) ||
+      !body.choices.some(
+        (choice) =>
+          typeof choice?.message?.content === "string" &&
+          choice.message.content.trim(),
+      )
+    )
       throw Error("empty");
   } catch {
     throw Error(label + " returned no completion for this model.");

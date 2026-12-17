@@ -1722,7 +1722,7 @@ api.on("assistant:answer", (message) => {
     addMessage("assistant", message.content, {
       provider: state.data?.provider,
     });
-    logActivity("assistant", message.content.slice(0, 140));
+    // Conversation text belongs only in opt-in conversation history.
   }
   setBusy(false);
   $("assistantState").hidden = false;

@@ -7,6 +7,9 @@ const { setTimeout: delay } = require("node:timers/promises");
 
 const maxSteps = 20;
 const maxHistory = 60;
+// Only idempotent, non-interactive task types may opt into automatic retries.
+// Workflows can send desktop input and are never retryable.
+const retryableTypes = new Set(["note", "wait", "file-search", "file-read"]);
 
 function atomicWrite(file, value) {
   const next = file + "." + randomUUID();
@@ -262,7 +265,10 @@ class TaskEngine {
           step.error = "Cancelled";
           throw Object.assign(Error("Cancelled"), { cancelled: true });
         }
-        const canRetry = step.retrySafe && step.attempts <= step.retries;
+        const canRetry =
+          retryableTypes.has(step.type) &&
+          step.retrySafe &&
+          step.attempts <= step.retries;
         if (canRetry) {
           step.status = "pending";
           step.error = "Retrying after a safe failure.";
