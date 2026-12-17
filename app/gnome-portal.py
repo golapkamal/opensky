@@ -480,16 +480,42 @@ class Desktop:
         # After a review, only discard input up to the approval itself.
         self.activity.settle(time.monotonic(), 0 if message.get("reviewed") else 0.3)
 
+    def scaled(self):
+        sample = getattr(self, "sample", None)
+        if not sample:
+            return False
+        caps = sample.get_caps().get_structure(0)
+        return (caps.get_value("width"), caps.get_value("height")) != tuple(self.size)
+
     def move(self, message):
         x, y = message["x"], message["y"]
         self.target = (x, y)
-        self.notify(
-            "NotifyPointerMotionAbsolute",
-            "(oa{sv}udd)",
-            self.node,
-            float(x - self.origin[0]),
-            float(y - self.origin[1]),
-        )
+        if self.scaled():
+            if self.cursor is None:
+                self.notify(
+                    "NotifyPointerMotionAbsolute",
+                    "(oa{sv}udd)",
+                    self.node,
+                    0.0,
+                    0.0,
+                )
+                origin = self.origin
+            else:
+                origin = self.cursor
+            self.notify(
+                "NotifyPointerMotion",
+                "(oa{sv}dd)",
+                float(x - origin[0]),
+                float(y - origin[1]),
+            )
+        else:
+            self.notify(
+                "NotifyPointerMotionAbsolute",
+                "(oa{sv}udd)",
+                self.node,
+                float(x - self.origin[0]),
+                float(y - self.origin[1]),
+            )
         self.requested = time.monotonic()
 
     def confirmed(self, target):

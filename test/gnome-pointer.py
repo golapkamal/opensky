@@ -110,5 +110,45 @@ class PointerTest(unittest.TestCase):
         self.desktop.notify.assert_not_called()
 
 
+
+class HidpiPointerTest(unittest.TestCase):
+    def test_hidpi_uses_relative_motion_for_scaled_displays(self):
+        d = object.__new__(portal["Desktop"])
+        d.cursor = (100.5, 200.5)
+        d.observed = 0
+        d.origin = (0, 0)
+        d.size = (1440, 960)
+        d.node = 1
+        d.stopping = False
+        d.notify = Mock()
+        d.activity = portal["Activity"]()
+        sample = Mock()
+        sample.get_caps().get_structure().get_value.side_effect = {
+            "width": 2880,
+            "height": 1920,
+        }.get
+        d.sample = sample
+
+        done, fail = Mock(), Mock()
+        with patch("time.monotonic", return_value=2):
+            d.after_move({"x": 1200, "y": 800}, done, fail)
+            d.notify.assert_called_once_with(
+                "NotifyPointerMotion", "(oa{sv}dd)", 1099.5, 599.5
+            )
+            check = portal["GLib"].timeout_add.call_args.args[1]
+            frame = Mock()
+            frame.get_caps().get_structure().get_value.side_effect = {
+                "width": 2880,
+                "height": 1920,
+            }.get
+            portal["GstVideo"].buffer_get_video_region_of_interest_meta_id.return_value = Mock(
+                x=2400, y=1600
+            )
+            d.update(frame, 2.1)
+            self.assertFalse(check())
+            done.assert_called_once()
+            d.click({"x": 1200, "y": 800, "button": "left", "count": 1})
+
+
 if __name__ == "__main__":
     unittest.main()
