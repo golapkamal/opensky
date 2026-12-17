@@ -42,6 +42,8 @@ The rest of this section is for Linux, Opensky 0.8.0 and earlier, or running you
 
 I added two optional servers to the [Studio source tree](https://github.com/saadkamal/monstarx-studio/blob/main/docs/opensky.md). You can run either from a terminal without installing the Studio desktop app. They’re separate from the Studio 0.6.0 downloads. For the setup scripts you’ll need Node.js 22.18+ or 24, CMake, a C++ toolchain, curl and tar. I tested the builds on Apple silicon. The Windows and Linux helper builds still need testing on those platforms.
 
+**On Windows with Opensky 0.8.0 or earlier, if CMake cannot find `nmake`:** Install the **Desktop development with C++** workload in the [Microsoft C++ Build Tools](https://learn.microsoft.com/en-us/cpp/build/building-on-the-command-line/). Open the **x64 Native Tools Command Prompt**, run `where nmake` to confirm the tool is available, and rerun the setup command below from that prompt. A regular PowerShell or Command Prompt may not have the build tools on its PATH. If your Opensky build includes Whisper, skip this manual build.
+
 ```sh
 git clone https://github.com/saadkamal/monstarx-studio.git
 cd monstarx-studio
