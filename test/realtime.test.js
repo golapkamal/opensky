@@ -341,3 +341,28 @@ test("Realtime connection failures use fixed messages without upstream text", ()
     }
   }
 });
+
+test("ask after close is a no-op and starts no screen capture", async () => {
+  let armed = 0;
+  let cancelled = 0;
+  let frames = 0;
+  const statuses = [];
+  const { client, ws } = setup({
+    arm: () => armed++,
+    cancel: () => cancelled++,
+    status: (text) => statuses.push(text),
+    frame: async () => {
+      frames++;
+      return "data:image/jpeg;base64,AA==";
+    },
+  });
+  ws.open();
+  ws.sent.length = 0;
+  client.close();
+  await client.ask("hi");
+  assert.equal(armed, 0);
+  assert.equal(cancelled, 0);
+  assert.equal(frames, 0);
+  assert.deepEqual(statuses, []);
+  assert.deepEqual(ws.sent, []);
+});

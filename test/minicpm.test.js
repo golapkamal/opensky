@@ -100,3 +100,10 @@ test("MiniCPM preserves whitespace between caption deltas without repeating a pa
 
   assert.deepEqual(done, ["Hello", "Hello world", "Hello world\nNext line"]);
 });
+
+test("MiniCPM ask after close is a no-op", async () => {
+  const { client, done } = await connected();
+  client.close();
+  await client.ask("hi");
+  assert.deepEqual(done, []);
+});
